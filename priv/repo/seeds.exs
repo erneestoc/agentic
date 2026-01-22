@@ -9,3 +9,12 @@
 #
 # We recommend using the bang functions (`insert!`, `update!`
 # and so on) as they will fail if something goes wrong.
+
+# =============================================================================
+# Load Seed Files
+# =============================================================================
+
+# Test Workflow: Lead Qualification Bot
+# Creates a complete test workflow with webhook trigger, condition branching,
+# HTTP requests, data transformation, and LLM processing.
+Code.require_file("seeds/test_workflow.exs", __DIR__)

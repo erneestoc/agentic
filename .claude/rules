@@ -1,14 +1,84 @@
 # Agentic SaaS Platform - Claude Code Rules
 
 ## Project Overview
-This is an Elixir/Phoenix 1.8 application for building a no-code agentic workflow platform. Users can create visual flow diagrams, configure AI agents, and integrate with external services like WhatsApp and email.
+
+Agentic is a **multi-tenant AI workflow automation platform** built with Phoenix/Elixir. It enables building AI-powered workflows, managing agents, and handling conversations across channels (WhatsApp, Email, Web, API).
+
+**Key capabilities:**
+- Visual workflow builder with DAG-based execution
+- Multi-provider LLM support (OpenAI, Anthropic, LM Studio)
+- WhatsApp and Email integrations
+- Stateful conversation management with GenStateMachine
+- Encrypted credential storage (AES-256-GCM)
 
 ## Technology Stack
-- **Elixir 1.17+** / **Phoenix 1.8** / **Phoenix LiveView 1.1**
-- **PostgreSQL** with Ecto
+- **Elixir 1.19+** / **Phoenix 1.7+** / **Phoenix LiveView**
+- **PostgreSQL** with Ecto (binary_id primary keys)
 - **Oban** for background jobs
 - **Tailwind CSS 4** + **daisyUI** for styling
 - **Heroicons** for icons
+- **Req** for HTTP client
+
+## Architecture
+
+### Core Contexts (lib/agentic/)
+
+| Context | Purpose | Key Modules |
+|---------|---------|-------------|
+| `Accounts` | Users, orgs, multi-tenancy | User, Organization, OrganizationMembership |
+| `Workflows` | Workflow DAG definitions | Workflow, Node, Edge, Trigger, NodeTypes |
+| `Agents` | AI agent configurations | Agent, Tool, Prompt |
+| `Conversations` | Multi-channel chat | Conversation, Message, ConversationServer |
+| `Executions` | Workflow execution engine | WorkflowExecution, NodeExecution, NodeProcessors |
+| `Integrations` | External services | Integration, EmailInbox, WhatsApp.Adapter |
+| `Credentials` | Encrypted storage | Credential (AES-256-GCM encryption) |
+| `LLM` | Provider-agnostic LLM | OpenAICompatible, Anthropic adapters |
+
+### Database Schema Relationships
+
+```
+organizations
+  ├── has_many: workflows, agents, credentials, integrations, conversations, executions
+  └── has_many: users (through organization_memberships)
+
+workflows
+  ├── has_many: nodes, edges, triggers
+  └── belongs_to: organization
+
+agents
+  ├── has_many: tools, prompts
+  ├── belongs_to: organization, credential
+  └── has_many: conversations
+
+conversations
+  ├── has_many: messages
+  └── belongs_to: organization, agent
+
+workflow_executions
+  ├── has_many: node_executions
+  └── belongs_to: workflow, organization, trigger
+```
+
+### Node Types (CRITICAL: lib/agentic/workflows/node_types.ex)
+
+**Always check this file for valid node types before creating workflow nodes.**
+
+| Category | Types |
+|----------|-------|
+| Triggers | `trigger_webhook`, `trigger_schedule`, `trigger_whatsapp`, `trigger_email` |
+| AI | `ai_prompt`, `ai_assistant`, `ai_extract`, `ai_classify` |
+| Logic | `condition`, `switch`, `loop`, `delay`, `filter` |
+| Transform | `transform_data`, `code`, `parse_json`, `extract_text`, `merge` |
+| Actions | `http_request`, `send_whatsapp`, `send_email`, `store_data`, `respond` |
+
+### Workflow Execution Flow
+
+1. Trigger fires (webhook POST, schedule, message)
+2. `WorkflowExecutor` Oban worker picks up job (queue: workflows)
+3. Graph traversal via topological ordering from start nodes
+4. Each node processed by its `NodeProcessor` implementation
+5. Edge conditions evaluated for branching (condition.source_handle: "true"/"false")
+6. Context accumulated and passed between nodes
 
 ## Code Conventions
 
@@ -24,7 +94,7 @@ This is an Elixir/Phoenix 1.8 application for building a no-code agentic workflo
 - Migrations should be reversible when possible
 - Use `timestamps(type: :utc_datetime)` for all schemas
 - Define changesets in schema modules
-- Use `Ecto.Enum` for status fields, not strings
+- Use string-based status fields (validated in changeset)
 
 ### LiveView
 - Use function components over live components when no state is needed
@@ -43,28 +113,67 @@ This is an Elixir/Phoenix 1.8 application for building a no-code agentic workflo
 - Use `Agentic.DataCase` for context tests
 - Use `AgenticWeb.ConnCase` for controller/LiveView tests
 - Mock external services (LLM, WhatsApp) in tests
+- Use deterministic webhook tokens in test seeds
 
 ## File Organization
 
 ```
-lib/agentic/           # Business logic contexts
-lib/agentic/workers/   # Oban workers
-lib/agentic_web/live/  # LiveView modules
-assets/js/hooks/       # LiveView JS hooks
+lib/agentic/                    # Business logic contexts
+├── accounts/                   # User, Organization schemas
+├── workflows/                  # Workflow, Node, Edge, Trigger, NodeTypes
+├── agents/                     # Agent, Tool, Prompt schemas
+├── conversations/              # Conversation, Message, ConversationServer
+├── executions/                 # WorkflowExecution, NodeExecution
+│   └── node_processors/        # Strategy pattern implementations
+├── integrations/               # Integration, EmailInbox, WhatsApp adapter
+├── credentials/                # Credential schema + encryption
+├── llm/                        # LLM adapters (OpenAI, Anthropic)
+└── workers/                    # Oban workers
+
+lib/agentic_web/
+├── controllers/                # HTTP controllers (webhook_controller.ex)
+├── live/                       # LiveView modules
+│   ├── workflow_live/          # Workflow builder, list, form
+│   ├── agent_live/             # Agent management
+│   ├── conversation_live/      # Conversation viewer
+│   └── execution_live/         # Execution viewer
+└── router.ex                   # Route definitions
+
+priv/repo/
+├── migrations/                 # Ecto migrations
+└── seeds/                      # Seed data files
 ```
 
-## Common Patterns
+## Key Patterns
 
 ### Context Public API
 ```elixir
 defmodule Agentic.SomeContext do
-  def list_items(scope), do: ...
+  def list_items(%Organization{} = org), do: ...  # Always org-scoped
   def get_item!(id), do: ...
-  def create_item(scope, attrs), do: ...
+  def create_item(%Organization{} = org, attrs), do: ...
   def update_item(item, attrs), do: ...
   def delete_item(item), do: ...
   def change_item(item, attrs \\ %{}), do: ...
 end
+```
+
+### Template Variables
+Use `{{variable}}` syntax in node configs for context substitution:
+```elixir
+config: %{
+  "url" => "https://api.example.com/users/{{user_id}}",
+  "prompt" => "Hello {{name}}, your score is {{score}}"
+}
+```
+
+### Condition Node Edges
+```elixir
+# True branch
+%{source_handle: "true", condition: %{"branch" => "true"}}
+
+# False branch
+%{source_handle: "false", condition: %{"branch" => "false"}}
 ```
 
 ### LiveView Mount Pattern
@@ -73,7 +182,6 @@ def mount(params, session, socket) do
   if connected?(socket) do
     Agentic.PubSub.subscribe(topic)
   end
-
   {:ok, assign(socket, ...)}
 end
 ```
@@ -84,9 +192,46 @@ end
 - `conversation:{conversation_id}` - Chat messages
 - `organization:{org_id}` - Org-wide events
 
+## Oban Queues
+
+| Queue | Concurrency | Purpose |
+|-------|-------------|---------|
+| `default` | 10 | General tasks |
+| `workflows` | 5 | Workflow execution |
+| `integrations` | 5 | Integration tasks |
+| `llm` | 10 | LLM requests |
+| `proactive` | 3 | Proactive actions |
+
+## LLM Providers
+
+| Provider | model_provider | Notes |
+|----------|----------------|-------|
+| OpenAI | `openai_compatible` | GPT models |
+| LM Studio | `openai_compatible` | Local, base_url: `http://localhost:1234/v1` |
+| Anthropic | `anthropic` | Claude models |
+
+## Test Data (from seeds)
+
+- **Email:** `test@example.com`
+- **Password:** `testpassword123`
+- **Organization slug:** `test-organization`
+- **Webhook token:** `test_lead_qualification_webhook_token`
+
+## Commands
+
+```bash
+mix phx.server              # Start server
+mix run priv/repo/seeds.exs # Run all seeds
+mix test                    # Run tests
+mix ecto.migrate            # Run migrations
+```
+
 ## Do NOT
-- Store credentials in plain text - use Cloak for encryption
+- Store credentials in plain text - use Credentials context with encryption
 - Call external APIs directly in LiveView - use contexts or Oban
 - Use `Process.sleep` - use proper async patterns
 - Commit `.env` files or API keys
 - Use `String.to_atom` with user input
+- Use invalid node types - always check NodeTypes.valid_type?/1
+- Create nodes without position_x/position_y (required floats)
+- Forget to scope queries to organization for multi-tenancy
