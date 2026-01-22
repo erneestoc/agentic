@@ -1,0 +1,92 @@
+# Agentic SaaS Platform - Claude Code Rules
+
+## Project Overview
+This is an Elixir/Phoenix 1.8 application for building a no-code agentic workflow platform. Users can create visual flow diagrams, configure AI agents, and integrate with external services like WhatsApp and email.
+
+## Technology Stack
+- **Elixir 1.17+** / **Phoenix 1.8** / **Phoenix LiveView 1.1**
+- **PostgreSQL** with Ecto
+- **Oban** for background jobs
+- **Tailwind CSS 4** + **daisyUI** for styling
+- **Heroicons** for icons
+
+## Code Conventions
+
+### Elixir/Phoenix
+- Use `@moduledoc` and `@doc` for public modules and functions
+- Follow Phoenix context pattern - keep business logic in contexts, not controllers/LiveViews
+- Use `binary_id` (UUIDs) for all primary keys
+- Prefer pattern matching over conditionals
+- Use `with` for complex pipelines with error handling
+- Always handle both `{:ok, result}` and `{:error, reason}` tuples
+
+### Ecto
+- Migrations should be reversible when possible
+- Use `timestamps(type: :utc_datetime)` for all schemas
+- Define changesets in schema modules
+- Use `Ecto.Enum` for status fields, not strings
+
+### LiveView
+- Use function components over live components when no state is needed
+- Prefer `stream` over `assign` for lists that update frequently
+- Subscribe to PubSub topics in `mount/3` only when `connected?(socket)`
+- Use `push_event` for JS interop, not `phx-hook` attributes alone
+
+### Background Jobs (Oban)
+- Put workers in `lib/agentic/workers/`
+- Use descriptive queue names matching job purpose
+- Always return `:ok` or `{:ok, result}` from `perform/1`
+- Set appropriate `max_attempts` based on job idempotency
+
+### Testing
+- Test contexts thoroughly, LiveViews at integration level
+- Use `Agentic.DataCase` for context tests
+- Use `AgenticWeb.ConnCase` for controller/LiveView tests
+- Mock external services (LLM, WhatsApp) in tests
+
+## File Organization
+
+```
+lib/agentic/           # Business logic contexts
+lib/agentic/workers/   # Oban workers
+lib/agentic_web/live/  # LiveView modules
+assets/js/hooks/       # LiveView JS hooks
+```
+
+## Common Patterns
+
+### Context Public API
+```elixir
+defmodule Agentic.SomeContext do
+  def list_items(scope), do: ...
+  def get_item!(id), do: ...
+  def create_item(scope, attrs), do: ...
+  def update_item(item, attrs), do: ...
+  def delete_item(item), do: ...
+  def change_item(item, attrs \\ %{}), do: ...
+end
+```
+
+### LiveView Mount Pattern
+```elixir
+def mount(params, session, socket) do
+  if connected?(socket) do
+    Agentic.PubSub.subscribe(topic)
+  end
+
+  {:ok, assign(socket, ...)}
+end
+```
+
+### PubSub Topics
+- `workflow:{workflow_id}` - Workflow updates
+- `execution:{execution_id}` - Execution progress
+- `conversation:{conversation_id}` - Chat messages
+- `organization:{org_id}` - Org-wide events
+
+## Do NOT
+- Store credentials in plain text - use Cloak for encryption
+- Call external APIs directly in LiveView - use contexts or Oban
+- Use `Process.sleep` - use proper async patterns
+- Commit `.env` files or API keys
+- Use `String.to_atom` with user input

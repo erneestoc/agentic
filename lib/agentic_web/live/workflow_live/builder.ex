@@ -1,0 +1,367 @@
+defmodule AgenticWeb.WorkflowLive.Builder do
+  use AgenticWeb, :live_view
+
+  alias Agentic.Workflows
+  alias Agentic.Workflows.NodeTypes
+
+  @impl true
+  def mount(%{"id" => id}, _session, socket) do
+    workflow = Workflows.get_workflow_with_graph!(id)
+
+    if connected?(socket) do
+      Workflows.subscribe(workflow.id)
+    end
+
+    # Get node types organized by category with category metadata
+    node_types_by_category =
+      NodeTypes.category_order()
+      |> Enum.map(fn cat ->
+        category_meta = NodeTypes.categories()[cat]
+        types = NodeTypes.for_category(cat)
+        {cat, category_meta, types}
+      end)
+
+    {:ok,
+     socket
+     |> assign(:page_title, workflow.name)
+     |> assign(:workflow, workflow)
+     |> assign(:nodes, workflow.nodes)
+     |> assign(:edges, workflow.edges)
+     |> assign(:node_types_by_category, node_types_by_category)
+     |> assign(:selected_node, nil)
+     |> assign(:show_node_config, false)}
+  end
+
+  @impl true
+  def handle_event("nodes_change", %{"nodes" => nodes_data}, socket) do
+    # Update node positions from React Flow
+    Enum.each(nodes_data, fn node_data ->
+      if node = find_node(socket.assigns.nodes, node_data["id"]) do
+        Workflows.update_node_position(
+          node,
+          node_data["position"]["x"],
+          node_data["position"]["y"]
+        )
+      end
+    end)
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("edges_change", %{"edges" => edges_data}, socket) do
+    # Handle edge changes - currently we just track additions
+    {:noreply, assign(socket, :edges_data, edges_data)}
+  end
+
+  @impl true
+  def handle_event("connect", %{"source" => source_id, "target" => target_id} = params, socket) do
+    attrs = %{
+      source_node_id: source_id,
+      target_node_id: target_id,
+      source_handle: params["sourceHandle"],
+      target_handle: params["targetHandle"]
+    }
+
+    case Workflows.create_edge(socket.assigns.workflow, attrs) do
+      {:ok, edge} ->
+        edges = socket.assigns.edges ++ [edge]
+        {:noreply, assign(socket, :edges, edges)}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Failed to create connection")}
+    end
+  end
+
+  @impl true
+  def handle_event("delete_edge", %{"id" => edge_id}, socket) do
+    edge = Workflows.get_edge!(edge_id)
+    {:ok, _} = Workflows.delete_edge(edge)
+
+    edges = Enum.reject(socket.assigns.edges, &(&1.id == edge_id))
+    {:noreply, assign(socket, :edges, edges)}
+  end
+
+  @impl true
+  def handle_event("add_node", %{"type" => type, "position" => position}, socket) do
+    # Get default name and config from node type definitions
+    default_name = NodeTypes.default_name(type)
+    default_config = NodeTypes.default_config(type)
+
+    attrs = %{
+      type: type,
+      name: default_name,
+      position_x: position["x"],
+      position_y: position["y"],
+      config: default_config
+    }
+
+    case Workflows.create_node(socket.assigns.workflow, attrs) do
+      {:ok, node} ->
+        nodes = socket.assigns.nodes ++ [node]
+
+        {:noreply,
+         socket
+         |> assign(:nodes, nodes)
+         |> push_event("node_added", %{node: serialize_node(node)})}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Failed to add node")}
+    end
+  end
+
+  @impl true
+  def handle_event("select_node", %{"id" => node_id}, socket) do
+    node = find_node(socket.assigns.nodes, node_id)
+
+    {:noreply,
+     socket
+     |> assign(:selected_node, node)
+     |> assign(:show_node_config, node != nil)}
+  end
+
+  @impl true
+  def handle_event("close_config", _, socket) do
+    {:noreply,
+     socket
+     |> assign(:selected_node, nil)
+     |> assign(:show_node_config, false)}
+  end
+
+  @impl true
+  def handle_event("update_node_config", %{"config" => config}, socket) do
+    node = socket.assigns.selected_node
+
+    case Workflows.update_node(node, %{config: config}) do
+      {:ok, updated_node} ->
+        nodes =
+          Enum.map(socket.assigns.nodes, fn n ->
+            if n.id == updated_node.id, do: updated_node, else: n
+          end)
+
+        {:noreply,
+         socket
+         |> assign(:nodes, nodes)
+         |> assign(:selected_node, updated_node)
+         |> put_flash(:info, "Node configuration saved")}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Failed to save configuration")}
+    end
+  end
+
+  @impl true
+  def handle_event("delete_node", %{"id" => node_id}, socket) do
+    node = find_node(socket.assigns.nodes, node_id)
+
+    case Workflows.delete_node(node) do
+      {:ok, _} ->
+        nodes = Enum.reject(socket.assigns.nodes, &(&1.id == node_id))
+        edges = Enum.reject(socket.assigns.edges, &(&1.source_node_id == node_id || &1.target_node_id == node_id))
+
+        {:noreply,
+         socket
+         |> assign(:nodes, nodes)
+         |> assign(:edges, edges)
+         |> assign(:selected_node, nil)
+         |> assign(:show_node_config, false)
+         |> push_event("node_deleted", %{id: node_id})}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, "Failed to delete node")}
+    end
+  end
+
+  @impl true
+  def handle_event("save_workflow", _, socket) do
+    case Workflows.increment_version(socket.assigns.workflow) do
+      {:ok, workflow} ->
+        {:noreply,
+         socket
+         |> assign(:workflow, workflow)
+         |> put_flash(:info, "Workflow saved (v#{workflow.version})")}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, "Failed to save workflow")}
+    end
+  end
+
+  @impl true
+  def handle_info({:node_created, node}, socket) do
+    nodes = socket.assigns.nodes ++ [node]
+    {:noreply, assign(socket, :nodes, nodes)}
+  end
+
+  @impl true
+  def handle_info({:node_updated, node}, socket) do
+    nodes =
+      Enum.map(socket.assigns.nodes, fn n ->
+        if n.id == node.id, do: node, else: n
+      end)
+
+    {:noreply, assign(socket, :nodes, nodes)}
+  end
+
+  @impl true
+  def handle_info({:node_deleted, node}, socket) do
+    nodes = Enum.reject(socket.assigns.nodes, &(&1.id == node.id))
+    {:noreply, assign(socket, :nodes, nodes)}
+  end
+
+  @impl true
+  def handle_info({:delete_node, node_id}, socket) do
+    node = find_node(socket.assigns.nodes, node_id)
+
+    if node do
+      case Workflows.delete_node(node) do
+        {:ok, _} ->
+          nodes = Enum.reject(socket.assigns.nodes, &(&1.id == node_id))
+          edges = Enum.reject(socket.assigns.edges, fn e ->
+            e.source_node_id == node_id || e.target_node_id == node_id
+          end)
+
+          {:noreply,
+           socket
+           |> assign(:nodes, nodes)
+           |> assign(:edges, edges)
+           |> assign(:selected_node, nil)
+           |> assign(:show_node_config, false)}
+
+        {:error, _} ->
+          {:noreply, put_flash(socket, :error, "Failed to delete node")}
+      end
+    else
+      {:noreply, socket}
+    end
+  end
+
+  @impl true
+  def handle_info({:edge_created, edge}, socket) do
+    edges = socket.assigns.edges ++ [edge]
+    {:noreply, assign(socket, :edges, edges)}
+  end
+
+  defp find_node(nodes, id) do
+    Enum.find(nodes, &(&1.id == id))
+  end
+
+  defp serialize_node(node) do
+    node_def = NodeTypes.get(node.type)
+    category = node_def && node_def.category
+    category_meta = category && NodeTypes.categories()[category]
+
+    %{
+      id: node.id,
+      type: node.type,
+      data: %{
+        label: node.name,
+        description: node_def && node_def.description,
+        config: node.config,
+        category: category,
+        category_color: category_meta && category_meta.color,
+        category_icon: category_meta && category_meta.icon,
+        inputs: node_def && node_def.inputs,
+        outputs: node_def && node_def.outputs
+      },
+      position: %{x: node.position_x, y: node.position_y}
+    }
+  end
+
+  defp serialize_edge(edge) do
+    %{
+      id: edge.id,
+      source: edge.source_node_id,
+      target: edge.target_node_id,
+      sourceHandle: edge.source_handle,
+      targetHandle: edge.target_handle,
+      label: edge.label
+    }
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="h-screen flex flex-col">
+      <div class="navbar bg-base-200 px-4">
+        <div class="flex-1">
+          <.link navigate={~p"/workflows"} class="btn btn-ghost btn-sm">
+            <.icon name="hero-arrow-left" class="w-4 h-4" /> Back
+          </.link>
+          <span class="text-lg font-semibold ml-4"><%= @workflow.name %></span>
+          <span class="badge badge-ghost ml-2">v<%= @workflow.version %></span>
+        </div>
+        <div class="flex-none gap-2">
+          <button phx-click="save_workflow" class="btn btn-primary btn-sm">
+            <.icon name="hero-cloud-arrow-up" class="w-4 h-4" /> Save
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 flex overflow-hidden">
+        <div class="w-72 bg-base-200 overflow-y-auto border-r border-base-300">
+          <div class="p-4 border-b border-base-300">
+            <h3 class="font-semibold">Add Nodes</h3>
+            <p class="text-xs text-base-content/60">Drag nodes onto the canvas</p>
+          </div>
+          <%= for {_category, category_meta, types} <- @node_types_by_category do %>
+            <div class="border-b border-base-300">
+              <div class={"px-4 py-2 bg-#{category_meta.color}-500/10"}>
+                <div class="flex items-center gap-2">
+                  <.icon name={category_meta.icon} class={"w-4 h-4 text-#{category_meta.color}-600"} />
+                  <span class={"text-sm font-medium text-#{category_meta.color}-700"}><%= category_meta.label %></span>
+                </div>
+                <p class="text-xs text-base-content/60 mt-0.5"><%= category_meta.description %></p>
+              </div>
+              <div class="p-2 space-y-1">
+                <%= for {type, config} <- types do %>
+                  <div
+                    class={"group p-2 bg-base-100 rounded cursor-move hover:bg-#{category_meta.color}-50 hover:border-#{category_meta.color}-200 border border-transparent transition-colors"}
+                    draggable="true"
+                    phx-hook="DraggableNode"
+                    id={"node-palette-#{type}"}
+                    data-node-type={type}
+                    data-node-label={config.label}
+                  >
+                    <div class="text-sm font-medium"><%= config.label %></div>
+                    <div class="text-xs text-base-content/50 line-clamp-2"><%= config.description %></div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="flex-1 relative">
+          <div
+            id="flow-canvas"
+            phx-hook="FlowCanvas"
+            phx-update="ignore"
+            class="w-full h-full"
+            data-nodes={Jason.encode!(Enum.map(@nodes, &serialize_node/1))}
+            data-edges={Jason.encode!(Enum.map(@edges, &serialize_edge/1))}
+          >
+          </div>
+        </div>
+
+        <%= if @show_node_config && @selected_node do %>
+          <div class="w-80 bg-base-200 overflow-y-auto p-4 border-l border-base-300">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-semibold">Node Configuration</h3>
+              <button phx-click="close_config" class="btn btn-ghost btn-sm btn-circle">
+                <.icon name="hero-x-mark" class="w-4 h-4" />
+              </button>
+            </div>
+
+            <.live_component
+              module={AgenticWeb.WorkflowLive.NodeConfigComponent}
+              id={"node-config-#{@selected_node.id}"}
+              node={@selected_node}
+            />
+          </div>
+        <% end %>
+      </div>
+    </div>
+    """
+  end
+
+end

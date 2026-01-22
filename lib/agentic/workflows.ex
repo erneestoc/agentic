@@ -1,0 +1,416 @@
+defmodule Agentic.Workflows do
+  @moduledoc """
+  The Workflows context manages workflow definitions including
+  workflows, nodes, edges, and triggers.
+  """
+
+  import Ecto.Query, warn: false
+  alias Agentic.Repo
+  alias Agentic.Workflows.{Workflow, Node, Edge, Trigger}
+  alias Agentic.Accounts.Organization
+
+  ## Workflows
+
+  @doc """
+  Lists all workflows for an organization.
+  """
+  def list_workflows(%Organization{} = org) do
+    Workflow
+    |> where([w], w.organization_id == ^org.id)
+    |> order_by([w], desc: w.updated_at)
+    |> Repo.all()
+  end
+
+  @doc """
+  Gets a single workflow.
+
+  Raises `Ecto.NoResultsError` if the Workflow does not exist.
+  """
+  def get_workflow!(id), do: Repo.get!(Workflow, id)
+
+  @doc """
+  Gets a workflow with all associations preloaded.
+  """
+  def get_workflow_with_graph!(id) do
+    Workflow
+    |> preload([:nodes, :edges, :triggers])
+    |> Repo.get!(id)
+  end
+
+  @doc """
+  Creates a workflow.
+  """
+  def create_workflow(%Organization{} = org, attrs) do
+    %Workflow{organization_id: org.id}
+    |> Workflow.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a workflow.
+  """
+  def update_workflow(%Workflow{} = workflow, attrs) do
+    workflow
+    |> Workflow.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a workflow.
+  """
+  def delete_workflow(%Workflow{} = workflow) do
+    Repo.delete(workflow)
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking workflow changes.
+  """
+  def change_workflow(%Workflow{} = workflow, attrs \\ %{}) do
+    Workflow.changeset(workflow, attrs)
+  end
+
+  @doc """
+  Activates a workflow (changes status to active).
+  """
+  def activate_workflow(%Workflow{} = workflow) do
+    update_workflow(workflow, %{status: "active"})
+  end
+
+  @doc """
+  Pauses a workflow.
+  """
+  def pause_workflow(%Workflow{} = workflow) do
+    update_workflow(workflow, %{status: "paused"})
+  end
+
+  @doc """
+  Increments the workflow version.
+  """
+  def increment_version(%Workflow{} = workflow) do
+    update_workflow(workflow, %{version: workflow.version + 1})
+  end
+
+  ## Nodes
+
+  @doc """
+  Lists all nodes for a workflow.
+  """
+  def list_nodes(%Workflow{} = workflow) do
+    Node
+    |> where([n], n.workflow_id == ^workflow.id)
+    |> Repo.all()
+  end
+
+  @doc """
+  Gets a single node.
+  """
+  def get_node!(id), do: Repo.get!(Node, id)
+
+  @doc """
+  Creates a node.
+  """
+  def create_node(%Workflow{} = workflow, attrs) do
+    %Node{workflow_id: workflow.id}
+    |> Node.changeset(attrs)
+    |> Repo.insert()
+    |> broadcast_change(workflow, :node_created)
+  end
+
+  @doc """
+  Updates a node.
+  """
+  def update_node(%Node{} = node, attrs) do
+    node
+    |> Node.changeset(attrs)
+    |> Repo.update()
+    |> broadcast_change_for_node(node, :node_updated)
+  end
+
+  @doc """
+  Updates node position (for drag and drop).
+  """
+  def update_node_position(%Node{} = node, x, y) do
+    update_node(node, %{position_x: x, position_y: y})
+  end
+
+  @doc """
+  Deletes a node and its connected edges.
+  """
+  def delete_node(%Node{} = node) do
+    Repo.transact(fn ->
+      # Delete connected edges first
+      Edge
+      |> where([e], e.source_node_id == ^node.id or e.target_node_id == ^node.id)
+      |> Repo.delete_all()
+
+      Repo.delete(node)
+    end)
+    |> broadcast_change_for_node(node, :node_deleted)
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking node changes.
+  """
+  def change_node(%Node{} = node, attrs \\ %{}) do
+    Node.changeset(node, attrs)
+  end
+
+  ## Edges
+
+  @doc """
+  Lists all edges for a workflow.
+  """
+  def list_edges(%Workflow{} = workflow) do
+    Edge
+    |> where([e], e.workflow_id == ^workflow.id)
+    |> Repo.all()
+  end
+
+  @doc """
+  Gets a single edge.
+  """
+  def get_edge!(id), do: Repo.get!(Edge, id)
+
+  @doc """
+  Creates an edge between two nodes.
+  """
+  def create_edge(%Workflow{} = workflow, attrs) do
+    %Edge{workflow_id: workflow.id}
+    |> Edge.changeset(attrs)
+    |> Repo.insert()
+    |> broadcast_change(workflow, :edge_created)
+  end
+
+  @doc """
+  Updates an edge.
+  """
+  def update_edge(%Edge{} = edge, attrs) do
+    edge
+    |> Edge.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes an edge.
+  """
+  def delete_edge(%Edge{} = edge) do
+    Repo.delete(edge)
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking edge changes.
+  """
+  def change_edge(%Edge{} = edge, attrs \\ %{}) do
+    Edge.changeset(edge, attrs)
+  end
+
+  ## Triggers
+
+  @doc """
+  Lists all triggers for a workflow.
+  """
+  def list_triggers(%Workflow{} = workflow) do
+    Trigger
+    |> where([t], t.workflow_id == ^workflow.id)
+    |> Repo.all()
+  end
+
+  @doc """
+  Gets a single trigger.
+  """
+  def get_trigger!(id), do: Repo.get!(Trigger, id)
+
+  @doc """
+  Gets a trigger by webhook token.
+  """
+  def get_trigger_by_webhook_token(token) do
+    Repo.get_by(Trigger, webhook_token: token)
+  end
+
+  @doc """
+  Creates a trigger.
+  """
+  def create_trigger(%Workflow{} = workflow, attrs) do
+    %Trigger{workflow_id: workflow.id}
+    |> Trigger.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a trigger.
+  """
+  def update_trigger(%Trigger{} = trigger, attrs) do
+    trigger
+    |> Trigger.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Enables a trigger.
+  """
+  def enable_trigger(%Trigger{} = trigger) do
+    update_trigger(trigger, %{enabled: true})
+  end
+
+  @doc """
+  Disables a trigger.
+  """
+  def disable_trigger(%Trigger{} = trigger) do
+    update_trigger(trigger, %{enabled: false})
+  end
+
+  @doc """
+  Deletes a trigger.
+  """
+  def delete_trigger(%Trigger{} = trigger) do
+    Repo.delete(trigger)
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for tracking trigger changes.
+  """
+  def change_trigger(%Trigger{} = trigger, attrs \\ %{}) do
+    Trigger.changeset(trigger, attrs)
+  end
+
+  ## Workflow Graph Operations
+
+  @doc """
+  Saves the entire workflow graph (nodes and edges) in a single transaction.
+  Useful for bulk updates from the flow builder UI.
+  """
+  def save_workflow_graph(%Workflow{} = workflow, nodes_data, edges_data) do
+    Repo.transact(fn ->
+      # Upsert nodes
+      node_id_map =
+        Enum.reduce(nodes_data, %{}, fn node_data, acc ->
+          temp_id = node_data["id"] || node_data[:id]
+
+          result =
+            case get_existing_node(workflow, temp_id) do
+              nil -> create_node(workflow, node_data)
+              existing -> update_node(existing, node_data)
+            end
+
+          case result do
+            {:ok, node} -> Map.put(acc, temp_id, node.id)
+            {:error, _} = error -> throw(error)
+          end
+        end)
+
+      # Create edges with mapped node IDs
+      Enum.each(edges_data, fn edge_data ->
+        source_id = Map.get(node_id_map, edge_data["source"] || edge_data[:source_node_id])
+        target_id = Map.get(node_id_map, edge_data["target"] || edge_data[:target_node_id])
+
+        edge_attrs =
+          Map.merge(edge_data, %{
+            "source_node_id" => source_id,
+            "target_node_id" => target_id
+          })
+
+        case create_edge(workflow, edge_attrs) do
+          {:ok, _edge} -> :ok
+          {:error, _} = error -> throw(error)
+        end
+      end)
+
+      {:ok, get_workflow_with_graph!(workflow.id)}
+    end)
+  catch
+    {:error, _} = error -> error
+  end
+
+  defp get_existing_node(workflow, id) do
+    Node
+    |> where([n], n.workflow_id == ^workflow.id and n.id == ^id)
+    |> Repo.one()
+  rescue
+    Ecto.Query.CastError -> nil
+  end
+
+  @doc """
+  Validates workflow graph structure.
+  Returns {:ok, workflow} or {:error, errors}.
+  """
+  def validate_workflow_graph(%Workflow{} = workflow) do
+    workflow = Repo.preload(workflow, [:nodes, :edges, :triggers])
+    errors = []
+
+    # Check for at least one trigger node
+    trigger_nodes =
+      Enum.filter(workflow.nodes, fn node ->
+        String.starts_with?(node.type, "trigger_")
+      end)
+
+    errors =
+      if Enum.empty?(trigger_nodes) do
+        ["Workflow must have at least one trigger node" | errors]
+      else
+        errors
+      end
+
+    # Check for disconnected nodes
+    connected_node_ids =
+      workflow.edges
+      |> Enum.flat_map(fn edge -> [edge.source_node_id, edge.target_node_id] end)
+      |> MapSet.new()
+
+    all_node_ids = workflow.nodes |> Enum.map(& &1.id) |> MapSet.new()
+
+    disconnected =
+      MapSet.difference(all_node_ids, connected_node_ids)
+      |> MapSet.to_list()
+      # Trigger nodes can be disconnected (they are entry points)
+      |> Enum.reject(fn id ->
+        node = Enum.find(workflow.nodes, &(&1.id == id))
+        node && String.starts_with?(node.type, "trigger_")
+      end)
+
+    errors =
+      if Enum.empty?(disconnected) do
+        errors
+      else
+        ["Workflow has disconnected nodes" | errors]
+      end
+
+    if Enum.empty?(errors) do
+      {:ok, workflow}
+    else
+      {:error, errors}
+    end
+  end
+
+  ## PubSub
+
+  @doc """
+  Subscribe to workflow updates.
+  """
+  def subscribe(workflow_id) do
+    Phoenix.PubSub.subscribe(Agentic.PubSub, "workflow:#{workflow_id}")
+  end
+
+  defp broadcast_change({:ok, struct} = result, %Workflow{} = workflow, event) do
+    Phoenix.PubSub.broadcast(
+      Agentic.PubSub,
+      "workflow:#{workflow.id}",
+      {event, struct}
+    )
+
+    result
+  end
+
+  defp broadcast_change(error, _workflow, _event), do: error
+
+  defp broadcast_change_for_node({:ok, _struct} = result, %Node{} = node, event) do
+    Phoenix.PubSub.broadcast(
+      Agentic.PubSub,
+      "workflow:#{node.workflow_id}",
+      {event, node}
+    )
+
+    result
+  end
+
+  defp broadcast_change_for_node(error, _node, _event), do: error
+end
