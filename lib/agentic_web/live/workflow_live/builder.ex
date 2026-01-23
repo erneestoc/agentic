@@ -3,6 +3,7 @@ defmodule AgenticWeb.WorkflowLive.Builder do
 
   alias Agentic.Workflows
   alias Agentic.Workflows.NodeTypes
+  alias Agentic.Workflows.Executor
   alias Agentic.Agents
   alias Agentic.Agents.Agent
   alias Agentic.Accounts
@@ -40,6 +41,7 @@ defmodule AgenticWeb.WorkflowLive.Builder do
      |> assign(:show_node_config, false)
      |> assign(:show_agent_modal, false)
      |> assign(:show_version_history, false)
+     |> assign(:show_test_panel, false)
      |> assign(:agent_changeset, Agents.change_agent(%Agent{}))}
   end
 
@@ -221,6 +223,11 @@ defmodule AgenticWeb.WorkflowLive.Builder do
     {:noreply, assign(socket, :show_version_history, !socket.assigns.show_version_history)}
   end
 
+  @impl true
+  def handle_event("toggle_test_panel", _, socket) do
+    {:noreply, assign(socket, :show_test_panel, !socket.assigns.show_test_panel)}
+  end
+
   # Agent modal events
   @impl true
   def handle_event("show_agent_modal", _, socket) do
@@ -384,6 +391,41 @@ defmodule AgenticWeb.WorkflowLive.Builder do
      })}
   end
 
+  @impl true
+  def handle_info({:run_workflow_test, input_json, dry_run}, socket) do
+    case Jason.decode(input_json) do
+      {:ok, input_data} ->
+        workflow = Workflows.get_workflow_with_graph!(socket.assigns.workflow.id)
+        context = %{input: input_data, dry_run: dry_run, trace: true}
+
+        case Executor.execute(workflow, context) do
+          {:ok, results} ->
+            send_update(AgenticWeb.WorkflowLive.TestPanelComponent,
+              id: "test-panel",
+              workflow: socket.assigns.workflow,
+              results: results
+            )
+            {:noreply, socket}
+
+          {:error, reason} ->
+            send_update(AgenticWeb.WorkflowLive.TestPanelComponent,
+              id: "test-panel",
+              workflow: socket.assigns.workflow,
+              error: inspect(reason)
+            )
+            {:noreply, socket}
+        end
+
+      {:error, _} ->
+        send_update(AgenticWeb.WorkflowLive.TestPanelComponent,
+          id: "test-panel",
+          workflow: socket.assigns.workflow,
+          error: "Invalid JSON input"
+        )
+        {:noreply, socket}
+    end
+  end
+
   defp find_node(nodes, id) do
     Enum.find(nodes, &(&1.id == id))
   end
@@ -485,6 +527,9 @@ defmodule AgenticWeb.WorkflowLive.Builder do
           <span class="badge badge-ghost ml-2">v<%= @workflow.version %></span>
         </div>
         <div class="flex-none gap-2">
+          <button phx-click="toggle_test_panel" class={"btn btn-sm #{if @show_test_panel, do: "btn-secondary", else: "btn-ghost"}"}>
+            <.icon name="hero-beaker" class="w-4 h-4" /> Test
+          </button>
           <button phx-click="toggle_version_history" class={"btn btn-sm #{if @show_version_history, do: "btn-secondary", else: "btn-ghost"}"}>
             <.icon name="hero-clock" class="w-4 h-4" /> History
           </button>
@@ -564,6 +609,16 @@ defmodule AgenticWeb.WorkflowLive.Builder do
             <.live_component
               module={AgenticWeb.WorkflowLive.VersionHistoryComponent}
               id="version-history"
+              workflow={@workflow}
+            />
+          </div>
+        <% end %>
+
+        <%= if @show_test_panel do %>
+          <div class="w-80 border-l border-base-300">
+            <.live_component
+              module={AgenticWeb.WorkflowLive.TestPanelComponent}
+              id="test-panel"
               workflow={@workflow}
             />
           </div>
