@@ -95,6 +95,9 @@ defmodule AgenticWeb.Router do
       live "/workflows/:id/edit", WorkflowLive.Index, :edit
       live "/workflows/:id/builder", WorkflowLive.Builder, :builder
 
+      # Template Library
+      live "/templates", TemplateBrowserLive
+
       # Agents
       live "/agents", AgentLive.Index, :index
       live "/agents/new", AgentLive.Index, :new

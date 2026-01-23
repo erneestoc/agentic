@@ -121,6 +121,143 @@ defmodule Agentic.Workflows do
     update_workflow(workflow, %{version: workflow.version + 1})
   end
 
+  @doc """
+  Clones a workflow from a template or existing workflow.
+  Generates new UUIDs for workflow, nodes, and edges.
+  Maintains edge references by remapping node IDs.
+
+  ## Parameters
+    - org: The organization to create the workflow in
+    - template_or_workflow: Either a template map (from WorkflowTemplates) or a Workflow struct
+    - attrs: Optional attributes to override (e.g., name)
+
+  ## Examples
+
+      iex> template = WorkflowTemplates.get("lead_capture_email")
+      iex> clone_workflow(org, template)
+      {:ok, %Workflow{}}
+
+      iex> clone_workflow(org, existing_workflow, %{name: "Copy of My Workflow"})
+      {:ok, %Workflow{}}
+  """
+  def clone_workflow(%Organization{} = org, template_or_workflow, attrs \\ %{}) do
+    Repo.transact(fn ->
+      # Handle both template maps and Workflow structs
+      {workflow_attrs, source_nodes, source_edges} =
+        case template_or_workflow do
+          %Workflow{} = workflow ->
+            workflow = Repo.preload(workflow, [:nodes, :edges])
+
+            {
+              %{name: "Copy of #{workflow.name}", description: workflow.description},
+              workflow.nodes,
+              workflow.edges
+            }
+
+          %{nodes: nodes, edges: edges} = template ->
+            {
+              %{name: template.name, description: template.description},
+              nodes,
+              edges
+            }
+        end
+
+      # Create new workflow with merged attributes
+      merged_attrs =
+        workflow_attrs
+        |> Map.merge(Map.new(attrs, fn {k, v} -> {to_string(k), v} end))
+
+      {:ok, new_workflow} = create_workflow(org, merged_attrs)
+
+      # Build node ID mapping (old_id -> new_id)
+      node_id_map =
+        source_nodes
+        |> Enum.map(fn node ->
+          old_id =
+            if is_map(node) do
+              node[:id] || node["id"]
+            else
+              node.id
+            end
+
+          {old_id, Ecto.UUID.generate()}
+        end)
+        |> Map.new()
+
+      # Clone nodes with new IDs
+      for node <- source_nodes do
+        old_id =
+          if is_map(node) do
+            node[:id] || node["id"]
+          else
+            node.id
+          end
+
+        new_id = Map.get(node_id_map, old_id)
+
+        node_attrs =
+          if is_struct(node) do
+            Map.take(node, [:type, :name, :position_x, :position_y, :config])
+          else
+            %{
+              type: node[:type] || node["type"],
+              name: node[:name] || node["name"],
+              position_x: node[:position_x] || node["position_x"] || 0,
+              position_y: node[:position_y] || node["position_y"] || 0,
+              config: node[:config] || node["config"] || %{}
+            }
+          end
+
+        %Node{id: new_id, workflow_id: new_workflow.id}
+        |> Node.changeset(node_attrs)
+        |> Repo.insert!()
+      end
+
+      # Clone edges with remapped node IDs
+      for edge <- source_edges do
+        old_source =
+          if is_map(edge) do
+            edge[:source_node_id] || edge["source_node_id"]
+          else
+            edge.source_node_id
+          end
+
+        old_target =
+          if is_map(edge) do
+            edge[:target_node_id] || edge["target_node_id"]
+          else
+            edge.target_node_id
+          end
+
+        edge_attrs = %{
+          source_node_id: Map.get(node_id_map, old_source),
+          target_node_id: Map.get(node_id_map, old_target),
+          source_handle:
+            if(is_map(edge),
+              do: edge[:source_handle] || edge["source_handle"],
+              else: edge.source_handle
+            ),
+          target_handle:
+            if(is_map(edge),
+              do: edge[:target_handle] || edge["target_handle"],
+              else: edge.target_handle
+            ),
+          label:
+            if(is_map(edge),
+              do: edge[:label] || edge["label"],
+              else: edge.label
+            )
+        }
+
+        %Edge{workflow_id: new_workflow.id}
+        |> Edge.changeset(edge_attrs)
+        |> Repo.insert!()
+      end
+
+      {:ok, get_workflow_with_graph!(new_workflow.id)}
+    end)
+  end
+
   ## Nodes
 
   @doc """
