@@ -33,6 +33,9 @@ defmodule AgenticWeb.Router do
 
     # Workflow trigger webhooks
     post "/trigger/:token", WebhookController, :trigger_workflow
+
+    # SendGrid inbound parse webhook
+    post "/email/inbound", WebhookController, :receive_email
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

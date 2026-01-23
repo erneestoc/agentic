@@ -142,6 +142,108 @@ defmodule AgenticWeb.WebhookController do
     end
   end
 
+  @doc """
+  Handles SendGrid inbound parse webhook.
+  SendGrid sends multipart form data with email content.
+  """
+  def receive_email(conn, params) do
+    # Parse email data from SendGrid format
+    email_data = parse_sendgrid_email(params)
+
+    # Route by recipient address
+    case extract_workflow_trigger(email_data.to) do
+      {:ok, trigger} ->
+        if trigger.enabled do
+          # Create execution with email as trigger data
+          trigger_data = %{
+            "from" => email_data.from,
+            "to" => email_data.to,
+            "subject" => email_data.subject,
+            "text" => email_data.text,
+            "html" => email_data.html,
+            "attachments" => email_data.attachments,
+            "headers" => email_data.headers
+          }
+
+          {:ok, execution} = Executions.create_execution_from_trigger(trigger, trigger_data)
+          WorkflowExecutor.new(%{execution_id: execution.id}) |> Oban.insert()
+
+          text(conn, "OK")
+        else
+          text(conn, "Trigger disabled")
+        end
+
+      :not_found ->
+        Logger.info("No workflow trigger found for email to: #{email_data.to}")
+        text(conn, "OK")
+    end
+  end
+
+  defp parse_sendgrid_email(params) do
+    # SendGrid inbound parse fields:
+    # - from: sender email
+    # - to: recipient email(s)
+    # - subject: email subject
+    # - text: plain text body
+    # - html: HTML body
+    # - attachments: number of attachments
+    # - attachment1, attachment2, etc.: file uploads (if configured)
+
+    attachments = parse_attachments(params)
+
+    %{
+      from: params["from"] || "",
+      to: params["to"] || "",
+      subject: params["subject"] || "",
+      text: params["text"] || "",
+      html: params["html"] || "",
+      headers: params["headers"] || "",
+      attachments: attachments
+    }
+  end
+
+  defp parse_attachments(params) do
+    # Get attachment count
+    count = String.to_integer(params["attachments"] || "0")
+
+    if count > 0 do
+      # Attachments come as attachment1, attachment2, etc.
+      # Each is a Plug.Upload struct
+      1..count
+      |> Enum.map(fn i ->
+        case params["attachment#{i}"] do
+          %Plug.Upload{filename: filename, content_type: content_type, path: path} ->
+            # Read file and base64 encode
+            {:ok, content} = File.read(path)
+
+            %{
+              "filename" => filename,
+              "content_type" => content_type,
+              "content" => Base.encode64(content),
+              "size" => byte_size(content)
+            }
+
+          _ ->
+            nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+    else
+      []
+    end
+  end
+
+  defp extract_workflow_trigger(to_address) do
+    # Parse recipient address to find workflow
+    # Format: workflow-{trigger_id}@inbound.domain.com
+    # Or stored as trigger config: email_address field
+
+    case Workflows.get_trigger_by_email_address(to_address) do
+      nil -> :not_found
+      trigger -> {:ok, trigger}
+    end
+  end
+
   # Process incoming WhatsApp message
   defp process_whatsapp_message(integration, message_data) do
     Logger.info("Processing WhatsApp message from #{message_data.from}")
