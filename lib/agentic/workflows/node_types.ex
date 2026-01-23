@@ -256,6 +256,51 @@ defmodule Agentic.Workflows.NodeTypes do
         name: "Classify Text"
       }
     },
+    "mcp_tool" => %{
+      label: "MCP Tool",
+      description: "Call a tool from an MCP server. Connect to external services and APIs.",
+      category: :action,
+      inputs: ["input"],
+      outputs: ["result", "error"],
+      config_schema: %{
+        server_id: %{
+          type: :select,
+          label: "MCP Server",
+          description: "Which MCP server to use",
+          dynamic: :mcp_servers
+        },
+        tool_name: %{
+          type: :select,
+          label: "Tool",
+          description: "Which tool to call (refresh to see available tools)",
+          dynamic: :mcp_tools
+        },
+        arguments: %{
+          type: :json,
+          label: "Arguments",
+          description: "Tool arguments as JSON. Use {{variable}} for dynamic values.",
+          default: "{}"
+        },
+        timeout: %{
+          type: :number,
+          label: "Timeout (ms)",
+          description: "How long to wait for tool response",
+          default: 30000,
+          min: 1000,
+          max: 300000
+        },
+        on_error: %{
+          type: :select,
+          label: "On Error",
+          description: "What to do if the tool call fails",
+          options: ["fail", "continue"],
+          default: "fail"
+        }
+      },
+      defaults: %{
+        name: "MCP Tool"
+      }
+    },
 
     # ============================================
     # LOGIC - Control flow
