@@ -471,6 +471,7 @@ defmodule Agentic.Workers.WorkflowExecutor do
       "condition" -> Agentic.Executions.NodeProcessors.Condition
       "http_request" -> Agentic.Executions.NodeProcessors.HTTPRequest
       "send_whatsapp" -> Agentic.Executions.NodeProcessors.SendWhatsApp
+      "mcp_tool" -> Agentic.Executions.NodeProcessors.MCPTool
       "parse_json" -> Agentic.Executions.NodeProcessors.ParseJson
       "switch" -> Agentic.Executions.NodeProcessors.Switch
       "loop" -> Agentic.Executions.NodeProcessors.Loop
