@@ -44,6 +44,21 @@ topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
+// Handle native dialog modal open/close
+window.addEventListener("modal:open", (event) => {
+  const dialog = event.target
+  if (dialog instanceof HTMLDialogElement && !dialog.open) {
+    dialog.showModal()
+  }
+})
+
+window.addEventListener("modal:close", (event) => {
+  const dialog = event.target
+  if (dialog instanceof HTMLDialogElement && dialog.open) {
+    dialog.close()
+  }
+})
+
 // connect if there are any LiveViews on the page
 liveSocket.connect()
 

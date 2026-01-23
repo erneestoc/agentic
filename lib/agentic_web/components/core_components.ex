@@ -536,15 +536,11 @@ defmodule AgenticWeb.CoreComponents do
   ## JS Commands
 
   def show_modal(js \\ %JS{}, id) when is_binary(id) do
-    js
-    |> JS.dispatch("modal:open", to: "##{id}")
-    |> JS.exec("showModal()", to: "##{id}")
+    JS.dispatch(js, "modal:open", to: "##{id}")
   end
 
   def hide_modal(js \\ %JS{}, id) when is_binary(id) do
-    js
-    |> JS.dispatch("modal:close", to: "##{id}")
-    |> JS.exec("close()", to: "##{id}")
+    JS.dispatch(js, "modal:close", to: "##{id}")
   end
 
   def show(js \\ %JS{}, selector) do

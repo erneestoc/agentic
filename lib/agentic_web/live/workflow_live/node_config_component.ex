@@ -7,11 +7,13 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
   def update(assigns, socket) do
     node = assigns.node
     node_def = NodeTypes.get(node.type)
+    agents = Map.get(assigns, :agents, [])
 
     {:ok,
      socket
      |> assign(:node, node)
      |> assign(:node_def, node_def)
+     |> assign(:agents, agents)
      |> assign(:config, node.config || %{})}
   end
 
@@ -57,7 +59,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
               <label class="label">
                 <span class="label-text font-medium"><%= format_label(key) %></span>
               </label>
-              <%= render_field(key, field_config, @config) %>
+              <%= render_field(key, field_config, @config, @agents) %>
             </div>
           <% end %>
         </form>
@@ -81,10 +83,19 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :string} = config, current_config) do
+  defp render_field(key, %{type: :string} = config, current_config, _agents) do
+    raw_value = Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || ""
+
+    value =
+      case raw_value do
+        v when is_map(v) -> Jason.encode!(v)
+        v when is_list(v) -> Jason.encode!(v)
+        v -> v
+      end
+
     assigns = %{
       key: key,
-      value: Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || "",
+      value: value,
       placeholder: config[:description] || ""
     }
 
@@ -99,10 +110,19 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :textarea} = config, current_config) do
+  defp render_field(key, %{type: :textarea} = config, current_config, _agents) do
+    raw_value = Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || ""
+
+    value =
+      case raw_value do
+        v when is_map(v) -> Jason.encode!(v, pretty: true)
+        v when is_list(v) -> Jason.encode!(v, pretty: true)
+        v -> v
+      end
+
     assigns = %{
       key: key,
-      value: Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || "",
+      value: value,
       placeholder: config[:description] || ""
     }
 
@@ -116,7 +136,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :number} = config, current_config) do
+  defp render_field(key, %{type: :number} = config, current_config, _agents) do
     assigns = %{
       key: key,
       value: Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || ""
@@ -132,7 +152,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :boolean} = config, current_config) do
+  defp render_field(key, %{type: :boolean} = config, current_config, _agents) do
     assigns = %{
       key: key,
       checked: Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || false
@@ -150,7 +170,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :select, options: options} = config, current_config) do
+  defp render_field(key, %{type: :select, options: options} = config, current_config, _agents) do
     assigns = %{
       key: key,
       value: Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default],
@@ -166,12 +186,51 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :select, dynamic: _dynamic} = config, current_config) do
-    # Dynamic selects would fetch options from the database
-    # For now, show a text input
+  defp render_field(key, %{type: :select, dynamic: :agents} = config, current_config, agents) do
     assigns = %{
       key: key,
-      value: Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || ""
+      value: Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || "",
+      agents: agents
+    }
+
+    ~H"""
+    <div class="flex gap-2">
+      <select name={"config[#{@key}]"} class="select select-bordered select-sm flex-1">
+        <option value="">Select an assistant...</option>
+        <%= for agent <- @agents do %>
+          <option value={agent.id} selected={agent.id == @value}>
+            <%= agent.name %>
+          </option>
+        <% end %>
+      </select>
+      <button
+        type="button"
+        phx-click="show_agent_modal"
+        class="btn btn-sm btn-outline btn-primary"
+        title="Create new assistant"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+      </button>
+    </div>
+    """
+  end
+
+  defp render_field(key, %{type: :select, dynamic: _dynamic} = config, current_config, _agents) do
+    # Other dynamic selects - show a text input for now
+    raw_value = Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || ""
+
+    value =
+      case raw_value do
+        v when is_map(v) -> Jason.encode!(v)
+        v when is_list(v) -> Jason.encode!(v)
+        v -> v
+      end
+
+    assigns = %{
+      key: key,
+      value: value
     }
 
     ~H"""
@@ -185,7 +244,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :json} = config, current_config) do
+  defp render_field(key, %{type: :json} = config, current_config, _agents) do
     value = Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || %{}
     json_value = if is_binary(value), do: value, else: Jason.encode!(value, pretty: true)
 
@@ -205,10 +264,19 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :code} = config, current_config) do
+  defp render_field(key, %{type: :code} = config, current_config, _agents) do
+    raw_value = Map.get(current_config, to_string(key)) || Map.get(current_config, key) || ""
+
+    value =
+      case raw_value do
+        v when is_map(v) -> Jason.encode!(v, pretty: true)
+        v when is_list(v) -> Jason.encode!(v, pretty: true)
+        v -> v
+      end
+
     assigns = %{
       key: key,
-      value: Map.get(current_config, to_string(key)) || Map.get(current_config, key) || "",
+      value: value,
       language: config[:language] || "javascript"
     }
 
@@ -222,10 +290,40 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, _config, current_config) do
+  defp render_field(key, %{type: :keyvalue} = config, current_config, _agents) do
+    value = Map.get(current_config, to_string(key)) || Map.get(current_config, key) || config[:default] || %{}
+    json_value = if is_binary(value), do: value, else: Jason.encode!(value, pretty: true)
+
     assigns = %{
       key: key,
-      value: Map.get(current_config, to_string(key)) || Map.get(current_config, key) || ""
+      value: json_value,
+      description: config[:description] || "Enter key-value pairs as JSON"
+    }
+
+    ~H"""
+    <textarea
+      name={"config[#{@key}]"}
+      placeholder={@description}
+      class="textarea textarea-bordered textarea-sm w-full font-mono text-xs"
+      rows="4"
+    ><%= @value %></textarea>
+    """
+  end
+
+  defp render_field(key, _config, current_config, _agents) do
+    raw_value = Map.get(current_config, to_string(key)) || Map.get(current_config, key) || ""
+
+    # Convert maps to JSON strings for display
+    value =
+      case raw_value do
+        v when is_map(v) -> Jason.encode!(v, pretty: true)
+        v when is_list(v) -> Jason.encode!(v, pretty: true)
+        v -> v
+      end
+
+    assigns = %{
+      key: key,
+      value: value
     }
 
     ~H"""

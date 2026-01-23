@@ -147,6 +147,8 @@ defmodule Agentic.Workers.WorkflowExecutor do
       "trigger_whatsapp" -> Agentic.Executions.NodeProcessors.TriggerWhatsApp
       "trigger_schedule" -> Agentic.Executions.NodeProcessors.TriggerSchedule
       "llm_chat" -> Agentic.Executions.NodeProcessors.LLMChat
+      "ai_assistant" -> Agentic.Executions.NodeProcessors.AIAssistant
+      "ai_prompt" -> Agentic.Executions.NodeProcessors.AIPrompt
       "transform_data" -> Agentic.Executions.NodeProcessors.TransformData
       "condition" -> Agentic.Executions.NodeProcessors.Condition
       "http_request" -> Agentic.Executions.NodeProcessors.HTTPRequest

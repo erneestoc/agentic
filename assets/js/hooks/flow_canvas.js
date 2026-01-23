@@ -1,15 +1,21 @@
-// Flow Canvas Hook - Simple drag-and-drop workflow canvas
-// This is a simplified implementation. For production, consider integrating React Flow
+// Flow Canvas Hook - Professional drag-and-drop workflow canvas
+// Features: Bezier curved edges, zoom/pan, smooth animations
 
 const FlowCanvas = {
   mounted() {
     this.nodes = JSON.parse(this.el.dataset.nodes || '[]')
     this.edges = JSON.parse(this.el.dataset.edges || '[]')
     this.selectedNode = null
+    this.selectedEdge = null
     this.dragging = null
-    this.offset = { x: 0, y: 0 }
-    this.viewOffset = { x: 0, y: 0 }
+    this.panning = null
+    this.connecting = null
+    this.pan = { x: 50, y: 50 }
     this.scale = 1
+    this.minScale = 0.25
+    this.maxScale = 2
+    this.nodeWidth = 220
+    this.nodeHeight = 80
 
     this.render()
     this.setupEventListeners()
@@ -23,292 +29,468 @@ const FlowCanvas = {
     this.handleEvent("node_deleted", ({ id }) => {
       this.nodes = this.nodes.filter(n => n.id !== id)
       this.edges = this.edges.filter(e => e.source !== id && e.target !== id)
+      this.selectedNode = null
+      this.render()
+    })
+
+    this.handleEvent("edge_deleted", ({ id }) => {
+      this.edges = this.edges.filter(e => e.id !== id)
+      this.selectedEdge = null
+      this.render()
+    })
+
+    this.handleEvent("edge_added", ({ edge }) => {
+      this.edges.push(edge)
       this.render()
     })
   },
 
   setupEventListeners() {
-    // Drop zone for new nodes
-    this.el.addEventListener('dragover', (e) => {
+    const canvas = this.el
+
+    // Prevent default drag behavior
+    canvas.addEventListener('dragover', (e) => {
       e.preventDefault()
       e.dataTransfer.dropEffect = 'copy'
     })
 
-    this.el.addEventListener('drop', (e) => {
+    // Handle drop of new nodes
+    canvas.addEventListener('drop', (e) => {
       e.preventDefault()
       const nodeType = e.dataTransfer.getData('application/node-type')
       if (nodeType) {
-        const rect = this.el.getBoundingClientRect()
-        const position = {
-          x: (e.clientX - rect.left - this.viewOffset.x) / this.scale,
-          y: (e.clientY - rect.top - this.viewOffset.y) / this.scale
-        }
-        this.pushEvent("add_node", { type: nodeType, position })
+        const rect = canvas.getBoundingClientRect()
+        const x = (e.clientX - rect.left - this.pan.x) / this.scale
+        const y = (e.clientY - rect.top - this.pan.y) / this.scale
+        this.pushEvent("add_node", { type: nodeType, position: { x, y } })
       }
     })
 
-    // Click handler for node selection
-    this.el.addEventListener('click', (e) => {
-      const nodeEl = e.target.closest('.flow-node')
-      if (nodeEl) {
-        this.selectNode(nodeEl.dataset.id)
-      } else if (e.target === this.el || e.target.classList.contains('flow-canvas-inner')) {
-        this.selectNode(null)
-      }
-    })
+    // Mouse wheel zoom
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault()
+      const rect = canvas.getBoundingClientRect()
+      const mouseX = e.clientX - rect.left
+      const mouseY = e.clientY - rect.top
 
-    // Mouse events for dragging nodes
-    this.el.addEventListener('mousedown', (e) => {
-      const nodeEl = e.target.closest('.flow-node')
-      if (nodeEl && !e.target.closest('.flow-node-handle')) {
-        this.startDrag(nodeEl, e)
-      }
-    })
+      const delta = e.deltaY > 0 ? 0.9 : 1.1
+      const newScale = Math.min(this.maxScale, Math.max(this.minScale, this.scale * delta))
 
-    document.addEventListener('mousemove', (e) => {
-      if (this.dragging) {
-        this.drag(e)
+      if (newScale !== this.scale) {
+        const scaleChange = newScale / this.scale
+        this.pan.x = mouseX - (mouseX - this.pan.x) * scaleChange
+        this.pan.y = mouseY - (mouseY - this.pan.y) * scaleChange
+        this.scale = newScale
+        this.render()
       }
-    })
+    }, { passive: false })
 
-    document.addEventListener('mouseup', () => {
-      if (this.dragging) {
-        this.endDrag()
-      }
-    })
+    // Mouse down - start drag, pan, or connection
+    canvas.addEventListener('mousedown', (e) => {
+      // Ignore if clicking on controls
+      if (e.target.closest('.flow-controls')) return
 
-    // Connection handling
-    this.el.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect()
+      const screenX = e.clientX - rect.left
+      const screenY = e.clientY - rect.top
+
+      // Check for handle click (connection start)
       const handle = e.target.closest('.flow-node-handle')
       if (handle) {
-        this.startConnection(handle, e)
+        e.preventDefault()
+        e.stopPropagation()
+        const nodeEl = handle.closest('.flow-node')
+        this.connecting = {
+          sourceNodeId: nodeEl.dataset.id,
+          sourceHandle: handle.dataset.handleId,
+          sourceType: handle.dataset.handleType,
+          startX: screenX,
+          startY: screenY
+        }
+        return
+      }
+
+      // Check for delete button
+      const deleteBtn = e.target.closest('.flow-node-delete')
+      if (deleteBtn) {
+        e.stopPropagation()
+        this.pushEvent("delete_node", { id: deleteBtn.dataset.deleteNode })
+        return
+      }
+
+      // Check for node click (drag or select)
+      const nodeEl = e.target.closest('.flow-node')
+      if (nodeEl) {
+        e.preventDefault()
+        const node = this.nodes.find(n => n.id === nodeEl.dataset.id)
+        if (node) {
+          this.dragging = {
+            nodeId: node.id,
+            startX: screenX,
+            startY: screenY,
+            originalX: node.position.x,
+            originalY: node.position.y
+          }
+          this.selectNode(node.id)
+        }
+        return
+      }
+
+      // Check for edge click
+      const edgePath = e.target.closest('.flow-edge-clickable')
+      if (edgePath) {
+        this.selectNode(null)
+        this.selectEdge(edgePath.dataset.id)
+        return
+      }
+
+      // Canvas background - start panning or deselect
+      if (e.button === 0) {
+        if (e.altKey || e.target.classList.contains('flow-canvas-bg')) {
+          e.preventDefault()
+          this.panning = {
+            startX: e.clientX,
+            startY: e.clientY,
+            startPanX: this.pan.x,
+            startPanY: this.pan.y
+          }
+        } else {
+          this.selectNode(null)
+          this.selectEdge(null)
+        }
       }
     })
-  },
 
-  startDrag(nodeEl, e) {
-    this.dragging = {
-      nodeId: nodeEl.dataset.id,
-      element: nodeEl,
-      startX: e.clientX,
-      startY: e.clientY,
-      originalX: parseFloat(nodeEl.style.left),
-      originalY: parseFloat(nodeEl.style.top)
-    }
-  },
+    // Mouse move - drag, pan, or draw connection
+    document.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect()
+      const screenX = e.clientX - rect.left
+      const screenY = e.clientY - rect.top
 
-  drag(e) {
-    if (!this.dragging) return
+      if (this.dragging) {
+        const dx = (screenX - this.dragging.startX) / this.scale
+        const dy = (screenY - this.dragging.startY) / this.scale
+        const node = this.nodes.find(n => n.id === this.dragging.nodeId)
+        if (node) {
+          node.position.x = this.dragging.originalX + dx
+          node.position.y = this.dragging.originalY + dy
+          this.render()
+        }
+      }
 
-    const dx = (e.clientX - this.dragging.startX) / this.scale
-    const dy = (e.clientY - this.dragging.startY) / this.scale
+      if (this.panning) {
+        this.pan.x = this.panning.startPanX + (e.clientX - this.panning.startX)
+        this.pan.y = this.panning.startPanY + (e.clientY - this.panning.startY)
+        this.render()
+      }
 
-    this.dragging.element.style.left = `${this.dragging.originalX + dx}px`
-    this.dragging.element.style.top = `${this.dragging.originalY + dy}px`
+      if (this.connecting) {
+        this.connecting.currentX = screenX
+        this.connecting.currentY = screenY
+        this.renderTempEdge()
+      }
+    })
 
-    // Update edges
-    this.updateEdges()
-  },
+    // Mouse up - end drag, pan, or connection
+    document.addEventListener('mouseup', (e) => {
+      if (this.dragging) {
+        const node = this.nodes.find(n => n.id === this.dragging.nodeId)
+        if (node) {
+          this.pushEvent("nodes_change", {
+            nodes: [{ id: node.id, position: node.position }]
+          })
+        }
+        this.dragging = null
+      }
 
-  endDrag() {
-    if (!this.dragging) return
+      if (this.panning) {
+        this.panning = null
+      }
 
-    const node = this.nodes.find(n => n.id === this.dragging.nodeId)
-    if (node) {
-      node.position.x = parseFloat(this.dragging.element.style.left)
-      node.position.y = parseFloat(this.dragging.element.style.top)
+      if (this.connecting) {
+        // Check if dropped on a handle
+        const handle = document.elementFromPoint(e.clientX, e.clientY)?.closest('.flow-node-handle')
+        if (handle && handle.dataset.handleType !== this.connecting.sourceType) {
+          const targetNodeId = handle.closest('.flow-node').dataset.id
+          if (this.connecting.sourceType === 'output') {
+            this.pushEvent("connect", {
+              source: this.connecting.sourceNodeId,
+              target: targetNodeId,
+              sourceHandle: this.connecting.sourceHandle,
+              targetHandle: handle.dataset.handleId
+            })
+          } else {
+            this.pushEvent("connect", {
+              source: targetNodeId,
+              target: this.connecting.sourceNodeId,
+              sourceHandle: handle.dataset.handleId,
+              targetHandle: this.connecting.sourceHandle
+            })
+          }
+        }
+        this.connecting = null
+        this.removeTempEdge()
+      }
+    })
 
-      // Notify LiveView of position change
-      this.pushEvent("nodes_change", {
-        nodes: [{ id: node.id, position: node.position }]
-      })
-    }
+    // Keyboard delete
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
 
-    this.dragging = null
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (this.selectedNode) {
+          e.preventDefault()
+          this.pushEvent("delete_node", { id: this.selectedNode })
+        } else if (this.selectedEdge) {
+          e.preventDefault()
+          this.pushEvent("delete_edge", { id: this.selectedEdge })
+        }
+      }
+    })
   },
 
   selectNode(id) {
-    // Remove previous selection
-    this.el.querySelectorAll('.flow-node.selected').forEach(el => {
-      el.classList.remove('selected')
-    })
-
+    this.selectedNode = id
+    this.selectedEdge = null
     if (id) {
-      const nodeEl = this.el.querySelector(`[data-id="${id}"]`)
-      if (nodeEl) {
-        nodeEl.classList.add('selected')
-      }
       this.pushEvent("select_node", { id })
     } else {
       this.pushEvent("select_node", { id: null })
     }
-
-    this.selectedNode = id
+    this.render()
   },
 
-  startConnection(handle, e) {
-    // Store connection start info
-    this.connectionStart = {
-      nodeId: handle.closest('.flow-node').dataset.id,
-      handleType: handle.dataset.handleType,
-      handleId: handle.dataset.handleId
-    }
-
-    // Create temporary connection line
-    const svg = this.el.querySelector('.flow-edges')
-    this.tempLine = document.createElementNS('http://www.w3.org/2000/svg', 'line')
-    this.tempLine.classList.add('flow-edge', 'temp')
-
-    const rect = handle.getBoundingClientRect()
-    const canvasRect = this.el.getBoundingClientRect()
-
-    this.tempLine.setAttribute('x1', rect.left - canvasRect.left + rect.width / 2)
-    this.tempLine.setAttribute('y1', rect.top - canvasRect.top + rect.height / 2)
-    this.tempLine.setAttribute('x2', rect.left - canvasRect.left + rect.width / 2)
-    this.tempLine.setAttribute('y2', rect.top - canvasRect.top + rect.height / 2)
-
-    svg.appendChild(this.tempLine)
-
-    // Track mouse for connection
-    const moveHandler = (e) => {
-      if (this.tempLine) {
-        this.tempLine.setAttribute('x2', e.clientX - canvasRect.left)
-        this.tempLine.setAttribute('y2', e.clientY - canvasRect.top)
-      }
-    }
-
-    const upHandler = (e) => {
-      document.removeEventListener('mousemove', moveHandler)
-      document.removeEventListener('mouseup', upHandler)
-
-      if (this.tempLine) {
-        this.tempLine.remove()
-        this.tempLine = null
-      }
-
-      // Check if dropped on another handle
-      const targetHandle = document.elementFromPoint(e.clientX, e.clientY)?.closest('.flow-node-handle')
-      if (targetHandle && targetHandle !== handle) {
-        const targetNodeId = targetHandle.closest('.flow-node').dataset.id
-        const targetHandleType = targetHandle.dataset.handleType
-
-        // Only connect output to input
-        if (this.connectionStart.handleType === 'output' && targetHandleType === 'input') {
-          this.pushEvent("connect", {
-            source: this.connectionStart.nodeId,
-            target: targetNodeId,
-            sourceHandle: this.connectionStart.handleId,
-            targetHandle: targetHandle.dataset.handleId
-          })
-        }
-      }
-
-      this.connectionStart = null
-    }
-
-    document.addEventListener('mousemove', moveHandler)
-    document.addEventListener('mouseup', upHandler)
+  selectEdge(id) {
+    this.selectedEdge = id
+    this.selectedNode = null
+    this.pushEvent("select_node", { id: null })
+    this.render()
   },
 
-  updateEdges() {
-    const svg = this.el.querySelector('.flow-edges')
-    if (!svg) return
+  // Convert viewport coords to screen coords
+  toScreen(x, y) {
+    return {
+      x: x * this.scale + this.pan.x,
+      y: y * this.scale + this.pan.y
+    }
+  },
 
-    svg.querySelectorAll('.flow-edge:not(.temp)').forEach((line, i) => {
-      const edge = this.edges[i]
-      if (!edge) return
+  // Get bezier path for an edge
+  getEdgePath(sourceNode, targetNode) {
+    const x1 = sourceNode.position.x + this.nodeWidth
+    const y1 = sourceNode.position.y + this.nodeHeight / 2
+    const x2 = targetNode.position.x
+    const y2 = targetNode.position.y + this.nodeHeight / 2
 
-      const sourceNode = this.el.querySelector(`[data-id="${edge.source}"]`)
-      const targetNode = this.el.querySelector(`[data-id="${edge.target}"]`)
+    const dx = Math.abs(x2 - x1)
+    const cp = Math.min(dx * 0.5, 100)
 
-      if (sourceNode && targetNode) {
-        const sourceRect = sourceNode.getBoundingClientRect()
-        const targetRect = targetNode.getBoundingClientRect()
-        const canvasRect = this.el.getBoundingClientRect()
+    return `M ${x1} ${y1} C ${x1 + cp} ${y1}, ${x2 - cp} ${y2}, ${x2} ${y2}`
+  },
 
-        // Connect from right side of source to left side of target
-        line.setAttribute('x1', sourceRect.right - canvasRect.left)
-        line.setAttribute('y1', sourceRect.top - canvasRect.top + sourceRect.height / 2)
-        line.setAttribute('x2', targetRect.left - canvasRect.left)
-        line.setAttribute('y2', targetRect.top - canvasRect.top + targetRect.height / 2)
-      }
+  renderTempEdge() {
+    let tempEdge = this.el.querySelector('.temp-edge')
+    if (!tempEdge) {
+      const svg = this.el.querySelector('.flow-edges-overlay')
+      if (!svg) return
+      tempEdge = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      tempEdge.classList.add('temp-edge')
+      tempEdge.setAttribute('fill', 'none')
+      tempEdge.setAttribute('stroke', '#3b82f6')
+      tempEdge.setAttribute('stroke-width', '2')
+      tempEdge.setAttribute('stroke-dasharray', '6,4')
+      svg.appendChild(tempEdge)
+    }
+
+    const { startX, startY, currentX, currentY } = this.connecting
+    const dx = Math.abs(currentX - startX)
+    const cp = Math.min(dx * 0.5, 80)
+    const path = `M ${startX} ${startY} C ${startX + cp} ${startY}, ${currentX - cp} ${currentY}, ${currentX} ${currentY}`
+    tempEdge.setAttribute('d', path)
+  },
+
+  removeTempEdge() {
+    const tempEdge = this.el.querySelector('.temp-edge')
+    if (tempEdge) tempEdge.remove()
+  },
+
+  zoomIn() {
+    const rect = this.el.getBoundingClientRect()
+    const centerX = rect.width / 2
+    const centerY = rect.height / 2
+    const newScale = Math.min(this.maxScale, this.scale * 1.25)
+    const scaleChange = newScale / this.scale
+    this.pan.x = centerX - (centerX - this.pan.x) * scaleChange
+    this.pan.y = centerY - (centerY - this.pan.y) * scaleChange
+    this.scale = newScale
+    this.render()
+  },
+
+  zoomOut() {
+    const rect = this.el.getBoundingClientRect()
+    const centerX = rect.width / 2
+    const centerY = rect.height / 2
+    const newScale = Math.max(this.minScale, this.scale / 1.25)
+    const scaleChange = newScale / this.scale
+    this.pan.x = centerX - (centerX - this.pan.x) * scaleChange
+    this.pan.y = centerY - (centerY - this.pan.y) * scaleChange
+    this.scale = newScale
+    this.render()
+  },
+
+  resetView() {
+    this.scale = 1
+    this.pan = { x: 50, y: 50 }
+    this.render()
+  },
+
+  fitToView() {
+    if (this.nodes.length === 0) return
+    const rect = this.el.getBoundingClientRect()
+    const padding = 100
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+    this.nodes.forEach(n => {
+      minX = Math.min(minX, n.position.x)
+      minY = Math.min(minY, n.position.y)
+      maxX = Math.max(maxX, n.position.x + this.nodeWidth)
+      maxY = Math.max(maxY, n.position.y + this.nodeHeight)
     })
+
+    const contentW = maxX - minX
+    const contentH = maxY - minY
+    const scaleX = (rect.width - padding) / contentW
+    const scaleY = (rect.height - padding) / contentH
+    this.scale = Math.min(Math.max(Math.min(scaleX, scaleY), this.minScale), this.maxScale)
+
+    this.pan.x = (rect.width - contentW * this.scale) / 2 - minX * this.scale
+    this.pan.y = (rect.height - contentH * this.scale) / 2 - minY * this.scale
+    this.render()
   },
 
   getCategoryStyles(color) {
-    // Map Tailwind color names to styles for the canvas nodes
-    const colorStyles = {
+    const styles = {
       emerald: { border: '#10b981', bg: '#ecfdf5', text: '#047857' },
       purple: { border: '#a855f7', bg: '#faf5ff', text: '#7e22ce' },
       amber: { border: '#f59e0b', bg: '#fffbeb', text: '#b45309' },
       blue: { border: '#3b82f6', bg: '#eff6ff', text: '#1d4ed8' },
       rose: { border: '#f43f5e', bg: '#fff1f2', text: '#be123c' },
-      gray: { border: '#9ca3af', bg: '#f9fafb', text: '#4b5563' }
+      gray: { border: '#6b7280', bg: '#f9fafb', text: '#374151' }
     }
-    return colorStyles[color] || colorStyles.gray
+    return styles[color] || styles.gray
   },
 
   render() {
-    this.el.innerHTML = `
-      <div class="flow-canvas-inner absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDEwIEwgNDAgMTAgTSAxMCAwIEwgMTAgNDAgTSAwIDIwIEwgNDAgMjAgTSAyMCAwIEwgMjAgNDAgTSAwIDMwIEwgNDAgMzAgTSAzMCAwIEwgMzAgNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTSA0MCAwIEwgMCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJub25lIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')]">
-        <svg class="flow-edges absolute inset-0 w-full h-full pointer-events-none">
-          ${this.edges.map(edge => `
-            <line
-              class="flow-edge stroke-gray-400"
-              stroke-width="2"
-              data-id="${edge.id}"
-            />
-          `).join('')}
-        </svg>
-        ${this.nodes.map(node => {
-          const styles = this.getCategoryStyles(node.data?.category_color)
-          return `
-          <div
-            class="flow-node absolute rounded-lg shadow-lg cursor-move min-w-[180px] max-w-[220px]"
-            style="left: ${node.position.x}px; top: ${node.position.y}px; border: 2px solid ${styles.border}; background: ${styles.bg};"
-            data-id="${node.id}"
-          >
-            <div class="px-3 py-2 border-b" style="border-color: ${styles.border}20;">
-              <div class="font-medium text-sm" style="color: ${styles.text};">${node.data?.label || node.type}</div>
-            </div>
-            ${node.data?.description ? `
-              <div class="px-3 py-2">
-                <div class="text-xs text-gray-500 line-clamp-2">${node.data.description}</div>
-              </div>
-            ` : ''}
-            ${(node.data?.inputs || []).length > 0 ? `
-              <div class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col gap-1">
-                ${(node.data?.inputs || []).map(input => `
-                  <div
-                    class="flow-node-handle w-3 h-3 rounded-full border-2 border-white cursor-crosshair shadow"
-                    style="background: ${styles.border};"
-                    data-handle-type="input"
-                    data-handle-id="${input}"
-                    title="${input}"
-                  ></div>
-                `).join('')}
-              </div>
-            ` : ''}
-            ${(node.data?.outputs || []).length > 0 ? `
-              <div class="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 flex flex-col gap-1">
-                ${(node.data?.outputs || []).map(output => `
-                  <div
-                    class="flow-node-handle w-3 h-3 rounded-full border-2 border-white cursor-crosshair shadow"
-                    style="background: ${styles.border};"
-                    data-handle-type="output"
-                    data-handle-id="${output}"
-                    title="${output}"
-                  ></div>
-                `).join('')}
-              </div>
-            ` : ''}
+    // Build edges SVG paths in viewport coordinates
+    const edgePaths = this.edges.map(edge => {
+      const sourceNode = this.nodes.find(n => n.id === edge.source)
+      const targetNode = this.nodes.find(n => n.id === edge.target)
+      if (!sourceNode || !targetNode) return null
+
+      const path = this.getEdgePath(sourceNode, targetNode)
+      const selected = this.selectedEdge === edge.id
+
+      return { id: edge.id, path, selected }
+    }).filter(Boolean)
+
+    // Build nodes HTML
+    const nodesHtml = this.nodes.map(node => {
+      const styles = this.getCategoryStyles(node.data?.category_color)
+      const selected = this.selectedNode === node.id
+      const { x, y } = node.position
+
+      return `
+        <div
+          class="flow-node absolute rounded-xl cursor-grab select-none ${selected ? 'ring-2 ring-blue-500 ring-offset-2' : ''}"
+          style="
+            left: ${x}px; top: ${y}px;
+            width: ${this.nodeWidth}px;
+            border: 2px solid ${styles.border};
+            background: ${styles.bg};
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+          "
+          data-id="${node.id}"
+        >
+          ${selected ? `
+            <button class="flow-node-delete absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 shadow z-10" data-delete-node="${node.id}">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          ` : ''}
+          <div class="px-3 py-2 border-b" style="border-color: ${styles.border}30">
+            <div class="font-semibold text-sm truncate" style="color: ${styles.text}">${node.data?.label || node.type}</div>
           </div>
-        `}).join('')}
+          ${node.data?.description ? `<div class="px-3 py-2 text-xs text-gray-500 line-clamp-2">${node.data.description}</div>` : ''}
+          ${(node.data?.inputs?.length > 0) ? `
+            <div class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col gap-2">
+              ${node.data.inputs.map(inp => `
+                <div class="flow-node-handle group relative w-3 h-3 rounded-full cursor-crosshair" style="background:${styles.border};border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.2)" data-handle-type="input" data-handle-id="${inp}">
+                  <div class="handle-tooltip opacity-0 group-hover:opacity-100 absolute right-full mr-2 top-1/2 -translate-y-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded whitespace-nowrap pointer-events-none transition-opacity z-50">${inp}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+          ${(node.data?.outputs?.length > 0) ? `
+            <div class="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 flex flex-col gap-2">
+              ${node.data.outputs.map(out => `
+                <div class="flow-node-handle group relative w-3 h-3 rounded-full cursor-crosshair" style="background:${styles.border};border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.2)" data-handle-type="output" data-handle-id="${out}">
+                  <div class="handle-tooltip opacity-0 group-hover:opacity-100 absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded whitespace-nowrap pointer-events-none transition-opacity z-50">${out}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `
+    }).join('')
+
+    // Edges in viewport coords
+    const edgesSvg = edgePaths.map(e => `
+      <g class="flow-edge-group" data-id="${e.id}">
+        <path class="flow-edge-clickable cursor-pointer" d="${e.path}" fill="none" stroke="transparent" stroke-width="15" data-id="${e.id}"/>
+        <path d="${e.path}" fill="none" stroke="${e.selected ? '#3b82f6' : '#94a3b8'}" stroke-width="${e.selected ? 2.5 : 2}"/>
+        <path d="${e.path}" fill="none" stroke="${e.selected ? '#3b82f6' : '#94a3b8'}" stroke-width="${e.selected ? 2.5 : 2}" marker-end="url(#arrow${e.selected ? '-sel' : ''})"/>
+      </g>
+    `).join('')
+
+    this.el.innerHTML = `
+      <div class="flow-canvas-bg absolute inset-0 cursor-grab" style="background:#1e293b;background-image:radial-gradient(#334155 1px,transparent 1px);background-size:20px 20px">
+        <!-- Viewport -->
+        <div class="flow-viewport absolute" style="transform-origin:0 0;transform:translate(${this.pan.x}px,${this.pan.y}px) scale(${this.scale})">
+          <svg class="absolute" style="width:10000px;height:10000px;overflow:visible">
+            <defs>
+              <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#94a3b8"/></marker>
+              <marker id="arrow-sel" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#3b82f6"/></marker>
+            </defs>
+            ${edgesSvg}
+          </svg>
+          ${nodesHtml}
+        </div>
+
+        <!-- Overlay SVG for temp edges (screen coords) -->
+        <svg class="flow-edges-overlay absolute inset-0 w-full h-full pointer-events-none" style="overflow:visible"></svg>
+
+        <!-- Controls -->
+        <div class="flow-controls absolute top-4 right-4 flex flex-col gap-1 bg-gray-800/90 rounded-lg p-1.5 shadow-lg border border-gray-700 z-50">
+          <button onclick="window.flowCanvas.zoomIn()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Zoom In">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6"/></svg>
+          </button>
+          <div class="zoom-level text-center text-xs text-gray-400 py-0.5">${Math.round(this.scale * 100)}%</div>
+          <button onclick="window.flowCanvas.zoomOut()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Zoom Out">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6"/></svg>
+          </button>
+          <div class="border-t border-gray-700 my-0.5"></div>
+          <button onclick="window.flowCanvas.fitToView()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Fit">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5"/></svg>
+          </button>
+          <button onclick="window.flowCanvas.resetView()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Reset">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+        </div>
+
+        <div class="absolute bottom-3 right-3 text-xs text-gray-500 z-50">Scroll to zoom • Drag background to pan</div>
       </div>
     `
 
-    // Update edge positions after rendering nodes
-    requestAnimationFrame(() => this.updateEdges())
+    window.flowCanvas = this
   }
 }
 

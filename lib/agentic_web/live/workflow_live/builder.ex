@@ -3,10 +3,15 @@ defmodule AgenticWeb.WorkflowLive.Builder do
 
   alias Agentic.Workflows
   alias Agentic.Workflows.NodeTypes
+  alias Agentic.Agents
+  alias Agentic.Agents.Agent
+  alias Agentic.Accounts
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
     workflow = Workflows.get_workflow_with_graph!(id)
+    organization = Accounts.get_organization!(workflow.organization_id)
+    agents = Agents.list_agents(organization)
 
     if connected?(socket) do
       Workflows.subscribe(workflow.id)
@@ -25,11 +30,15 @@ defmodule AgenticWeb.WorkflowLive.Builder do
      socket
      |> assign(:page_title, workflow.name)
      |> assign(:workflow, workflow)
+     |> assign(:organization, organization)
+     |> assign(:agents, agents)
      |> assign(:nodes, workflow.nodes)
      |> assign(:edges, workflow.edges)
      |> assign(:node_types_by_category, node_types_by_category)
      |> assign(:selected_node, nil)
-     |> assign(:show_node_config, false)}
+     |> assign(:show_node_config, false)
+     |> assign(:show_agent_modal, false)
+     |> assign(:agent_changeset, Agents.change_agent(%Agent{}))}
   end
 
   @impl true
@@ -66,7 +75,11 @@ defmodule AgenticWeb.WorkflowLive.Builder do
     case Workflows.create_edge(socket.assigns.workflow, attrs) do
       {:ok, edge} ->
         edges = socket.assigns.edges ++ [edge]
-        {:noreply, assign(socket, :edges, edges)}
+
+        {:noreply,
+         socket
+         |> assign(:edges, edges)
+         |> push_event("edge_added", %{edge: serialize_edge(edge)})}
 
       {:error, _changeset} ->
         {:noreply, put_flash(socket, :error, "Failed to create connection")}
@@ -79,7 +92,11 @@ defmodule AgenticWeb.WorkflowLive.Builder do
     {:ok, _} = Workflows.delete_edge(edge)
 
     edges = Enum.reject(socket.assigns.edges, &(&1.id == edge_id))
-    {:noreply, assign(socket, :edges, edges)}
+
+    {:noreply,
+     socket
+     |> assign(:edges, edges)
+     |> push_event("edge_deleted", %{id: edge_id})}
   end
 
   @impl true
@@ -186,6 +203,47 @@ defmodule AgenticWeb.WorkflowLive.Builder do
     end
   end
 
+  # Agent modal events
+  @impl true
+  def handle_event("show_agent_modal", _, socket) do
+    {:noreply,
+     socket
+     |> assign(:show_agent_modal, true)
+     |> assign(:agent_changeset, Agents.change_agent(%Agent{}))}
+  end
+
+  @impl true
+  def handle_event("hide_agent_modal", _, socket) do
+    {:noreply, assign(socket, :show_agent_modal, false)}
+  end
+
+  @impl true
+  def handle_event("validate_agent", %{"agent" => agent_params}, socket) do
+    changeset =
+      %Agent{}
+      |> Agents.change_agent(agent_params)
+      |> Map.put(:action, :validate)
+
+    {:noreply, assign(socket, :agent_changeset, changeset)}
+  end
+
+  @impl true
+  def handle_event("save_agent", %{"agent" => agent_params}, socket) do
+    case Agents.create_agent(socket.assigns.organization, agent_params) do
+      {:ok, agent} ->
+        agents = socket.assigns.agents ++ [agent]
+
+        {:noreply,
+         socket
+         |> assign(:agents, agents)
+         |> assign(:show_agent_modal, false)
+         |> put_flash(:info, "Assistant created successfully")}
+
+      {:error, changeset} ->
+        {:noreply, assign(socket, :agent_changeset, changeset)}
+    end
+  end
+
   @impl true
   def handle_info({:node_created, node}, socket) do
     nodes = socket.assigns.nodes ++ [node]
@@ -239,6 +297,27 @@ defmodule AgenticWeb.WorkflowLive.Builder do
   def handle_info({:edge_created, edge}, socket) do
     edges = socket.assigns.edges ++ [edge]
     {:noreply, assign(socket, :edges, edges)}
+  end
+
+  @impl true
+  def handle_info({:update_node_config, config}, socket) do
+    node = socket.assigns.selected_node
+
+    case Workflows.update_node(node, %{config: config}) do
+      {:ok, updated_node} ->
+        nodes =
+          Enum.map(socket.assigns.nodes, fn n ->
+            if n.id == updated_node.id, do: updated_node, else: n
+          end)
+
+        {:noreply,
+         socket
+         |> assign(:nodes, nodes)
+         |> assign(:selected_node, updated_node)}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Failed to save configuration")}
+    end
   end
 
   defp find_node(nodes, id) do
@@ -331,12 +410,12 @@ defmodule AgenticWeb.WorkflowLive.Builder do
           <% end %>
         </div>
 
-        <div class="flex-1 relative">
+        <div class="flex-1 relative overflow-hidden">
           <div
             id="flow-canvas"
             phx-hook="FlowCanvas"
             phx-update="ignore"
-            class="w-full h-full"
+            class="absolute inset-0"
             data-nodes={Jason.encode!(Enum.map(@nodes, &serialize_node/1))}
             data-edges={Jason.encode!(Enum.map(@edges, &serialize_edge/1))}
           >
@@ -356,10 +435,53 @@ defmodule AgenticWeb.WorkflowLive.Builder do
               module={AgenticWeb.WorkflowLive.NodeConfigComponent}
               id={"node-config-#{@selected_node.id}"}
               node={@selected_node}
+              agents={@agents}
             />
           </div>
         <% end %>
       </div>
+
+      <!-- Agent Creation Modal -->
+      <%= if @show_agent_modal do %>
+        <div class="modal modal-open">
+          <div class="modal-box max-w-lg">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold text-lg">Create New Assistant</h3>
+              <button phx-click="hide_agent_modal" class="btn btn-ghost btn-sm btn-circle">
+                <.icon name="hero-x-mark" class="w-4 h-4" />
+              </button>
+            </div>
+
+            <.simple_form
+              for={to_form(@agent_changeset)}
+              id="inline-agent-form"
+              phx-change="validate_agent"
+              phx-submit="save_agent"
+            >
+              <.input field={to_form(@agent_changeset)[:name]} type="text" label="Name" placeholder="My Assistant" />
+              <.input field={to_form(@agent_changeset)[:description]} type="textarea" label="Description" />
+              <.input
+                field={to_form(@agent_changeset)[:model_provider]}
+                type="select"
+                label="Model Provider"
+                options={[{"OpenAI Compatible", "openai_compatible"}, {"Anthropic", "anthropic"}]}
+              />
+              <.input field={to_form(@agent_changeset)[:model_name]} type="text" label="Model Name" placeholder="gpt-4o" />
+              <.input
+                field={to_form(@agent_changeset)[:system_prompt]}
+                type="textarea"
+                label="System Prompt"
+                placeholder="You are a helpful assistant..."
+              />
+              <:actions>
+                <.button type="button" phx-click="hide_agent_modal" class="btn-ghost">Cancel</.button>
+                <.button phx-disable-with="Creating...">Create Assistant</.button>
+              </:actions>
+            </.simple_form>
+          </div>
+          <div class="modal-backdrop" phx-click="hide_agent_modal"></div>
+        </div>
+      <% end %>
     </div>
     """
   end
