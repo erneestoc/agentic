@@ -127,11 +127,14 @@ Plans:
   2. Inbound emails trigger workflows with email subject, body, and attachments accessible
   3. Workflows can send messages to Slack channels and receive messages as triggers
   4. Workflows can send SMS messages to configured phone numbers
-**Plans**: TBD
+**Plans**: 5 plans
 
 Plans:
-- [ ] 07-01: TBD
-- [ ] 07-02: TBD
+- [ ] 07-01-PLAN.md - Infrastructure (dependencies, body reader, signature plug, integration types)
+- [ ] 07-02-PLAN.md - HTTP webhook fix (INTG-02)
+- [ ] 07-03-PLAN.md - SMS integration via Twilio (INTG-05)
+- [ ] 07-04-PLAN.md - Inbound email via SendGrid (INTG-03)
+- [ ] 07-05-PLAN.md - Slack integration with OAuth (INTG-04)
 
 ### Phase 8: User Experience
 **Goal**: Users have a polished, intuitive workflow building experience with templates and safety features
@@ -177,10 +180,10 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 | 4. MCP Integration | 2/2 | Complete | 2026-01-23 |
 | 5. Agentic Execution | 4/4 | Complete | 2026-01-23 |
 | 6. Document Processing | 2/2 | Complete | 2026-01-23 |
-| 7. Communication Channels | 0/2 | Not started | - |
+| 7. Communication Channels | 0/5 | Not started | - |
 | 8. User Experience | 0/3 | Not started | - |
 | 9. Security & Testing | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 6 completion*
+*Last updated: 2026-01-23 after Phase 7 planning*
