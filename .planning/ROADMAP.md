@@ -96,12 +96,13 @@ Plans:
   3. Agent execution respects configurable iteration limits and stops when limits reached
   4. Agent can search past conversation history using semantic similarity
   5. Users can configure cost caps that halt execution when exceeded
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
-- [ ] 05-03: TBD
+- [ ] 05-01-PLAN.md - pgvector setup and OpenAI embedding provider
+- [ ] 05-02-PLAN.md - Memory search and token tracking
+- [ ] 05-03-PLAN.md - Tool registry and agent loop
+- [ ] 05-04-PLAN.md - Agent node processor integration
 
 ### Phase 6: Document Processing
 **Goal**: Users can extract text from documents (PDFs, images) for workflow processing
@@ -173,7 +174,7 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 | 2. Core Control Nodes | 3/3 | Complete | 2026-01-23 |
 | 3. AI Nodes | 3/3 | Complete | 2026-01-23 |
 | 4. MCP Integration | 2/2 | Complete | 2026-01-23 |
-| 5. Agentic Execution | 0/3 | Not started | - |
+| 5. Agentic Execution | 0/4 | Planned | - |
 | 6. Document Processing | 0/1 | Not started | - |
 | 7. Communication Channels | 0/2 | Not started | - |
 | 8. User Experience | 0/3 | Not started | - |
@@ -181,4 +182,4 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 
 ---
 *Roadmap created: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 4 completion*
+*Last updated: 2026-01-23 after Phase 5 planning*
