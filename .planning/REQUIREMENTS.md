@@ -22,10 +22,10 @@ Requirements for production-ready release. Each maps to roadmap phases.
 ### Integrations
 
 - [x] **INTG-01**: Workflows can discover and call tools from MCP servers
-- [ ] **INTG-02**: HTTP webhook handler triggers workflows correctly (fix placeholder)
-- [ ] **INTG-03**: Inbound emails can trigger workflows with email content as input
-- [ ] **INTG-04**: Workflows can send and receive Slack messages
-- [ ] **INTG-05**: Workflows can send SMS messages
+- [x] **INTG-02**: HTTP webhook handler triggers workflows correctly (fix placeholder)
+- [x] **INTG-03**: Inbound emails can trigger workflows with email content as input
+- [x] **INTG-04**: Workflows can send and receive Slack messages
+- [x] **INTG-05**: Workflows can send SMS messages
 
 ### User Experience
 
@@ -100,10 +100,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | NODE-08 | Phase 1 | Complete |
 | NODE-09 | Phase 1 | Complete |
 | INTG-01 | Phase 4 | Complete |
-| INTG-02 | Phase 7 | Pending |
-| INTG-03 | Phase 7 | Pending |
-| INTG-04 | Phase 7 | Pending |
-| INTG-05 | Phase 7 | Pending |
+| INTG-02 | Phase 7 | Complete |
+| INTG-03 | Phase 7 | Complete |
+| INTG-04 | Phase 7 | Complete |
+| INTG-05 | Phase 7 | Complete |
 | UX-01 | Phase 8 | Pending |
 | UX-02 | Phase 8 | Pending |
 | UX-03 | Phase 8 | Pending |
@@ -124,4 +124,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 6 completion*
+*Last updated: 2026-01-23 after Phase 7 completion*

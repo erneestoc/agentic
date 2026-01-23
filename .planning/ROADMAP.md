@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: MCP Integration** - Enable workflows to consume external tools via MCP
 - [x] **Phase 5: Agentic Execution** - Implement autonomous agent loop with tool use
 - [x] **Phase 6: Document Processing** - Add OCR and PDF text extraction capabilities
-- [ ] **Phase 7: Communication Channels** - Complete webhook, email, Slack, SMS integrations
+- [x] **Phase 7: Communication Channels** - Complete webhook, email, Slack, SMS integrations
 - [ ] **Phase 8: User Experience** - Polish node UX, add templates, testing, versioning
 - [ ] **Phase 9: Security & Testing** - Comprehensive test coverage for critical paths
 
@@ -130,11 +130,11 @@ Plans:
 **Plans**: 5 plans
 
 Plans:
-- [ ] 07-01-PLAN.md - Infrastructure (dependencies, body reader, signature plug, integration types)
-- [ ] 07-02-PLAN.md - HTTP webhook fix (INTG-02)
-- [ ] 07-03-PLAN.md - SMS integration via Twilio (INTG-05)
-- [ ] 07-04-PLAN.md - Inbound email via SendGrid (INTG-03)
-- [ ] 07-05-PLAN.md - Slack integration with OAuth (INTG-04)
+- [x] 07-01-PLAN.md - Infrastructure (dependencies, body reader, signature plug, integration types)
+- [x] 07-02-PLAN.md - HTTP webhook fix (INTG-02)
+- [x] 07-03-PLAN.md - SMS integration via Twilio (INTG-05)
+- [x] 07-04-PLAN.md - Inbound email via SendGrid (INTG-03)
+- [x] 07-05-PLAN.md - Slack integration with OAuth (INTG-04)
 
 ### Phase 8: User Experience
 **Goal**: Users have a polished, intuitive workflow building experience with templates and safety features
@@ -180,10 +180,10 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 | 4. MCP Integration | 2/2 | Complete | 2026-01-23 |
 | 5. Agentic Execution | 4/4 | Complete | 2026-01-23 |
 | 6. Document Processing | 2/2 | Complete | 2026-01-23 |
-| 7. Communication Channels | 0/5 | Not started | - |
+| 7. Communication Channels | 5/5 | Complete | 2026-01-23 |
 | 8. User Experience | 0/3 | Not started | - |
 | 9. Security & Testing | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 7 planning*
+*Last updated: 2026-01-23 after Phase 7 completion*
