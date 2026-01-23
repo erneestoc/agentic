@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-22)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 4 - MCP Integration (Phase 3 complete)
+**Current focus:** Phase 4 - MCP Integration (Plan 01 complete)
 
 ## Current Position
 
 Phase: 4 of 9 (MCP Integration)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-01-23 — Phase 3 complete, verified
+Plan: 1 of 3 in current phase
+Status: In progress
+Last activity: 2026-01-23 — Completed 04-01-PLAN.md
 
-Progress: [████████░░] ~33% (9/27 plans estimated)
+Progress: [████████░░] ~37% (10/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
+- Total plans completed: 10
 - Average duration: 2.4min
-- Total execution time: 22min
+- Total execution time: 25min
 
 **By Phase:**
 
@@ -30,9 +30,10 @@ Progress: [████████░░] ~33% (9/27 plans estimated)
 | 01-foundation-hardening | 3 | 9min | 3min |
 | 02-core-control-nodes | 3 | 8min | 2.7min |
 | 03-ai-nodes | 3 | 5min | 1.7min |
+| 04-mcp-integration | 1 | 3min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 3min (02-02), 3min (02-03), 1min (03-01), 2min (03-02), 2min (03-03)
+- Last 5 plans: 3min (02-03), 1min (03-01), 2min (03-02), 2min (03-03), 3min (04-01)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -64,6 +65,9 @@ Recent decisions affecting current work:
 - AI Classify returns "unknown" category for unrecognized LLM responses (graceful degradation)
 - AI Extract missing fields return null (not error or omission)
 - Type coercion converts to target type, null on failure (not error)
+- MCP transport types: stdio and http supported
+- MCP client naming uses Registry via-tuple for lookup by server ID
+- MCP connectivity validation on create/update, with bypass for testing
 
 ### Pending Todos
 
@@ -82,5 +86,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Phase 3 complete, ready for Phase 4
+Stopped at: Completed 04-01-PLAN.md
 Resume file: None
