@@ -204,6 +204,79 @@ defmodule AgenticWeb.WebhookController do
   end
 
   @doc """
+  Handles Twilio inbound SMS webhook.
+  Twilio sends form-urlencoded POST with From, To, Body, MessageSid, etc.
+  Returns TwiML response (empty Response = no reply SMS).
+  """
+  def receive_sms(conn, %{"token" => token} = params) do
+    case Integrations.get_integration_by_webhook_token(token) do
+      nil ->
+        conn
+        |> put_status(:not_found)
+        |> put_resp_content_type("application/xml")
+        |> text(~s(<?xml version="1.0" encoding="UTF-8"?><Response></Response>))
+
+      %{type: "sms"} = integration ->
+        case Agentic.Integrations.SMS.Adapter.parse_webhook(params) do
+          {:ok, message_data} ->
+            trigger_sms_workflows(integration, message_data)
+
+            # Return empty TwiML response (no reply SMS)
+            conn
+            |> put_resp_content_type("application/xml")
+            |> text(~s(<?xml version="1.0" encoding="UTF-8"?><Response></Response>))
+
+          {:error, _reason} ->
+            conn
+            |> put_resp_content_type("application/xml")
+            |> text(~s(<?xml version="1.0" encoding="UTF-8"?><Response></Response>))
+        end
+
+      _other ->
+        conn
+        |> put_status(:bad_request)
+        |> put_resp_content_type("application/xml")
+        |> text(~s(<?xml version="1.0" encoding="UTF-8"?><Response></Response>))
+    end
+  end
+
+  # Trigger workflows associated with an SMS integration
+  defp trigger_sms_workflows(integration, message_data) do
+    integration_id = integration.id |> to_string()
+
+    # Find all enabled SMS triggers that reference this integration
+    triggers = Workflows.list_triggers_by_integration(integration_id)
+    |> Enum.filter(fn trigger -> trigger.type == "sms" end)
+
+    Logger.info("Triggering #{length(triggers)} workflow(s) for SMS from #{message_data.from}")
+
+    # Trigger each workflow asynchronously
+    for trigger <- triggers do
+      # Pass SMS data as trigger data
+      trigger_data = %{
+        "from" => message_data.from,
+        "to" => message_data.to,
+        "body" => message_data.body,
+        "message_sid" => message_data.message_sid
+      }
+
+      case Executions.create_execution_from_trigger(trigger, trigger_data) do
+        {:ok, execution} ->
+          %{execution_id: execution.id}
+          |> WorkflowExecutor.new()
+          |> Oban.insert()
+
+          Logger.info("Queued execution #{execution.id} for SMS trigger #{trigger.id}")
+
+        {:error, reason} ->
+          Logger.error("Failed to create execution for SMS trigger #{trigger.id}: #{inspect(reason)}")
+      end
+    end
+
+    :ok
+  end
+
+  @doc """
   Handles SendGrid inbound parse webhook.
   SendGrid sends multipart form data with email content.
   """
