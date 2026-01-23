@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-22)
 ## Current Position
 
 Phase: 6 of 9 (Document Processing)
-Plan: 1 of TBD in current phase
-Status: In progress
-Last activity: 2026-01-23 — Completed 06-01-PLAN.md
+Plan: 2 of 2 in current phase
+Status: Phase complete
+Last activity: 2026-01-23 — Completed 06-02-PLAN.md
 
-Progress: [████████░░] ~59% (16/27 plans estimated)
+Progress: [████████░░] ~63% (17/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 16
-- Average duration: 2.7min
-- Total execution time: 43min
+- Total plans completed: 17
+- Average duration: 2.6min
+- Total execution time: 44min
 
 **By Phase:**
 
@@ -32,10 +32,10 @@ Progress: [████████░░] ~59% (16/27 plans estimated)
 | 03-ai-nodes | 3 | 5min | 1.7min |
 | 04-mcp-integration | 2 | 5min | 2.5min |
 | 05-agentic-execution | 4 | 14min | 3.5min |
-| 06-document-processing | 1 | 2min | 2min |
+| 06-document-processing | 2 | 3min | 1.5min |
 
 **Recent Trend:**
-- Last 5 plans: 3min (05-01), 4min (05-02), 4min (05-03), 3min (05-04), 2min (06-01)
+- Last 5 plans: 4min (05-02), 4min (05-03), 3min (05-04), 2min (06-01), 1min (06-02)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -86,6 +86,8 @@ Recent decisions affecting current work:
 - LLM Vision provider supports Anthropic document/image and OpenAI image_url formats
 - PDFs supported directly via vision APIs (no conversion needed)
 - Document processor output modes: plain_text, by_page, json_schema
+- Extract Text node categorized as 'ai' (uses LLM vision APIs)
+- credential_id is required for Extract Text node (no development fallback)
 
 ### Pending Todos
 
@@ -104,5 +106,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Completed 06-01-PLAN.md
+Stopped at: Completed 06-02-PLAN.md (Phase 6 complete)
 Resume file: None
