@@ -183,6 +183,17 @@ defmodule Agentic.Workflows.NodeTypes do
           group: :model
         }
       },
+      contextual_defaults: %{
+        "trigger_email" => %{
+          prompt: "Analyze this email:\n\nFrom: {{from}}\nSubject: {{subject}}\n\n{{body}}"
+        },
+        "trigger_whatsapp" => %{
+          prompt: "Respond to this message:\n\n{{message}}"
+        },
+        "trigger_slack" => %{
+          prompt: "Respond to this Slack message:\n\n{{text}}"
+        }
+      },
       defaults: %{
         name: "AI Prompt"
       }
@@ -727,6 +738,12 @@ defmodule Agentic.Workflows.NodeTypes do
           group: :basic
         }
       },
+      contextual_defaults: %{
+        "trigger_webhook" => %{
+          url: "{{callback_url}}",
+          method: "POST"
+        }
+      },
       defaults: %{
         name: "HTTP Request"
       }
@@ -764,6 +781,10 @@ defmodule Agentic.Workflows.NodeTypes do
           default: "Hello! This is an automated message.",
           group: :basic
         }
+      },
+      contextual_defaults: %{
+        "trigger_whatsapp" => %{to: "{{from}}"},
+        "ai_extract" => %{to: "{{phone}}"}
       },
       defaults: %{
         name: "Send WhatsApp"
@@ -803,6 +824,10 @@ defmodule Agentic.Workflows.NodeTypes do
           default: "",
           group: :advanced
         }
+      },
+      contextual_defaults: %{
+        "trigger_email" => %{to: "{{from}}", subject: "Re: {{subject}}"},
+        "ai_extract" => %{to: "{{email}}", body: "Hello {{name}},\n\n"}
       },
       defaults: %{
         name: "Send Email"
@@ -931,5 +956,29 @@ defmodule Agentic.Workflows.NodeTypes do
       %{defaults: %{name: name}} -> name
       %{label: label} -> label
     end
+  end
+
+  @doc """
+  Returns contextual defaults for a node type based on the prior node in the workflow.
+
+  Contextual defaults allow node configurations to be pre-populated with
+  sensible values based on the upstream node type. For example, when adding
+  a send_email node after a trigger_email, the "to" field is automatically
+  set to "{{from}}" to enable easy replies.
+
+  Returns empty map if no contextual defaults defined for the combination.
+
+  ## Examples
+
+      iex> NodeTypes.contextual_defaults("send_email", "trigger_email")
+      %{to: "{{from}}", subject: "Re: {{subject}}"}
+
+      iex> NodeTypes.contextual_defaults("send_email", "unknown")
+      %{}
+  """
+  def contextual_defaults(node_type, prior_node_type) do
+    node_def = get(node_type)
+    defaults = node_def[:contextual_defaults] || %{}
+    Map.get(defaults, prior_node_type, %{})
   end
 end
