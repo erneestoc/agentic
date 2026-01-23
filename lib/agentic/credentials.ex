@@ -37,6 +37,17 @@ defmodule Agentic.Credentials do
   def get_credential!(id), do: Repo.get!(Credential, id)
 
   @doc """
+  Gets a credential by ID, scoped to an organization.
+
+  Raises `Ecto.NoResultsError` if the Credential does not exist or belongs to a different org.
+  """
+  def get_credential!(%Organization{} = org, id) do
+    Credential
+    |> where([c], c.id == ^id and c.organization_id == ^org.id)
+    |> Repo.one!()
+  end
+
+  @doc """
   Gets a credential by name within an organization.
   """
   def get_credential_by_name(%Organization{} = org, name) do
