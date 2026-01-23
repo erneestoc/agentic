@@ -81,22 +81,68 @@ defmodule Agentic.Credentials do
 
   @doc """
   Decrypts and returns the config for a credential.
+
+  Returns `{:ok, config}` on success or `{:error, reason}` on failure.
+
+  ## Examples
+
+      iex> get_config(valid_credential)
+      {:ok, %{"api_key" => "secret"}}
+
+      iex> get_config(invalid_credential)
+      {:error, {:decryption_failed, :decryption_failed}}
+
   """
   def get_config(%Credential{config: encrypted_config}) when is_binary(encrypted_config) do
     case decrypt_config(encrypted_config) do
-      {:ok, config} -> config
-      {:error, _} -> %{}
+      {:ok, config} ->
+        {:ok, config}
+
+      {:error, reason} ->
+        require Logger
+        Logger.error("Credential decryption failed: #{inspect(reason)}")
+        {:error, {:decryption_failed, reason}}
     end
   end
 
-  def get_config(_), do: %{}
+  def get_config(%Credential{config: nil}), do: {:error, :no_config}
+  def get_config(%Credential{config: _}), do: {:error, :invalid_credential}
+  def get_config(_), do: {:error, :invalid_credential}
+
+  @doc """
+  Decrypts and returns the config for a credential, raising on failure.
+
+  Raises `Agentic.CredentialError` if decryption fails.
+
+  ## Examples
+
+      iex> get_config!(valid_credential)
+      %{"api_key" => "secret"}
+
+      iex> get_config!(invalid_credential)
+      ** (Agentic.CredentialError) Failed to decrypt credential configuration
+
+  """
+  def get_config!(%Credential{} = credential) do
+    case get_config(credential) do
+      {:ok, config} -> config
+      {:error, reason} -> raise Agentic.CredentialError, reason: reason
+    end
+  end
 
   @doc """
   Gets a specific key from the decrypted config.
+
+  Returns `nil` if the credential config cannot be decrypted or the key doesn't exist.
   """
   def get_config_value(%Credential{} = credential, key) do
-    config = get_config(credential)
-    Map.get(config, key) || Map.get(config, to_string(key))
+    case get_config(credential) do
+      {:ok, config} ->
+        Map.get(config, key) || Map.get(config, to_string(key))
+
+      {:error, _reason} ->
+        nil
+    end
   end
 
   ## Encryption helpers
