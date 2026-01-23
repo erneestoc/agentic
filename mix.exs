@@ -77,8 +77,12 @@ defmodule Agentic.MixProject do
       {:elixir_uuid, "~> 1.2"},
       # JSONPath parsing for workflow data extraction
       {:exjsonpath, "~> 0.9.0"},
+      # JSON diffing for workflow version comparison
+      {:json_diff_ex, "~> 0.6"},
       # JSON Schema validation for AI node responses
       {:ex_json_schema, "~> 0.11"},
+      # LiveView component for searchable select inputs
+      {:live_select, "~> 1.4"},
       # Model Context Protocol (MCP) client
       {:hermes_mcp, "~> 0.14.1"},
       # Vector similarity search with PostgreSQL
