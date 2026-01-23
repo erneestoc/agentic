@@ -235,3 +235,32 @@ mix ecto.migrate            # Run migrations
 - Use invalid node types - always check NodeTypes.valid_type?/1
 - Create nodes without position_x/position_y (required floats)
 - Forget to scope queries to organization for multi-tenancy
+- Render maps directly in Phoenix HTML attributes - convert to JSON string first
+- Split functions with same name/arity across the file - group them together
+
+## Common Gotchas
+
+### Phoenix HTML Map Rendering
+Maps cannot be rendered directly as HTML attribute values. This causes `Protocol.UndefinedError`:
+```elixir
+# BAD - will crash
+value={@config["headers"]}  # if headers is %{"Content-Type" => "..."}
+
+# GOOD - convert to JSON first
+value = if is_map(raw_value), do: Jason.encode!(raw_value), else: raw_value
+```
+
+### Node Config Field Types
+`node_types.ex` config_schema uses these types that need corresponding `render_field/4` handlers in `NodeConfigComponent`:
+- `:string`, `:textarea`, `:number`, `:boolean` - basic inputs
+- `:select` with `options:` - static dropdown
+- `:select` with `dynamic: :agents` - agent dropdown
+- `:keyvalue` - JSON editor for maps (e.g., HTTP headers)
+- `:json`, `:code` - textarea with monospace font
+
+### Flow Canvas (assets/js/hooks/flow_canvas.js)
+The workflow builder canvas uses a custom JS hook with:
+- Zoom/pan via CSS transforms on viewport container
+- Edges calculated in viewport coordinates (not screen coords)
+- Node positions stored in data attributes, synced via pushEvent
+- Temporary edge overlay (screen coords) for connection drawing
