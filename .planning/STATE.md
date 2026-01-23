@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-22)
 ## Current Position
 
 Phase: 8 of 9 (User Experience)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-01-23 — Phase 7 complete, verified
+Plan: 1 of TBD in current phase
+Status: In progress
+Last activity: 2026-01-23 — Completed 08-01-PLAN.md (Infrastructure)
 
-Progress: [████████░░] ~81% (22/27 plans estimated)
+Progress: [████████░░] ~85% (23/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 22
+- Total plans completed: 23
 - Average duration: 2.5min
-- Total execution time: 57min
+- Total execution time: 59min
 
 **By Phase:**
 
@@ -34,9 +34,10 @@ Progress: [████████░░] ~81% (22/27 plans estimated)
 | 05-agentic-execution | 4 | 14min | 3.5min |
 | 06-document-processing | 2 | 3min | 1.5min |
 | 07-communication-channels | 5 | 13min | 2.6min |
+| 08-user-experience | 1 | 2min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 3min (07-01), 2min (07-02), 3min (07-03), 2min (07-04), 3min (07-05)
+- Last 5 plans: 2min (07-02), 3min (07-03), 2min (07-04), 3min (07-05), 2min (08-01)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -103,6 +104,9 @@ Recent decisions affecting current work:
 - E.164 validation rejects invalid phone numbers before SMS send (no auto-formatting)
 - Twilio webhook returns empty TwiML Response (no automatic reply SMS)
 - SMS trigger data includes from, to, body, message_sid for downstream access
+- WorkflowVersion snapshot stores nodes/edges as JSON map for full restore capability
+- Version numbers auto-increment per workflow via max query
+- TestCase input_data is required, expected_output optional
 
 ### Pending Todos
 
@@ -121,5 +125,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Phase 7 complete, ready for Phase 8
+Stopped at: Completed 08-01-PLAN.md (Infrastructure)
 Resume file: None
