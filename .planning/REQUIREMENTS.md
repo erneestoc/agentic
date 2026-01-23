@@ -36,10 +36,10 @@ Requirements for production-ready release. Each maps to roadmap phases.
 
 ### Agentic Capabilities
 
-- [ ] **AGNT-01**: Conversation memory persists correctly across multiple turns
-- [ ] **AGNT-02**: Agent nodes can autonomously call tools (HTTP, MCP) based on context
-- [ ] **AGNT-03**: Agentic execution has configurable iteration limits and cost caps
-- [ ] **AGNT-04**: Agents can search conversation history semantically (vector similarity)
+- [x] **AGNT-01**: Conversation memory persists correctly across multiple turns
+- [x] **AGNT-02**: Agent nodes can autonomously call tools (HTTP, MCP) based on context
+- [x] **AGNT-03**: Agentic execution has configurable iteration limits and cost caps
+- [x] **AGNT-04**: Agents can search conversation history semantically (vector similarity)
 
 ### Security & Reliability
 
@@ -108,10 +108,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UX-02 | Phase 8 | Pending |
 | UX-03 | Phase 8 | Pending |
 | UX-04 | Phase 8 | Pending |
-| AGNT-01 | Phase 5 | Pending |
-| AGNT-02 | Phase 5 | Pending |
-| AGNT-03 | Phase 5 | Pending |
-| AGNT-04 | Phase 5 | Pending |
+| AGNT-01 | Phase 5 | Complete |
+| AGNT-02 | Phase 5 | Complete |
+| AGNT-03 | Phase 5 | Complete |
+| AGNT-04 | Phase 5 | Complete |
 | SEC-01 | Phase 1 | Complete |
 | SEC-02 | Phase 1 | Complete |
 | SEC-03 | Phase 9 | Pending |
@@ -124,4 +124,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 4 completion*
+*Last updated: 2026-01-23 after Phase 5 completion*
