@@ -475,6 +475,8 @@ defmodule Agentic.Workers.WorkflowExecutor do
       "send_whatsapp" -> Agentic.Executions.NodeProcessors.SendWhatsApp
       "send_sms" -> Agentic.Executions.NodeProcessors.SendSMS
       "trigger_sms" -> Agentic.Executions.NodeProcessors.TriggerSMS
+      "send_slack" -> Agentic.Executions.NodeProcessors.SendSlack
+      "trigger_slack" -> Agentic.Executions.NodeProcessors.TriggerSlack
       "mcp_tool" -> Agentic.Executions.NodeProcessors.MCPTool
       "parse_json" -> Agentic.Executions.NodeProcessors.ParseJson
       "switch" -> Agentic.Executions.NodeProcessors.Switch

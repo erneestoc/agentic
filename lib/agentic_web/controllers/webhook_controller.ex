@@ -378,6 +378,95 @@ defmodule AgenticWeb.WebhookController do
     end
   end
 
+  @doc """
+  Handles Slack Events API webhook.
+  Handles URL verification challenge and event callbacks.
+  """
+  def receive_slack(conn, %{"type" => "url_verification", "challenge" => challenge}) do
+    # Slack URL verification challenge (no signature check for initial verification)
+    json(conn, %{challenge: challenge})
+  end
+
+  def receive_slack(conn, %{"type" => "event_callback"} = params) do
+    # Verify signature using raw body
+    signing_secret = get_slack_signing_secret()
+    timestamp = get_req_header(conn, "x-slack-request-timestamp") |> List.first()
+    signature = get_req_header(conn, "x-slack-signature") |> List.first()
+    raw_body = conn.assigns[:raw_body]
+
+    case Agentic.Integrations.Slack.Adapter.verify_signature(timestamp, signature, raw_body, signing_secret) do
+      :ok ->
+        process_slack_event(params)
+        json(conn, %{ok: true})
+
+      :error ->
+        conn
+        |> put_status(403)
+        |> json(%{error: "Invalid signature"})
+    end
+  end
+
+  def receive_slack(conn, _params) do
+    json(conn, %{ok: true})
+  end
+
+  defp get_slack_signing_secret do
+    Application.get_env(:agentic, :slack, [])[:signing_secret]
+  end
+
+  defp process_slack_event(%{"event" => event, "team_id" => team_id}) do
+    # Ignore bot messages to prevent loops
+    if event["bot_id"] == nil do
+      case Integrations.get_slack_integration_by_team(team_id) do
+        nil ->
+          Logger.debug("No Slack integration found for team #{team_id}")
+
+        integration ->
+          event_data = %{
+            "channel" => event["channel"],
+            "user" => event["user"],
+            "text" => event["text"],
+            "ts" => event["ts"],
+            "thread_ts" => event["thread_ts"],
+            "team" => team_id,
+            "event_type" => event["type"]
+          }
+
+          trigger_slack_workflows(integration, event_data)
+      end
+    end
+  end
+
+  defp process_slack_event(_), do: :ok
+
+  defp trigger_slack_workflows(integration, event_data) do
+    integration_id = integration.id |> to_string()
+
+    # Find all enabled Slack triggers that reference this integration
+    triggers =
+      Workflows.list_triggers_by_integration(integration_id)
+      |> Enum.filter(fn trigger -> trigger.type == "slack" end)
+
+    Logger.info("Triggering #{length(triggers)} workflow(s) for Slack event in channel #{event_data["channel"]}")
+
+    # Trigger each workflow asynchronously
+    for trigger <- triggers do
+      case Executions.create_execution_from_trigger(trigger, event_data) do
+        {:ok, execution} ->
+          %{execution_id: execution.id}
+          |> WorkflowExecutor.new()
+          |> Oban.insert()
+
+          Logger.info("Queued execution #{execution.id} for Slack trigger #{trigger.id}")
+
+        {:error, reason} ->
+          Logger.error("Failed to create execution for Slack trigger #{trigger.id}: #{inspect(reason)}")
+      end
+    end
+
+    :ok
+  end
+
   # Process incoming WhatsApp message
   defp process_whatsapp_message(integration, message_data) do
     Logger.info("Processing WhatsApp message from #{message_data.from}")
