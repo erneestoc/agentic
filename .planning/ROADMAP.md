@@ -145,12 +145,15 @@ Plans:
   2. Users can browse a template library and clone workflows with at least 10 templates available
   3. Users can test workflows with sample data and see results before deploying
   4. Users can view workflow version history and restore any previous version
-**Plans**: TBD
+**Plans**: 6 plans
 
 Plans:
-- [ ] 08-01: TBD
-- [ ] 08-02: TBD
-- [ ] 08-03: TBD
+- [ ] 08-01-PLAN.md - Infrastructure (dependencies, version/test case schemas)
+- [ ] 08-02-PLAN.md - Node config templates and grouped sections (UX-01)
+- [ ] 08-03-PLAN.md - Template library with clone capability (UX-02)
+- [ ] 08-04-PLAN.md - Workflow testing with dry run support (UX-03)
+- [ ] 08-05-PLAN.md - Version history with timeline and restore (UX-04)
+- [ ] 08-06-PLAN.md - Variable picker for node configuration (UX-01)
 
 ### Phase 9: Security & Testing
 **Goal**: Critical execution paths have comprehensive test coverage ensuring reliability
@@ -181,9 +184,9 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 | 5. Agentic Execution | 4/4 | Complete | 2026-01-23 |
 | 6. Document Processing | 2/2 | Complete | 2026-01-23 |
 | 7. Communication Channels | 5/5 | Complete | 2026-01-23 |
-| 8. User Experience | 0/3 | Not started | - |
+| 8. User Experience | 0/6 | Planned | - |
 | 9. Security & Testing | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 7 completion*
+*Last updated: 2026-01-23 after Phase 8 planning*
