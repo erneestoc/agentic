@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-22)
 ## Current Position
 
 Phase: 7 of 9 (Communication Channels)
-Plan: 1 of TBD in current phase
+Plan: 2 of 5 in current phase (Wave 2 executing)
 Status: In progress
-Last activity: 2026-01-23 — Completed 07-01-PLAN.md
+Last activity: 2026-01-23 — Completed 07-04-PLAN.md (Inbound Email)
 
-Progress: [████████░░] ~67% (18/27 plans estimated)
+Progress: [████████░░] ~70% (19/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 18
+- Total plans completed: 19
 - Average duration: 2.6min
-- Total execution time: 47min
+- Total execution time: 49min
 
 **By Phase:**
 
@@ -33,10 +33,10 @@ Progress: [████████░░] ~67% (18/27 plans estimated)
 | 04-mcp-integration | 2 | 5min | 2.5min |
 | 05-agentic-execution | 4 | 14min | 3.5min |
 | 06-document-processing | 2 | 3min | 1.5min |
-| 07-communication-channels | 1 | 3min | 3min |
+| 07-communication-channels | 2 | 5min | 2.5min |
 
 **Recent Trend:**
-- Last 5 plans: 4min (05-03), 3min (05-04), 2min (06-01), 1min (06-02), 3min (07-01)
+- Last 5 plans: 3min (05-04), 2min (06-01), 1min (06-02), 3min (07-01), 2min (07-04)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -92,6 +92,9 @@ Recent decisions affecting current work:
 - Use Plug.Crypto.secure_compare for timing-safe signature comparisons
 - Slack signature validation includes 5-minute timestamp freshness check for replay protection
 - CacheBodyReader preserves raw body in conn.assigns[:raw_body] before JSON parsing
+- Attachments base64 encoded inline for inbound email (not stored separately)
+- Email routing supports exact match, workflow-{id}@domain pattern, and local part wildcard
+- Return OK to SendGrid even for unrecognized recipients to prevent retry loops
 
 ### Pending Todos
 
@@ -110,5 +113,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Completed 07-01-PLAN.md (Channel Infrastructure)
+Stopped at: Completed 07-04-PLAN.md (Inbound Email Integration)
 Resume file: None
