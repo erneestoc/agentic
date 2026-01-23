@@ -4,6 +4,15 @@ defmodule Agentic.Workflows do
   workflows, nodes, edges, and triggers.
   """
 
+  # SEC-01 Audit Notes:
+  # - list_workflows/1 - SAFE: requires Organization, scopes by org_id
+  # - get_workflow!/1 - CAUTION: ID-only lookup, use get_workflow!/2 when org available
+  # - get_workflow!/2 - SAFE: org-scoped version
+  # - get_workflow_with_graph!/1 - CAUTION: ID-only, use get_workflow_with_graph!/2 when org available
+  # - get_workflow_with_graph!/2 - SAFE: org-scoped version
+  # - Nodes/Edges: scoped via workflow_id FK, parent query determines access
+  # - Triggers: get_trigger_by_webhook_token is intentionally global (webhook routing)
+
   import Ecto.Query, warn: false
   alias Agentic.Repo
   alias Agentic.Workflows.{Workflow, Node, Edge, Trigger}
@@ -29,12 +38,34 @@ defmodule Agentic.Workflows do
   def get_workflow!(id), do: Repo.get!(Workflow, id)
 
   @doc """
+  Gets a single workflow, scoped to an organization.
+  Raises `Ecto.NoResultsError` if the Workflow does not exist or belongs to a different org.
+
+  Use this version when you have org context and need to verify ownership.
+  """
+  def get_workflow!(%Organization{} = org, id) do
+    Workflow
+    |> where([w], w.id == ^id and w.organization_id == ^org.id)
+    |> Repo.one!()
+  end
+
+  @doc """
   Gets a workflow with all associations preloaded.
   """
   def get_workflow_with_graph!(id) do
     Workflow
     |> preload([:nodes, :edges, :triggers])
     |> Repo.get!(id)
+  end
+
+  @doc """
+  Gets a workflow with all associations preloaded, scoped to an organization.
+  """
+  def get_workflow_with_graph!(%Organization{} = org, id) do
+    Workflow
+    |> where([w], w.id == ^id and w.organization_id == ^org.id)
+    |> preload([:nodes, :edges, :triggers])
+    |> Repo.one!()
   end
 
   @doc """
