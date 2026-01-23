@@ -78,7 +78,9 @@ defmodule Agentic.MixProject do
       # JSONPath parsing for workflow data extraction
       {:exjsonpath, "~> 0.9.0"},
       # JSON Schema validation for AI node responses
-      {:ex_json_schema, "~> 0.11"}
+      {:ex_json_schema, "~> 0.11"},
+      # Model Context Protocol (MCP) client
+      {:hermes_mcp, "~> 0.14.1"}
     ]
   end
 
