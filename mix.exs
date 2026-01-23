@@ -76,7 +76,9 @@ defmodule Agentic.MixProject do
       # UUID generation
       {:elixir_uuid, "~> 1.2"},
       # JSONPath parsing for workflow data extraction
-      {:exjsonpath, "~> 0.9.0"}
+      {:exjsonpath, "~> 0.9.0"},
+      # JSON Schema validation for AI node responses
+      {:ex_json_schema, "~> 0.11"}
     ]
   end
 
