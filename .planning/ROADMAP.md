@@ -49,11 +49,12 @@ Plans:
   2. Switch node routes to different branches based on matching a value against cases
   3. Parse JSON node extracts values from JSON payloads using path expressions
   4. Merge node combines outputs from multiple parallel branches into a single context
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md - Parse JSON + Switch nodes with expression evaluation
+- [ ] 02-02-PLAN.md - Loop node with executor iteration support
+- [ ] 02-03-PLAN.md - Merge node with executor branch synchronization
 
 ### Phase 3: AI Nodes
 **Goal**: Users can leverage LLMs for classification and structured data extraction within workflows
@@ -167,7 +168,7 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation Hardening | 3/3 | Complete | 2026-01-23 |
-| 2. Core Control Nodes | 0/2 | Not started | - |
+| 2. Core Control Nodes | 0/3 | Not started | - |
 | 3. AI Nodes | 0/1 | Not started | - |
 | 4. MCP Integration | 0/2 | Not started | - |
 | 5. Agentic Execution | 0/3 | Not started | - |
