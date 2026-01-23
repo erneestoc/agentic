@@ -100,6 +100,9 @@ Recent decisions affecting current work:
 - OAuth state uses Phoenix.Token for CSRF protection (10-minute expiry)
 - Bot messages ignored to prevent Slack infinite loops
 - Slack tokens stored in credential system, team_id in integration.config
+- E.164 validation rejects invalid phone numbers before SMS send (no auto-formatting)
+- Twilio webhook returns empty TwiML Response (no automatic reply SMS)
+- SMS trigger data includes from, to, body, message_sid for downstream access
 
 ### Pending Todos
 
