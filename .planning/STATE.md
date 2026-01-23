@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-22)
 ## Current Position
 
 Phase: 8 of 9 (User Experience)
-Plan: 3 of TBD in current phase
+Plan: 5 of TBD in current phase
 Status: In progress
-Last activity: 2026-01-23 — Completed 08-03-PLAN.md (Template Library)
+Last activity: 2026-01-23 — Completed 08-05-PLAN.md (Version History)
 
-Progress: [█████████░] ~93% (25/27 plans estimated)
+Progress: [█████████░] ~96% (26/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 25
+- Total plans completed: 26
 - Average duration: 2.6min
-- Total execution time: 65min
+- Total execution time: 68min
 
 **By Phase:**
 
@@ -34,10 +34,10 @@ Progress: [█████████░] ~93% (25/27 plans estimated)
 | 05-agentic-execution | 4 | 14min | 3.5min |
 | 06-document-processing | 2 | 3min | 1.5min |
 | 07-communication-channels | 5 | 13min | 2.6min |
-| 08-user-experience | 3 | 8min | 2.7min |
+| 08-user-experience | 4 | 11min | 2.75min |
 
 **Recent Trend:**
-- Last 5 plans: 2min (07-04), 3min (07-05), 2min (08-01), 4min (08-02), 2min (08-03)
+- Last 5 plans: 3min (07-05), 2min (08-01), 4min (08-02), 2min (08-03), 3min (08-05)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -112,6 +112,9 @@ Recent decisions affecting current work:
 - Contextual defaults only apply when node.config is empty (nil or %{})
 - Template storage as static module attributes (no database)
 - Clone generates new UUIDs for all nodes/edges with reference remapping
+- Restore creates new version (immutable history, no destructive operations)
+- Version history panel mutually exclusive with node config (single right sidebar)
+- Node IDs regenerated on restore (avoids ID conflicts, clean graph)
 
 ### Pending Todos
 
@@ -130,5 +133,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Completed 08-03-PLAN.md (Template Library)
+Stopped at: Completed 08-05-PLAN.md (Version History)
 Resume file: None
