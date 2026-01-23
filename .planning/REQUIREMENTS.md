@@ -1,0 +1,127 @@
+# Requirements: Agentic
+
+**Defined:** 2026-01-22
+**Core Value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
+
+## v1 Requirements
+
+Requirements for production-ready release. Each maps to roadmap phases.
+
+### Node Completeness
+
+- [ ] **NODE-01**: Loop node can iterate over arrays/collections and execute child nodes for each item
+- [ ] **NODE-02**: Switch node can route execution to multiple branches based on value matching
+- [ ] **NODE-03**: Parse JSON node can extract values from JSON using path expressions
+- [ ] **NODE-04**: Merge node can combine outputs from parallel branches into single context
+- [ ] **NODE-05**: AI Classify node can categorize input into predefined categories using LLM
+- [ ] **NODE-06**: AI Extract node can extract structured data from unstructured text using LLM
+- [ ] **NODE-07**: Extract Text node can convert documents (PDF, images) to text via OCR
+- [ ] **NODE-08**: AIPrompt node uses credential system instead of hardcoded config
+- [ ] **NODE-09**: Edge condition evaluation works correctly for conditional routing
+
+### Integrations
+
+- [ ] **INTG-01**: Workflows can discover and call tools from MCP servers
+- [ ] **INTG-02**: HTTP webhook handler triggers workflows correctly (fix placeholder)
+- [ ] **INTG-03**: Inbound emails can trigger workflows with email content as input
+- [ ] **INTG-04**: Workflows can send and receive Slack messages
+- [ ] **INTG-05**: Workflows can send SMS messages
+
+### User Experience
+
+- [ ] **UX-01**: Each node type has polished configuration UI (dropdowns, templates, contextual defaults)
+- [ ] **UX-02**: Users can browse and clone workflow templates (minimum 10 templates)
+- [ ] **UX-03**: Users can test workflows with sample data before deploying
+- [ ] **UX-04**: Users can view and restore previous versions of workflows
+
+### Agentic Capabilities
+
+- [ ] **AGNT-01**: Conversation memory persists correctly across multiple turns
+- [ ] **AGNT-02**: Agent nodes can autonomously call tools (HTTP, MCP) based on context
+- [ ] **AGNT-03**: Agentic execution has configurable iteration limits and cost caps
+- [ ] **AGNT-04**: Agents can search conversation history semantically (vector similarity)
+
+### Security & Reliability
+
+- [ ] **SEC-01**: All database queries are properly scoped to organization (audit complete)
+- [ ] **SEC-02**: Credential decryption failures raise errors instead of silent fallback
+- [ ] **SEC-03**: Workflow execution paths have integration test coverage
+- [ ] **SEC-04**: Conversation server state machine has test coverage
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Advanced Nodes
+
+- **NODE-10**: Code node allows user-defined Lua scripts in secure sandbox
+
+### Additional Channels
+
+- **INTG-06**: Workflows can send and receive Telegram messages
+
+### Enterprise Features
+
+- **ENT-01**: Role-based access control (RBAC) with granular permissions
+- **ENT-02**: Token usage tracking and budgets per organization
+- **ENT-03**: Audit logs for all workflow executions and changes
+- **ENT-04**: Multi-region deployment support
+
+### Platform Expansion
+
+- **PLAT-01**: MCP server interface (expose workflows as MCP tools)
+- **PLAT-02**: API for programmatic workflow management
+- **PLAT-03**: Natural language workflow builder (describe automation in words)
+
+## Out of Scope
+
+Explicitly excluded. Documented to prevent scope creep.
+
+| Feature | Reason |
+|---------|--------|
+| Mobile app | Web-first, mobile not needed for target users |
+| Real-time collaboration | Single-user editing sufficient for v1 |
+| Custom node SDK | Internal nodes sufficient, third-party ecosystem later |
+| On-premise deployment | SaaS-only for v1, simplifies operations |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| NODE-01 | TBD | Pending |
+| NODE-02 | TBD | Pending |
+| NODE-03 | TBD | Pending |
+| NODE-04 | TBD | Pending |
+| NODE-05 | TBD | Pending |
+| NODE-06 | TBD | Pending |
+| NODE-07 | TBD | Pending |
+| NODE-08 | TBD | Pending |
+| NODE-09 | TBD | Pending |
+| INTG-01 | TBD | Pending |
+| INTG-02 | TBD | Pending |
+| INTG-03 | TBD | Pending |
+| INTG-04 | TBD | Pending |
+| INTG-05 | TBD | Pending |
+| UX-01 | TBD | Pending |
+| UX-02 | TBD | Pending |
+| UX-03 | TBD | Pending |
+| UX-04 | TBD | Pending |
+| AGNT-01 | TBD | Pending |
+| AGNT-02 | TBD | Pending |
+| AGNT-03 | TBD | Pending |
+| AGNT-04 | TBD | Pending |
+| SEC-01 | TBD | Pending |
+| SEC-02 | TBD | Pending |
+| SEC-03 | TBD | Pending |
+| SEC-04 | TBD | Pending |
+
+**Coverage:**
+- v1 requirements: 26 total
+- Mapped to phases: 0
+- Unmapped: 26 ⚠️
+
+---
+*Requirements defined: 2026-01-22*
+*Last updated: 2026-01-22 after initial definition*
