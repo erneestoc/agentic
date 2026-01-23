@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-22)
 ## Current Position
 
 Phase: 8 of 9 (User Experience)
-Plan: 1 of TBD in current phase
+Plan: 2 of TBD in current phase
 Status: In progress
-Last activity: 2026-01-23 — Completed 08-01-PLAN.md (Infrastructure)
+Last activity: 2026-01-23 — Completed 08-02-PLAN.md (Node Config Templates)
 
-Progress: [████████░░] ~85% (23/27 plans estimated)
+Progress: [████████░░] ~89% (24/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 23
-- Average duration: 2.5min
-- Total execution time: 59min
+- Total plans completed: 24
+- Average duration: 2.6min
+- Total execution time: 63min
 
 **By Phase:**
 
@@ -34,10 +34,10 @@ Progress: [████████░░] ~85% (23/27 plans estimated)
 | 05-agentic-execution | 4 | 14min | 3.5min |
 | 06-document-processing | 2 | 3min | 1.5min |
 | 07-communication-channels | 5 | 13min | 2.6min |
-| 08-user-experience | 1 | 2min | 2min |
+| 08-user-experience | 2 | 6min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 2min (07-02), 3min (07-03), 2min (07-04), 3min (07-05), 2min (08-01)
+- Last 5 plans: 3min (07-03), 2min (07-04), 3min (07-05), 2min (08-01), 4min (08-02)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -107,6 +107,9 @@ Recent decisions affecting current work:
 - WorkflowVersion snapshot stores nodes/edges as JSON map for full restore capability
 - Version numbers auto-increment per workflow via max query
 - TestCase input_data is required, expected_output optional
+- Templates are static maps keyed by node type, loaded via for_node_type/1
+- Config groups ordered: basic > model > advanced > error_handling
+- Contextual defaults only apply when node.config is empty (nil or %{})
 
 ### Pending Todos
 
@@ -125,5 +128,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Completed 08-01-PLAN.md (Infrastructure)
+Stopped at: Completed 08-02-PLAN.md (Node Config Templates)
 Resume file: None
