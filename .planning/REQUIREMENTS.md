@@ -29,10 +29,10 @@ Requirements for production-ready release. Each maps to roadmap phases.
 
 ### User Experience
 
-- [ ] **UX-01**: Each node type has polished configuration UI (dropdowns, templates, contextual defaults)
-- [ ] **UX-02**: Users can browse and clone workflow templates (minimum 10 templates)
-- [ ] **UX-03**: Users can test workflows with sample data before deploying
-- [ ] **UX-04**: Users can view and restore previous versions of workflows
+- [x] **UX-01**: Each node type has polished configuration UI (dropdowns, templates, contextual defaults)
+- [x] **UX-02**: Users can browse and clone workflow templates (minimum 10 templates)
+- [x] **UX-03**: Users can test workflows with sample data before deploying
+- [x] **UX-04**: Users can view and restore previous versions of workflows
 
 ### Agentic Capabilities
 
@@ -104,10 +104,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INTG-03 | Phase 7 | Complete |
 | INTG-04 | Phase 7 | Complete |
 | INTG-05 | Phase 7 | Complete |
-| UX-01 | Phase 8 | Pending |
-| UX-02 | Phase 8 | Pending |
-| UX-03 | Phase 8 | Pending |
-| UX-04 | Phase 8 | Pending |
+| UX-01 | Phase 8 | Complete |
+| UX-02 | Phase 8 | Complete |
+| UX-03 | Phase 8 | Complete |
+| UX-04 | Phase 8 | Complete |
 | AGNT-01 | Phase 5 | Complete |
 | AGNT-02 | Phase 5 | Complete |
 | AGNT-03 | Phase 5 | Complete |
@@ -124,4 +124,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 7 completion*
+*Last updated: 2026-01-23 after Phase 8 completion*
