@@ -33,12 +33,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Workflows with conditional edges route execution correctly based on edge conditions
   3. All database queries return only resources belonging to the user's organization
   4. Credential decryption failures raise visible errors instead of returning empty config
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [ ] 01-01-PLAN.md - Fix credential error handling (SEC-02)
+- [ ] 01-02-PLAN.md - AIPrompt uses credential system (NODE-08)
+- [ ] 01-03-PLAN.md - Edge conditions + org-scoping audit (NODE-09, SEC-01)
 
 ### Phase 2: Core Control Nodes
 **Goal**: Users can build workflows with iteration, branching, data transformation, and parallel execution
@@ -166,7 +166,7 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation Hardening | 0/3 | Not started | - |
+| 1. Foundation Hardening | 0/3 | Planned | - |
 | 2. Core Control Nodes | 0/2 | Not started | - |
 | 3. AI Nodes | 0/1 | Not started | - |
 | 4. MCP Integration | 0/2 | Not started | - |
