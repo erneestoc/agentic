@@ -18,6 +18,10 @@ defmodule Agentic.Application do
       {Registry, keys: :unique, name: Agentic.ConversationRegistry},
       # Dynamic supervisor for conversation servers
       {DynamicSupervisor, strategy: :one_for_one, name: Agentic.ConversationSupervisor},
+      # Registry for MCP client processes
+      {Registry, keys: :unique, name: Agentic.MCP.ClientRegistry},
+      # Dynamic supervisor for MCP client processes
+      Agentic.MCP.ConnectionManager,
       # Start to serve requests, typically the last entry
       AgenticWeb.Endpoint
     ]
