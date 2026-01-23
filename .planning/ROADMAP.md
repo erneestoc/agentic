@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: AI Nodes** - Add AI classify and extract nodes for intelligent processing
 - [x] **Phase 4: MCP Integration** - Enable workflows to consume external tools via MCP
 - [x] **Phase 5: Agentic Execution** - Implement autonomous agent loop with tool use
-- [ ] **Phase 6: Document Processing** - Add OCR and PDF text extraction capabilities
+- [x] **Phase 6: Document Processing** - Add OCR and PDF text extraction capabilities
 - [ ] **Phase 7: Communication Channels** - Complete webhook, email, Slack, SMS integrations
 - [ ] **Phase 8: User Experience** - Polish node UX, add templates, testing, versioning
 - [ ] **Phase 9: Security & Testing** - Comprehensive test coverage for critical paths
@@ -115,8 +115,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 06-01-PLAN.md - Document processing infrastructure (provider behaviour, LLM Vision provider)
-- [ ] 06-02-PLAN.md - Extract Text node processor and workflow integration
+- [x] 06-01-PLAN.md - Document processing infrastructure (provider behaviour, LLM Vision provider)
+- [x] 06-02-PLAN.md - Extract Text node processor and workflow integration
 
 ### Phase 7: Communication Channels
 **Goal**: Users can trigger workflows from and send messages through multiple channels
@@ -176,11 +176,11 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 | 3. AI Nodes | 3/3 | Complete | 2026-01-23 |
 | 4. MCP Integration | 2/2 | Complete | 2026-01-23 |
 | 5. Agentic Execution | 4/4 | Complete | 2026-01-23 |
-| 6. Document Processing | 0/2 | Not started | - |
+| 6. Document Processing | 2/2 | Complete | 2026-01-23 |
 | 7. Communication Channels | 0/2 | Not started | - |
 | 8. User Experience | 0/3 | Not started | - |
 | 9. Security & Testing | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 5 completion*
+*Last updated: 2026-01-23 after Phase 6 completion*
