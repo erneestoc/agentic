@@ -112,10 +112,11 @@ Plans:
   1. Extract Text node converts uploaded PDF documents to text
   2. Extract Text node performs OCR on images to extract text
   3. Extracted text is available in workflow context for downstream nodes
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 06-01: TBD
+- [ ] 06-01-PLAN.md - Document processing infrastructure (provider behaviour, LLM Vision provider)
+- [ ] 06-02-PLAN.md - Extract Text node processor and workflow integration
 
 ### Phase 7: Communication Channels
 **Goal**: Users can trigger workflows from and send messages through multiple channels
@@ -175,7 +176,7 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 | 3. AI Nodes | 3/3 | Complete | 2026-01-23 |
 | 4. MCP Integration | 2/2 | Complete | 2026-01-23 |
 | 5. Agentic Execution | 4/4 | Complete | 2026-01-23 |
-| 6. Document Processing | 0/1 | Not started | - |
+| 6. Document Processing | 0/2 | Not started | - |
 | 7. Communication Channels | 0/2 | Not started | - |
 | 8. User Experience | 0/3 | Not started | - |
 | 9. Security & Testing | 0/2 | Not started | - |
