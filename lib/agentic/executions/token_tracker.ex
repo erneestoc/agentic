@@ -80,12 +80,12 @@ defmodule Agentic.Executions.TokenTracker do
     add_usage(tracker, usage)
   end
 
-  defp add_usage(tracker, usage) do
+  defp add_usage(%__MODULE__{} = tracker, usage) do
     prompt = usage[:prompt_tokens] || usage["prompt_tokens"] || 0
     completion = usage[:completion_tokens] || usage["completion_tokens"] || 0
     total = usage[:total_tokens] || usage["total_tokens"] || prompt + completion
 
-    %__MODULE__{
+    %{
       tracker
       | input_tokens: tracker.input_tokens + prompt,
         output_tokens: tracker.output_tokens + completion,
