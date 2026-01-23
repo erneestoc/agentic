@@ -83,14 +83,75 @@ defmodule AgenticWeb.WebhookController do
     end
   end
 
-  defp handle_webhook(conn, %{type: "http"} = _integration, params) do
-    # Generic HTTP webhook - trigger associated workflows
+  defp handle_webhook(conn, %{type: "http"} = integration, params) do
     trigger_data = Map.drop(params, ["token"])
 
-    # Find and trigger workflows (implementation depends on trigger configuration)
-    conn
-    |> put_status(:ok)
-    |> json(%{status: "received", data: trigger_data})
+    # Optional signature validation
+    case verify_internal_signature(conn, integration) do
+      :ok ->
+        trigger_http_webhook(integration, trigger_data)
+
+        conn
+        |> put_status(:ok)
+        |> json(%{status: "accepted", message: "Workflow triggered"})
+
+      :error ->
+        conn
+        |> put_status(:forbidden)
+        |> json(%{error: "Invalid webhook signature"})
+    end
+  end
+
+  # Verify optional webhook secret for internal HTTP webhooks
+  defp verify_internal_signature(conn, integration) do
+    webhook_secret = get_in(integration.config, ["webhook_secret"])
+
+    case webhook_secret do
+      nil ->
+        # No secret configured, allow request through (backward compatible)
+        :ok
+
+      secret when is_binary(secret) ->
+        # Check X-Webhook-Secret header
+        case Plug.Conn.get_req_header(conn, "x-webhook-secret") do
+          [provided_secret] ->
+            if Plug.Crypto.secure_compare(secret, provided_secret) do
+              :ok
+            else
+              :error
+            end
+
+          _ ->
+            :error
+        end
+    end
+  end
+
+  # Trigger workflows associated with an HTTP integration
+  defp trigger_http_webhook(integration, trigger_data) do
+    integration_id = integration.id |> to_string()
+
+    # Find all enabled webhook triggers that reference this integration
+    triggers = Workflows.list_triggers_by_integration(integration_id)
+
+    Logger.info("Triggering #{length(triggers)} workflow(s) for HTTP webhook integration #{integration.id}")
+
+    # Trigger each workflow asynchronously
+    for trigger <- triggers do
+      case Executions.create_execution_from_trigger(trigger, trigger_data) do
+        {:ok, execution} ->
+          %{execution_id: execution.id}
+          |> WorkflowExecutor.new()
+          |> Oban.insert()
+
+          Logger.info("Queued execution #{execution.id} for trigger #{trigger.id}")
+
+        {:error, reason} ->
+          Logger.error("Failed to create execution for trigger #{trigger.id}: #{inspect(reason)}")
+      end
+    end
+
+    :ok
   end
 
   defp handle_webhook(conn, _integration, _params) do
