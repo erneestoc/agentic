@@ -216,6 +216,8 @@ defmodule Agentic.Integrations do
 
   @doc """
   Gets the WhatsApp config for an integration.
+
+  Returns the credential config if available, otherwise falls back to integration.config.
   """
   def get_whatsapp_config(%Integration{type: "whatsapp"} = integration) do
     credential =
@@ -226,7 +228,10 @@ defmodule Agentic.Integrations do
       end
 
     if credential do
-      Agentic.Credentials.get_config(credential)
+      case Agentic.Credentials.get_config(credential) do
+        {:ok, config} -> config
+        {:error, _reason} -> integration.config
+      end
     else
       integration.config
     end
