@@ -5,32 +5,33 @@
 See: .planning/PROJECT.md (updated 2026-01-22)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 2 - Core Control Nodes (Phase 1 complete)
+**Current focus:** Phase 2 - Core Control Nodes (Plan 01 complete)
 
 ## Current Position
 
 Phase: 2 of 9 (Core Control Nodes)
-Plan: 0 of 2 in current phase
-Status: Ready to plan
-Last activity: 2026-01-23 — Phase 1 complete, verified
+Plan: 1 of 3 in current phase
+Status: In progress
+Last activity: 2026-01-23 - Completed 02-01-PLAN.md (Parse JSON & Switch)
 
-Progress: [███░░░░░░░] ~11% (3/27 plans estimated)
+Progress: [████░░░░░░] ~15% (4/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 3min
-- Total execution time: 9min
+- Total plans completed: 4
+- Average duration: 2.75min
+- Total execution time: 11min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation-hardening | 3 | 9min | 3min |
+| 02-core-control-nodes | 1 | 2min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 5min (01-01), 1min (01-03), 3min (01-02)
+- Last 5 plans: 5min (01-01), 1min (01-03), 3min (01-02), 2min (02-01)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -48,6 +49,9 @@ Recent decisions affecting current work:
 - Preserve ID-only getters alongside org-scoped (trusted internal calls don't need re-verification)
 - Use get_credential!/1 in AIPrompt (workflow executor validates ownership)
 - Development fallback to local LM Studio when no credential_id provided
+- ExJSONPath uses [:] syntax for wildcards (not [*])
+- Invalid regex patterns return false (not error) for robustness
+- Switch no-match returns default: true to continue workflow
 
 ### Pending Todos
 
@@ -66,5 +70,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Phase 1 complete, ready for Phase 2
+Stopped at: Completed 02-01-PLAN.md
 Resume file: None
