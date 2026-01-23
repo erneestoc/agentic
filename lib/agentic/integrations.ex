@@ -266,4 +266,44 @@ defmodule Agentic.Integrations do
   end
 
   def get_sms_config(_), do: {:error, :not_sms_integration}
+
+  ## Slack Helpers
+
+  @doc """
+  Gets the Slack config for an integration.
+
+  Returns the credential config if available, otherwise falls back to integration.config.
+  Config should contain: bot_token, team_id, bot_user_id
+  """
+  def get_slack_config(%Integration{type: "slack"} = integration) do
+    credential =
+      if integration.credential_id do
+        Agentic.Credentials.get_credential!(integration.credential_id)
+      else
+        nil
+      end
+
+    if credential do
+      case Agentic.Credentials.get_config(credential) do
+        {:ok, config} -> config
+        {:error, _reason} -> integration.config
+      end
+    else
+      integration.config
+    end
+  end
+
+  def get_slack_config(_), do: {:error, :not_slack_integration}
+
+  @doc """
+  Gets a Slack integration by team ID.
+
+  Used to find the integration for incoming Slack events.
+  """
+  def get_slack_integration_by_team(team_id) do
+    Integration
+    |> where([i], i.type == "slack")
+    |> where([i], fragment("?->>'team_id' = ?", i.config, ^team_id))
+    |> Repo.one()
+  end
 end
