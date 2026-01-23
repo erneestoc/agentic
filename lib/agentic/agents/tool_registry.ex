@@ -340,7 +340,6 @@ defmodule Agentic.Agents.ToolRegistry do
 
   defp format_mcp_error({:connection_error, reason}), do: "Connection failed: #{inspect(reason)}"
   defp format_mcp_error({:tool_error, reason}), do: "Tool error: #{inspect(reason)}"
-  defp format_mcp_error({:mcp_error, reason}), do: "MCP error: #{inspect(reason)}"
   defp format_mcp_error(reason) when is_binary(reason), do: reason
   defp format_mcp_error(reason), do: inspect(reason)
 
