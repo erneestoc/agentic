@@ -80,7 +80,9 @@ defmodule Agentic.MixProject do
       # JSON Schema validation for AI node responses
       {:ex_json_schema, "~> 0.11"},
       # Model Context Protocol (MCP) client
-      {:hermes_mcp, "~> 0.14.1"}
+      {:hermes_mcp, "~> 0.14.1"},
+      # Vector similarity search with PostgreSQL
+      {:pgvector, "~> 0.3.0"}
     ]
   end
 

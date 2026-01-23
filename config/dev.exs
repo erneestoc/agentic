@@ -8,7 +8,8 @@ config :agentic, Agentic.Repo,
   database: "agentic_dev",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
-  pool_size: 10
+  pool_size: 10,
+  types: Agentic.PostgrexTypes
 
 # For development, we disable any cache and enable
 # debugging and code reloading.
