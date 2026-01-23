@@ -496,6 +496,7 @@ defmodule Agentic.Workflows do
   """
   def create_version_snapshot(%Workflow{} = workflow, opts \\ []) do
     workflow = Repo.preload(workflow, [:nodes, :edges])
+    snapshot = build_snapshot(workflow)
 
     # Get next version number
     max_version =
@@ -505,36 +506,6 @@ defmodule Agentic.Workflows do
       |> Repo.one() || 0
 
     next_version = max_version + 1
-
-    # Build snapshot
-    snapshot = %{
-      "name" => workflow.name,
-      "description" => workflow.description,
-      "status" => workflow.status,
-      "version" => workflow.version,
-      "settings" => workflow.settings,
-      "nodes" =>
-        Enum.map(workflow.nodes, fn node ->
-          %{
-            "id" => node.id,
-            "type" => node.type,
-            "name" => node.name,
-            "config" => node.config,
-            "position_x" => node.position_x,
-            "position_y" => node.position_y
-          }
-        end),
-      "edges" =>
-        Enum.map(workflow.edges, fn edge ->
-          %{
-            "id" => edge.id,
-            "source_node_id" => edge.source_node_id,
-            "target_node_id" => edge.target_node_id,
-            "source_handle" => edge.source_handle,
-            "condition" => edge.condition
-          }
-        end)
-    }
 
     %WorkflowVersion{workflow_id: workflow.id}
     |> WorkflowVersion.changeset(%{
@@ -568,6 +539,144 @@ defmodule Agentic.Workflows do
     |> where([v], v.workflow_id == ^workflow_id)
     |> where([v], v.id not in ^keep_ids)
     |> Repo.delete_all()
+  end
+
+  @doc """
+  Compares two workflow versions and returns the diff.
+  Uses JsonDiffEx for structural comparison.
+  """
+  def compare_versions(version_a_id, version_b_id) do
+    version_a = get_version!(version_a_id)
+    version_b = get_version!(version_b_id)
+
+    diff = JsonDiffEx.diff(version_a.snapshot, version_b.snapshot)
+
+    %{
+      version_a: version_a,
+      version_b: version_b,
+      diff: diff
+    }
+  end
+
+  @doc """
+  Computes diff between current workflow state and a version snapshot.
+  """
+  def diff_from_current(%Workflow{} = workflow, version_id) do
+    workflow = Repo.preload(workflow, [:nodes, :edges])
+    version = get_version!(version_id)
+
+    current_snapshot = build_snapshot(workflow)
+    diff = JsonDiffEx.diff(version.snapshot, current_snapshot)
+
+    %{
+      version: version,
+      current: current_snapshot,
+      diff: diff
+    }
+  end
+
+  @doc """
+  Restores a workflow to a previous version.
+  This creates a NEW version (does not modify history).
+  Returns the updated workflow.
+  """
+  def restore_version(%Workflow{} = workflow, version_id) do
+    version = get_version!(version_id)
+    workflow = Repo.preload(workflow, [:nodes, :edges])
+
+    Repo.transact(fn ->
+      # Delete existing nodes and edges
+      from(n in Node, where: n.workflow_id == ^workflow.id) |> Repo.delete_all()
+      from(e in Edge, where: e.workflow_id == ^workflow.id) |> Repo.delete_all()
+
+      # Build node ID mapping (snapshot IDs may be strings)
+      node_id_map =
+        (version.snapshot["nodes"] || [])
+        |> Enum.map(fn node ->
+          old_id = node["id"]
+          {old_id, Ecto.UUID.generate()}
+        end)
+        |> Map.new()
+
+      # Recreate nodes with new IDs
+      for node_data <- version.snapshot["nodes"] || [] do
+        old_id = node_data["id"]
+        new_id = Map.get(node_id_map, old_id)
+
+        %Node{id: new_id, workflow_id: workflow.id}
+        |> Node.changeset(%{
+          type: node_data["type"],
+          name: node_data["name"],
+          position_x: node_data["position_x"],
+          position_y: node_data["position_y"],
+          config: node_data["config"]
+        })
+        |> Repo.insert!()
+      end
+
+      # Recreate edges with remapped IDs
+      for edge_data <- version.snapshot["edges"] || [] do
+        %Edge{workflow_id: workflow.id}
+        |> Edge.changeset(%{
+          source_node_id: Map.get(node_id_map, edge_data["source_node_id"]),
+          target_node_id: Map.get(node_id_map, edge_data["target_node_id"]),
+          source_handle: edge_data["source_handle"],
+          target_handle: edge_data["target_handle"],
+          condition: edge_data["condition"],
+          label: edge_data["label"]
+        })
+        |> Repo.insert!()
+      end
+
+      # Update workflow metadata if present
+      if version.snapshot["name"] do
+        workflow
+        |> Workflow.changeset(%{
+          name: version.snapshot["name"],
+          description: version.snapshot["description"]
+        })
+        |> Repo.update!()
+      end
+
+      # Create version snapshot of the restore
+      create_version_snapshot(workflow, summary: "Restored from v#{version.version_number}")
+
+      {:ok, get_workflow_with_graph!(workflow.id)}
+    end)
+  end
+
+  # Helper to build snapshot from current workflow state
+  defp build_snapshot(%Workflow{} = workflow) do
+    %{
+      "name" => workflow.name,
+      "description" => workflow.description,
+      "status" => workflow.status,
+      "version" => workflow.version,
+      "settings" => workflow.settings,
+      "nodes" =>
+        Enum.map(workflow.nodes, fn node ->
+          %{
+            "id" => node.id,
+            "type" => node.type,
+            "name" => node.name,
+            "position_x" => node.position_x,
+            "position_y" => node.position_y,
+            "config" => node.config
+          }
+        end),
+      "edges" =>
+        Enum.map(workflow.edges, fn edge ->
+          %{
+            "id" => edge.id,
+            "source_node_id" => edge.source_node_id,
+            "target_node_id" => edge.target_node_id,
+            "source_handle" => edge.source_handle,
+            "target_handle" => edge.target_handle,
+            "condition" => edge.condition,
+            "label" => edge.label
+          }
+        end)
+    }
   end
 
   ## Test Cases
