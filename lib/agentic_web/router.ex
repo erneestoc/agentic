@@ -31,11 +31,25 @@ defmodule AgenticWeb.Router do
     get "/:token", WebhookController, :verify
     post "/:token", WebhookController, :receive
 
+    # Twilio SMS webhook
+    post "/sms/:token", WebhookController, :receive_sms
+
     # Workflow trigger webhooks
     post "/trigger/:token", WebhookController, :trigger_workflow
 
     # SendGrid inbound parse webhook
     post "/email/inbound", WebhookController, :receive_email
+
+    # Slack Events API
+    post "/slack/events", WebhookController, :receive_slack
+  end
+
+  # Slack OAuth (separate scope for browser-based OAuth flow)
+  scope "/api/slack", AgenticWeb do
+    pipe_through [:browser]
+
+    get "/oauth/authorize", SlackOAuthController, :authorize
+    get "/oauth/callback", SlackOAuthController, :callback
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
