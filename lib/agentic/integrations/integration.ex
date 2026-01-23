@@ -2,7 +2,7 @@ defmodule Agentic.Integrations.Integration do
   use Ecto.Schema
   import Ecto.Changeset
 
-  @types ~w(whatsapp email http generic)
+  @types ~w(whatsapp email http generic slack sms)
   @statuses ~w(inactive active error)
 
   @primary_key {:id, :binary_id, autogenerate: true}
