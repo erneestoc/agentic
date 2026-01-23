@@ -85,6 +85,10 @@ defmodule Agentic.Workers.WorkflowExecutor do
     {:ok, node_execution} = Executions.start_node_execution(node_execution)
 
     case execute_node(node, context) do
+      {:ok, %{__loop__: true} = loop_output} ->
+        # Handle loop iteration
+        handle_loop_iteration(execution, node, node_execution, adjacency, workflow, context, loop_output)
+
       {:ok, output} ->
         {:ok, _} = Executions.complete_node_execution(node_execution, output)
 
@@ -172,6 +176,156 @@ defmodule Agentic.Workers.WorkflowExecutor do
 
   defp get_nested_value(_, _), do: nil
 
+  # Loop iteration handling
+  defp handle_loop_iteration(execution, node, node_execution, adjacency, workflow, context, loop_output) do
+    items = loop_output.items
+    item_var = loop_output.item_variable
+    index_var = loop_output.index_variable
+
+    # Get successor nodes (nodes to execute for each iteration)
+    # Pass empty map as output since loop doesn't have traditional output for edge conditions
+    successors = get_successors(node.id, adjacency, workflow, %{})
+
+    # Sequential iteration with fail-fast
+    result =
+      items
+      |> Enum.with_index()
+      |> Enum.reduce_while({:ok, [], context}, fn {item, index}, {:ok, acc_results, acc_context} ->
+        # Inject magic variables into iteration context
+        iter_context =
+          acc_context
+          |> inject_loop_variable(item_var, item)
+          |> inject_loop_variable(index_var, index)
+
+        # Execute all successors for this iteration
+        case execute_iteration_successors(execution, successors, adjacency, workflow, iter_context) do
+          {:ok, iteration_output, new_context} ->
+            {:cont, {:ok, [iteration_output | acc_results], new_context}}
+
+          {:error, reason} ->
+            {:halt, {:error, reason}}
+        end
+      end)
+
+    case result do
+      {:ok, iteration_results, final_context} ->
+        # Collect all iteration outputs into array
+        loop_result = %{
+          results: Enum.reverse(iteration_results),
+          item_count: length(items),
+          completed: true
+        }
+
+        # Complete the loop node execution
+        {:ok, _} = Executions.complete_node_execution(node_execution, loop_result)
+
+        # Merge loop result into context under node id
+        new_context = Map.put(final_context, node.id, loop_result)
+
+        # Clean up loop variables (they shouldn't persist after loop)
+        clean_loop_variables(new_context, item_var, index_var)
+
+      {:error, reason} ->
+        {:ok, _} = Executions.fail_node_execution(node_execution, inspect(reason))
+        raise "Loop iteration failed: #{inspect(reason)}"
+    end
+  end
+
+  defp execute_iteration_successors(execution, successors, adjacency, workflow, iter_context) do
+    # For each iteration, execute the successor subgraph fresh
+    # Each successor chain executes sequentially within the iteration
+
+    try do
+      {final_context, outputs} =
+        Enum.reduce(successors, {iter_context, []}, fn successor, {ctx, acc_outputs} ->
+          # Execute this successor and its downstream nodes (normal traversal for the subgraph)
+          result_ctx = execute_node_and_successors(execution, successor, adjacency, workflow, ctx)
+
+          # Collect the successor's output from context
+          successor_output = Map.get(result_ctx, successor.id, %{})
+          {result_ctx, [successor_output | acc_outputs]}
+        end)
+
+      # Return the last successor's output as the iteration result
+      # (or merged outputs if multiple successors)
+      iteration_output =
+        case outputs do
+          [] -> %{}
+          [single] -> single
+          multiple -> Enum.reduce(Enum.reverse(multiple), %{}, &Map.merge(&2, &1))
+        end
+
+      {:ok, iteration_output, final_context}
+    rescue
+      e ->
+        {:error, Exception.message(e)}
+    end
+  end
+
+  defp inject_loop_variable(context, path, value) when is_binary(path) do
+    parts = String.split(path, ".")
+    put_nested(context, parts, value)
+  end
+
+  defp inject_loop_variable(context, _path, _value), do: context
+
+  defp put_nested(map, [key], value), do: Map.put(map, key, value)
+
+  defp put_nested(map, [head | tail], value) do
+    nested = Map.get(map, head, %{})
+    Map.put(map, head, put_nested(nested, tail, value))
+  end
+
+  defp clean_loop_variables(context, item_var, index_var) do
+    context
+    |> remove_loop_variable(item_var)
+    |> remove_loop_variable(index_var)
+  end
+
+  defp remove_loop_variable(context, path) when is_binary(path) do
+    parts = String.split(path, ".")
+
+    case parts do
+      [single_key] ->
+        Map.delete(context, single_key)
+
+      [head | tail] ->
+        case Map.get(context, head) do
+          nested when is_map(nested) ->
+            updated_nested = remove_nested_key(nested, tail)
+
+            if updated_nested == %{} do
+              Map.delete(context, head)
+            else
+              Map.put(context, head, updated_nested)
+            end
+
+          _ ->
+            context
+        end
+    end
+  end
+
+  defp remove_loop_variable(context, _path), do: context
+
+  defp remove_nested_key(map, [key]), do: Map.delete(map, key)
+
+  defp remove_nested_key(map, [head | tail]) do
+    case Map.get(map, head) do
+      nested when is_map(nested) ->
+        updated = remove_nested_key(nested, tail)
+
+        if updated == %{} do
+          Map.delete(map, head)
+        else
+          Map.put(map, head, updated)
+        end
+
+      _ ->
+        map
+    end
+  end
+
   defp execute_node(node, context) do
     processor = get_processor(node.type)
     processor.execute(node, context)
@@ -192,6 +346,7 @@ defmodule Agentic.Workers.WorkflowExecutor do
       "send_whatsapp" -> Agentic.Executions.NodeProcessors.SendWhatsApp
       "parse_json" -> Agentic.Executions.NodeProcessors.ParseJson
       "switch" -> Agentic.Executions.NodeProcessors.Switch
+      "loop" -> Agentic.Executions.NodeProcessors.Loop
       _ -> Agentic.Executions.NodeProcessors.Default
     end
   end
