@@ -188,4 +188,114 @@ defmodule Agentic.MCP do
         {:error, inspect(reason)}
     end
   end
+
+  ## Tool Discovery and Execution
+
+  @doc """
+  Lists available tools from an MCP server.
+
+  Returns fresh list each time (no caching).
+  """
+  @spec list_tools(ServerConfig.t(), keyword()) :: {:ok, list(map())} | {:error, term()}
+  def list_tools(%ServerConfig{} = server, opts \\ []) do
+    timeout = Keyword.get(opts, :timeout, 30_000)
+
+    Logger.debug("Listing tools from MCP server #{server.name}")
+
+    case ConnectionManager.get_or_start_client(server) do
+      {:ok, pid} ->
+        case Hermes.Client.Base.list_tools(pid, timeout: timeout) do
+          {:ok, %{result: %{"tools" => tools}}} ->
+            Logger.debug("MCP server #{server.name} returned #{length(tools)} tools")
+            {:ok, normalize_tools(tools)}
+
+          {:ok, %{result: result}} ->
+            # Handle case where tools might be at top level
+            tools = Map.get(result, "tools", [])
+            {:ok, normalize_tools(tools)}
+
+          {:error, reason} ->
+            Logger.error("MCP list_tools failed for #{server.name}: #{inspect(reason)}")
+            {:error, {:mcp_error, reason}}
+        end
+
+      {:error, reason} ->
+        Logger.error("Failed to connect to MCP server #{server.name}: #{inspect(reason)}")
+        {:error, {:connection_error, reason}}
+    end
+  end
+
+  @doc """
+  Calls a tool on an MCP server.
+
+  Returns {:ok, result} or {:error, reason}.
+  """
+  @spec call_tool(ServerConfig.t(), String.t(), map() | nil, keyword()) ::
+          {:ok, map()} | {:error, term()}
+  def call_tool(%ServerConfig{} = server, tool_name, arguments, opts \\ []) do
+    timeout = Keyword.get(opts, :timeout, 30_000)
+
+    Logger.debug("Calling MCP tool #{tool_name} on #{server.name} with args: #{inspect(arguments)}")
+
+    case ConnectionManager.get_or_start_client(server) do
+      {:ok, pid} ->
+        case Hermes.Client.Base.call_tool(pid, tool_name, arguments, timeout: timeout) do
+          {:ok, %{result: result, is_error: false}} ->
+            Logger.debug("MCP tool #{tool_name} returned: #{inspect(result)}")
+            {:ok, normalize_tool_result(result)}
+
+          {:ok, %{result: result, is_error: true}} ->
+            Logger.error("MCP tool #{tool_name} returned domain error: #{inspect(result)}")
+            {:error, {:tool_error, result}}
+
+          {:error, reason} ->
+            Logger.error("MCP tool #{tool_name} failed: #{inspect(reason)}")
+            {:error, {:tool_error, reason}}
+        end
+
+      {:error, reason} ->
+        Logger.error("Failed to connect to MCP server #{server.name}: #{inspect(reason)}")
+        {:error, {:connection_error, reason}}
+    end
+  end
+
+  ## Tool Discovery Helpers
+
+  defp normalize_tools(tools) when is_list(tools) do
+    Enum.map(tools, fn tool ->
+      %{
+        name: tool["name"],
+        description: tool["description"],
+        input_schema: tool["inputSchema"] || tool["input_schema"] || %{}
+      }
+    end)
+  end
+
+  defp normalize_tools(_), do: []
+
+  defp normalize_tool_result(result) do
+    # MCP tool results can be in various formats
+    # Normalize to a consistent structure
+    case result do
+      %{"content" => content} when is_list(content) ->
+        # Standard MCP content array format
+        %{
+          content: content,
+          raw: result
+        }
+
+      %{"content" => content} ->
+        %{
+          content: [content],
+          raw: result
+        }
+
+      other ->
+        # Pass through as-is with wrapping
+        %{
+          content: [%{"type" => "text", "text" => inspect(other)}],
+          raw: other
+        }
+    end
+  end
 end
