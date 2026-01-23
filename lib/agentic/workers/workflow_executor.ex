@@ -190,6 +190,8 @@ defmodule Agentic.Workers.WorkflowExecutor do
       "condition" -> Agentic.Executions.NodeProcessors.Condition
       "http_request" -> Agentic.Executions.NodeProcessors.HTTPRequest
       "send_whatsapp" -> Agentic.Executions.NodeProcessors.SendWhatsApp
+      "parse_json" -> Agentic.Executions.NodeProcessors.ParseJson
+      "switch" -> Agentic.Executions.NodeProcessors.Switch
       _ -> Agentic.Executions.NodeProcessors.Default
     end
   end
