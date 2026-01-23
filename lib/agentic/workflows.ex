@@ -259,6 +259,54 @@ defmodule Agentic.Workflows do
   end
 
   @doc """
+  Lists all enabled webhook triggers that reference an integration by ID.
+  Used by HTTP webhook handling to find workflows to trigger.
+  """
+  def list_triggers_by_integration(integration_id) do
+    Trigger
+    |> where([t], t.type == "webhook" and t.enabled == true)
+    |> where([t], fragment("?->>'integration_id' = ?", t.config, ^integration_id))
+    |> Repo.all()
+  end
+
+  @doc """
+  Finds a workflow trigger by its configured email address.
+  Email triggers store their inbound address in config["email_address"].
+  Also supports pattern matching: workflow-{id}@domain format.
+
+  Returns nil if no matching trigger found.
+  """
+  def get_trigger_by_email_address(email_address) when is_binary(email_address) do
+    # Try exact match first
+    exact_match =
+      Trigger
+      |> where([t], t.type == "email" and t.enabled == true)
+      |> where([t], fragment("?->>'email_address' = ?", t.config, ^email_address))
+      |> Repo.one()
+
+    if exact_match do
+      exact_match
+    else
+      # Try pattern extraction: workflow-{id}@...
+      case Regex.run(~r/^workflow-([a-f0-9-]+)@/i, email_address) do
+        [_, trigger_id] ->
+          Repo.get(Trigger, trigger_id)
+
+        _ ->
+          # Try matching with wildcard domain
+          # If address is foo@inbound.example.com, check for foo@*
+          local_part = email_address |> String.split("@") |> List.first()
+
+          Trigger
+          |> where([t], t.type == "email" and t.enabled == true)
+          |> where([t], fragment("?->>'email_address' LIKE ?", t.config, ^"#{local_part}@%"))
+          |> limit(1)
+          |> Repo.one()
+      end
+    end
+  end
+
+  @doc """
   Creates a trigger.
   """
   def create_trigger(%Workflow{} = workflow, attrs) do
