@@ -12,7 +12,7 @@ This roadmap transforms the existing Elixir/Phoenix workflow automation platform
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation Hardening** - Fix security gaps and complete core execution logic
+- [x] **Phase 1: Foundation Hardening** - Fix security gaps and complete core execution logic
 - [ ] **Phase 2: Core Control Nodes** - Implement loop, switch, parse_json, merge processors
 - [ ] **Phase 3: AI Nodes** - Add AI classify and extract nodes for intelligent processing
 - [ ] **Phase 4: MCP Integration** - Enable workflows to consume external tools via MCP
@@ -36,9 +36,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01-PLAN.md - Fix credential error handling (SEC-02)
-- [ ] 01-02-PLAN.md - AIPrompt uses credential system (NODE-08)
-- [ ] 01-03-PLAN.md - Edge conditions + org-scoping audit (NODE-09, SEC-01)
+- [x] 01-01-PLAN.md - Fix credential error handling (SEC-02)
+- [x] 01-02-PLAN.md - AIPrompt uses credential system (NODE-08)
+- [x] 01-03-PLAN.md - Edge conditions + org-scoping audit (NODE-09, SEC-01)
 
 ### Phase 2: Core Control Nodes
 **Goal**: Users can build workflows with iteration, branching, data transformation, and parallel execution
@@ -166,7 +166,7 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation Hardening | 0/3 | Planned | - |
+| 1. Foundation Hardening | 3/3 | Complete | 2026-01-23 |
 | 2. Core Control Nodes | 0/2 | Not started | - |
 | 3. AI Nodes | 0/1 | Not started | - |
 | 4. MCP Integration | 0/2 | Not started | - |
@@ -178,4 +178,4 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 
 ---
 *Roadmap created: 2026-01-22*
-*Last updated: 2026-01-22*
+*Last updated: 2026-01-23*

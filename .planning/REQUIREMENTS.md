@@ -16,8 +16,8 @@ Requirements for production-ready release. Each maps to roadmap phases.
 - [ ] **NODE-05**: AI Classify node can categorize input into predefined categories using LLM
 - [ ] **NODE-06**: AI Extract node can extract structured data from unstructured text using LLM
 - [ ] **NODE-07**: Extract Text node can convert documents (PDF, images) to text via OCR
-- [ ] **NODE-08**: AIPrompt node uses credential system instead of hardcoded config
-- [ ] **NODE-09**: Edge condition evaluation works correctly for conditional routing
+- [x] **NODE-08**: AIPrompt node uses credential system instead of hardcoded config
+- [x] **NODE-09**: Edge condition evaluation works correctly for conditional routing
 
 ### Integrations
 
@@ -43,8 +43,8 @@ Requirements for production-ready release. Each maps to roadmap phases.
 
 ### Security & Reliability
 
-- [ ] **SEC-01**: All database queries are properly scoped to organization (audit complete)
-- [ ] **SEC-02**: Credential decryption failures raise errors instead of silent fallback
+- [x] **SEC-01**: All database queries are properly scoped to organization (audit complete)
+- [x] **SEC-02**: Credential decryption failures raise errors instead of silent fallback
 - [ ] **SEC-03**: Workflow execution paths have integration test coverage
 - [ ] **SEC-04**: Conversation server state machine has test coverage
 
@@ -97,8 +97,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | NODE-05 | Phase 3 | Pending |
 | NODE-06 | Phase 3 | Pending |
 | NODE-07 | Phase 6 | Pending |
-| NODE-08 | Phase 1 | Pending |
-| NODE-09 | Phase 1 | Pending |
+| NODE-08 | Phase 1 | Complete |
+| NODE-09 | Phase 1 | Complete |
 | INTG-01 | Phase 4 | Pending |
 | INTG-02 | Phase 7 | Pending |
 | INTG-03 | Phase 7 | Pending |
@@ -112,8 +112,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AGNT-02 | Phase 5 | Pending |
 | AGNT-03 | Phase 5 | Pending |
 | AGNT-04 | Phase 5 | Pending |
-| SEC-01 | Phase 1 | Pending |
-| SEC-02 | Phase 1 | Pending |
+| SEC-01 | Phase 1 | Complete |
+| SEC-02 | Phase 1 | Complete |
 | SEC-03 | Phase 9 | Pending |
 | SEC-04 | Phase 9 | Pending |
 
@@ -124,4 +124,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-22*
-*Last updated: 2026-01-22 after roadmap creation*
+*Last updated: 2026-01-23 after Phase 1 completion*

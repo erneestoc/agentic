@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-01-22)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 1 - Foundation Hardening
+**Current focus:** Phase 2 - Core Control Nodes (Phase 1 complete)
 
 ## Current Position
 
-Phase: 1 of 9 (Foundation Hardening)
-Plan: 3 of 3 in current phase
-Status: Phase complete
-Last activity: 2026-01-23 - Completed 01-02-PLAN.md (AIPrompt Credential Integration)
+Phase: 2 of 9 (Core Control Nodes)
+Plan: 0 of 2 in current phase
+Status: Ready to plan
+Last activity: 2026-01-23 — Phase 1 complete, verified
 
 Progress: [███░░░░░░░] ~11% (3/27 plans estimated)
 
@@ -66,5 +66,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Completed 01-02-PLAN.md (AIPrompt Credential Integration)
+Stopped at: Phase 1 complete, ready for Phase 2
 Resume file: None
