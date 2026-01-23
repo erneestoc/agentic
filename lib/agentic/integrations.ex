@@ -238,4 +238,32 @@ defmodule Agentic.Integrations do
   end
 
   def get_whatsapp_config(_), do: {:error, :not_whatsapp_integration}
+
+  ## SMS Helpers
+
+  @doc """
+  Gets the SMS config for an integration.
+
+  Returns the credential config if available, otherwise falls back to integration.config.
+  Config should contain: account_sid, auth_token, from_number
+  """
+  def get_sms_config(%Integration{type: "sms"} = integration) do
+    credential =
+      if integration.credential_id do
+        Agentic.Credentials.get_credential!(integration.credential_id)
+      else
+        nil
+      end
+
+    if credential do
+      case Agentic.Credentials.get_config(credential) do
+        {:ok, config} -> config
+        {:error, _reason} -> integration.config
+      end
+    else
+      integration.config
+    end
+  end
+
+  def get_sms_config(_), do: {:error, :not_sms_integration}
 end
