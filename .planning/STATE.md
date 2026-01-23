@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-22)
 ## Current Position
 
 Phase: 7 of 9 (Communication Channels)
-Plan: 2 of 5 in current phase (Wave 2 executing)
+Plan: 3 of 5 in current phase (Wave 2 executing)
 Status: In progress
-Last activity: 2026-01-23 — Completed 07-02-PLAN.md (HTTP Webhook Integration)
+Last activity: 2026-01-23 — Completed 07-05-PLAN.md (Slack Integration)
 
-Progress: [████████░░] ~74% (20/27 plans estimated)
+Progress: [████████░░] ~78% (21/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 20
-- Average duration: 2.6min
-- Total execution time: 51min
+- Total plans completed: 21
+- Average duration: 2.5min
+- Total execution time: 54min
 
 **By Phase:**
 
@@ -33,10 +33,10 @@ Progress: [████████░░] ~74% (20/27 plans estimated)
 | 04-mcp-integration | 2 | 5min | 2.5min |
 | 05-agentic-execution | 4 | 14min | 3.5min |
 | 06-document-processing | 2 | 3min | 1.5min |
-| 07-communication-channels | 3 | 7min | 2.3min |
+| 07-communication-channels | 4 | 10min | 2.5min |
 
 **Recent Trend:**
-- Last 5 plans: 2min (06-01), 1min (06-02), 3min (07-01), 2min (07-04), 2min (07-02)
+- Last 5 plans: 1min (06-02), 3min (07-01), 2min (07-04), 2min (07-02), 3min (07-05)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -97,6 +97,9 @@ Recent decisions affecting current work:
 - Return OK to SendGrid even for unrecognized recipients to prevent retry loops
 - HTTP webhook with no webhook_secret configured allows request through (backward compatible)
 - Webhook trigger processor returns webhook.body and webhook.received_at for downstream access
+- OAuth state uses Phoenix.Token for CSRF protection (10-minute expiry)
+- Bot messages ignored to prevent Slack infinite loops
+- Slack tokens stored in credential system, team_id in integration.config
 
 ### Pending Todos
 
@@ -115,5 +118,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Completed 07-02-PLAN.md (HTTP Webhook Integration)
+Stopped at: Completed 07-05-PLAN.md (Slack Integration)
 Resume file: None
