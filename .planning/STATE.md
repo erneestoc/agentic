@@ -118,6 +118,9 @@ Recent decisions affecting current work:
 - BFS traversal for upstream node discovery in variable picker
 - Variable picker appends to field value (combine with existing text)
 - Variable selection messages sent to parent LiveView (not component)
+- Separate Executor module for direct workflow execution (testing vs Oban-based production)
+- Only external action nodes simulated in dry_run mode (AI nodes execute normally)
+- TestPanelComponent uses single update/2 function head with Map.has_key? checks
 
 ### Pending Todos
 
