@@ -119,21 +119,58 @@ defmodule Agentic.Workers.WorkflowExecutor do
     |> Enum.reject(&is_nil/1)
   end
 
+  # No condition or empty condition - always proceed
   defp evaluate_edge_condition(%{condition: nil}, _output), do: true
-  defp evaluate_edge_condition(%{condition: %{}}, _output), do: true
+  defp evaluate_edge_condition(%{condition: condition}, _output) when condition == %{}, do: true
 
   defp evaluate_edge_condition(%{condition: condition}, output) when is_map(condition) do
     case condition do
+      # Handle-based conditions (existing implementation)
       %{"type" => "output_equals", "handle" => handle, "value" => expected} ->
-        Map.get(output, handle) == expected
+        get_output_value(output, handle) == expected
 
       %{"type" => "output_truthy", "handle" => handle} ->
-        !!Map.get(output, handle)
+        !!get_output_value(output, handle)
 
-      _ ->
+      # Boolean result conditions (for condition nodes that return true/false)
+      %{"type" => "boolean_result", "expected" => expected} ->
+        output_result = output[:result] || output["result"]
+        output_result == expected
+
+      # Field comparison conditions (for checking nested values)
+      %{"type" => "field_equals", "field" => field, "value" => expected} ->
+        get_nested_value(output, field) == expected
+
+      %{"type" => "field_contains", "field" => field, "value" => substring} ->
+        field_value = get_nested_value(output, field)
+        is_binary(field_value) && String.contains?(field_value, substring)
+
+      # Unknown condition type - log warning and allow (fail open for backward compat)
+      unknown ->
+        Logger.warning("Unknown edge condition type: #{inspect(unknown)}, allowing edge")
         true
     end
   end
+
+  defp get_output_value(output, handle) do
+    Map.get(output, handle) || Map.get(output, to_string(handle))
+  end
+
+  defp get_nested_value(map, field) when is_binary(field) do
+    field
+    |> String.split(".")
+    |> Enum.reduce(map, fn key, acc ->
+      case acc do
+        %{^key => value} -> value
+        m when is_map(m) -> Map.get(m, key) || Map.get(m, String.to_existing_atom(key))
+        _ -> nil
+      end
+    end)
+  rescue
+    ArgumentError -> nil  # String.to_existing_atom fails if atom doesn't exist
+  end
+
+  defp get_nested_value(_, _), do: nil
 
   defp execute_node(node, context) do
     processor = get_processor(node.type)
