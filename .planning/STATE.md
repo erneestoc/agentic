@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-22)
 ## Current Position
 
 Phase: 6 of 9 (Document Processing)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-01-23 — Phase 5 complete, verified
+Plan: 1 of TBD in current phase
+Status: In progress
+Last activity: 2026-01-23 — Completed 06-01-PLAN.md
 
-Progress: [████████░░] ~56% (15/27 plans estimated)
+Progress: [████████░░] ~59% (16/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 15
+- Total plans completed: 16
 - Average duration: 2.7min
-- Total execution time: 41min
+- Total execution time: 43min
 
 **By Phase:**
 
@@ -32,9 +32,10 @@ Progress: [████████░░] ~56% (15/27 plans estimated)
 | 03-ai-nodes | 3 | 5min | 1.7min |
 | 04-mcp-integration | 2 | 5min | 2.5min |
 | 05-agentic-execution | 4 | 14min | 3.5min |
+| 06-document-processing | 1 | 2min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 2min (04-02), 3min (05-01), 4min (05-02), 4min (05-03), 3min (05-04)
+- Last 5 plans: 3min (05-01), 4min (05-02), 4min (05-03), 3min (05-04), 2min (06-01)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -82,6 +83,9 @@ Recent decisions affecting current work:
 - Agent node result structure: response, status, iterations, tokens map, duration_ms, messages
 - Session scope options: isolated (no history), persistent (user sessions), workflow (execution context)
 - Semantic history injected as system message with context prefix
+- LLM Vision provider supports Anthropic document/image and OpenAI image_url formats
+- PDFs supported directly via vision APIs (no conversion needed)
+- Document processor output modes: plain_text, by_page, json_schema
 
 ### Pending Todos
 
@@ -100,5 +104,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Phase 5 complete, ready for Phase 6
+Stopped at: Completed 06-01-PLAN.md
 Resume file: None
