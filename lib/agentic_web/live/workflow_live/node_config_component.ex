@@ -74,17 +74,6 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     {:noreply, socket}
   end
 
-  @impl true
-  def handle_info({:variable_selected, field_id, variable_text}, socket) do
-    # Append variable to the field's current value
-    current_value = Map.get(socket.assigns.config, to_string(field_id), "")
-    new_value = current_value <> variable_text
-
-    config = Map.put(socket.assigns.config, to_string(field_id), new_value)
-    send(self(), {:update_node_config, config})
-
-    {:noreply, assign(socket, :config, config)}
-  end
 
   @impl true
   def render(assigns) do
@@ -342,22 +331,33 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     assigns = %{
       key: key,
       value: value,
-      placeholder: config[:placeholder] || ""
+      placeholder: config[:placeholder] || "",
+      upstream_variables: upstream_variables
     }
 
     ~H"""
-    <input
-      type="text"
-      name={"config[#{@key}]"}
-      value={@value}
-      placeholder={@placeholder}
-      class="input input-bordered input-sm w-full"
-      phx-debounce="300"
-    />
+    <div class="flex gap-1">
+      <input
+        type="text"
+        name={"config[#{@key}]"}
+        value={@value}
+        placeholder={@placeholder}
+        class="input input-bordered input-sm flex-1"
+        phx-debounce="300"
+      />
+      <%= if @upstream_variables != [] do %>
+        <.live_component
+          module={VariablePickerComponent}
+          id={"var-picker-#{@key}"}
+          variables={@upstream_variables}
+          field_id={@key}
+        />
+      <% end %>
+    </div>
     """
   end
 
-  defp render_field(key, %{type: :textarea} = config, current_config, _agents, _upstream_variables) do
+  defp render_field(key, %{type: :textarea} = config, current_config, _agents, upstream_variables) do
     raw_value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || ""
@@ -372,17 +372,30 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     assigns = %{
       key: key,
       value: value,
-      placeholder: config[:placeholder] || ""
+      placeholder: config[:placeholder] || "",
+      upstream_variables: upstream_variables
     }
 
     ~H"""
-    <textarea
-      name={"config[#{@key}]"}
-      placeholder={@placeholder}
-      class="textarea textarea-bordered textarea-sm w-full"
-      rows="4"
-      phx-debounce="300"
-    ><%= @value %></textarea>
+    <div class="flex flex-col gap-1">
+      <div class="flex justify-end">
+        <%= if @upstream_variables != [] do %>
+          <.live_component
+            module={VariablePickerComponent}
+            id={"var-picker-#{@key}"}
+            variables={@upstream_variables}
+            field_id={@key}
+          />
+        <% end %>
+      </div>
+      <textarea
+        name={"config[#{@key}]"}
+        placeholder={@placeholder}
+        class="textarea textarea-bordered textarea-sm w-full"
+        rows="4"
+        phx-debounce="300"
+      ><%= @value %></textarea>
+    </div>
     """
   end
 

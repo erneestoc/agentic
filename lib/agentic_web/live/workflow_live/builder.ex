@@ -339,6 +339,37 @@ defmodule AgenticWeb.WorkflowLive.Builder do
   end
 
   @impl true
+  def handle_info({:variable_selected, field_id, variable_text}, socket) do
+    # Append variable to the field's current value in selected node config
+    node = socket.assigns.selected_node
+
+    if node do
+      current_config = node.config || %{}
+      current_value = Map.get(current_config, to_string(field_id), "")
+      new_value = current_value <> variable_text
+      new_config = Map.put(current_config, to_string(field_id), new_value)
+
+      case Workflows.update_node(node, %{config: new_config}) do
+        {:ok, updated_node} ->
+          nodes =
+            Enum.map(socket.assigns.nodes, fn n ->
+              if n.id == updated_node.id, do: updated_node, else: n
+            end)
+
+          {:noreply,
+           socket
+           |> assign(:nodes, nodes)
+           |> assign(:selected_node, updated_node)}
+
+        {:error, _changeset} ->
+          {:noreply, put_flash(socket, :error, "Failed to insert variable")}
+      end
+    else
+      {:noreply, socket}
+    end
+  end
+
+  @impl true
   def handle_info({:workflow_restored, workflow}, socket) do
     # Reload the workflow data after restore
     {:noreply,
