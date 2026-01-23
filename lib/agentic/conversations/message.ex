@@ -13,6 +13,8 @@ defmodule Agentic.Conversations.Message do
     field :tool_results, {:array, :map}, default: []
     field :metadata, :map, default: %{}
     field :tokens_used, :integer
+    field :embedding, Pgvector.Ecto.Vector
+    field :embedding_provider, :string
 
     belongs_to :conversation, Agentic.Conversations.Conversation
 
@@ -28,7 +30,9 @@ defmodule Agentic.Conversations.Message do
       :tool_results,
       :metadata,
       :tokens_used,
-      :conversation_id
+      :conversation_id,
+      :embedding,
+      :embedding_provider
     ])
     |> validate_required([:role, :conversation_id])
     |> validate_inclusion(:role, @roles)
@@ -119,4 +123,25 @@ defmodule Agentic.Conversations.Message do
   end
 
   def roles, do: @roles
+
+  @doc """
+  Adds an embedding to a message attrs map.
+
+  ## Examples
+
+      iex> attrs = %{role: "user", content: "hello"}
+      iex> Message.with_embedding(attrs, [0.1, 0.2, 0.3], "openai")
+      %{role: "user", content: "hello", embedding: %Pgvector{...}, embedding_provider: "openai"}
+
+      iex> attrs = %{role: "user", content: "hello"}
+      iex> Message.with_embedding(attrs, nil, "openai")
+      %{role: "user", content: "hello"}
+  """
+  def with_embedding(attrs, embedding, provider) when is_list(embedding) do
+    attrs
+    |> Map.put(:embedding, Pgvector.new(embedding))
+    |> Map.put(:embedding_provider, provider)
+  end
+
+  def with_embedding(attrs, nil, _provider), do: attrs
 end
