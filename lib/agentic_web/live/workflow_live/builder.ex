@@ -36,6 +36,7 @@ defmodule AgenticWeb.WorkflowLive.Builder do
      |> assign(:edges, workflow.edges)
      |> assign(:node_types_by_category, node_types_by_category)
      |> assign(:selected_node, nil)
+     |> assign(:upstream_variables, [])
      |> assign(:show_node_config, false)
      |> assign(:show_agent_modal, false)
      |> assign(:agent_changeset, Agents.change_agent(%Agent{}))}
@@ -131,9 +132,17 @@ defmodule AgenticWeb.WorkflowLive.Builder do
   def handle_event("select_node", %{"id" => node_id}, socket) do
     node = find_node(socket.assigns.nodes, node_id)
 
+    upstream_vars =
+      if node do
+        compute_upstream_variables(socket.assigns.nodes, socket.assigns.edges, node_id)
+      else
+        []
+      end
+
     {:noreply,
      socket
      |> assign(:selected_node, node)
+     |> assign(:upstream_variables, upstream_vars)
      |> assign(:show_node_config, node != nil)}
   end
 
@@ -324,6 +333,57 @@ defmodule AgenticWeb.WorkflowLive.Builder do
     Enum.find(nodes, &(&1.id == id))
   end
 
+  # Computes variables available from nodes upstream of the given node.
+  # Traverses the DAG backwards from the node to find all reachable nodes.
+  defp compute_upstream_variables(nodes, edges, node_id) do
+    upstream_nodes = get_upstream_nodes(nodes, edges, node_id)
+
+    Enum.flat_map(upstream_nodes, fn node ->
+      node_def = NodeTypes.get(node.type)
+      outputs = (node_def && node_def[:outputs]) || []
+
+      Enum.map(outputs, fn output ->
+        %{
+          path: "#{node.name}.#{output}",
+          node_name: node.name,
+          node_type: node.type,
+          output_name: output,
+          description: "Output from #{node.name}"
+        }
+      end)
+    end)
+    |> Enum.sort_by(& &1.path)
+  end
+
+  # Gets all nodes that can reach the given node (upstream in the DAG).
+  # Uses BFS traversal backwards through edges.
+  defp get_upstream_nodes(nodes, edges, target_node_id) do
+    # Build reverse adjacency map: node_id -> list of source node IDs
+    reverse_edges =
+      edges
+      |> Enum.group_by(& &1.target_node_id)
+      |> Enum.map(fn {target, edge_list} -> {target, Enum.map(edge_list, & &1.source_node_id)} end)
+      |> Map.new()
+
+    # BFS backwards from target
+    visited = bfs_upstream(reverse_edges, [target_node_id], MapSet.new([target_node_id]))
+
+    # Return node structs for visited IDs (excluding the target itself)
+    visited
+    |> MapSet.delete(target_node_id)
+    |> Enum.map(fn id -> Enum.find(nodes, &(&1.id == id)) end)
+    |> Enum.filter(& &1)
+  end
+
+  defp bfs_upstream(_reverse_edges, [], visited), do: visited
+
+  defp bfs_upstream(reverse_edges, [current | rest], visited) do
+    sources = Map.get(reverse_edges, current, [])
+    new_sources = Enum.reject(sources, &MapSet.member?(visited, &1))
+    new_visited = Enum.reduce(new_sources, visited, &MapSet.put(&2, &1))
+    bfs_upstream(reverse_edges, rest ++ new_sources, new_visited)
+  end
+
   defp serialize_node(node) do
     node_def = NodeTypes.get(node.type)
     category = node_def && node_def.category
@@ -436,6 +496,7 @@ defmodule AgenticWeb.WorkflowLive.Builder do
               id={"node-config-#{@selected_node.id}"}
               node={@selected_node}
               agents={@agents}
+              upstream_variables={@upstream_variables}
             />
           </div>
         <% end %>
