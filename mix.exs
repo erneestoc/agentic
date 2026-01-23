@@ -74,7 +74,9 @@ defmodule Agentic.MixProject do
       # State machine for conversations
       {:gen_state_machine, "~> 3.0"},
       # UUID generation
-      {:elixir_uuid, "~> 1.2"}
+      {:elixir_uuid, "~> 1.2"},
+      # JSONPath parsing for workflow data extraction
+      {:exjsonpath, "~> 0.9.0"}
     ]
   end
 
