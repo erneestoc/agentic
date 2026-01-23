@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-22)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 5 - Agentic Execution (Phase 4 complete)
+**Current focus:** Phase 5 - Agentic Execution (05-01 complete)
 
 ## Current Position
 
 Phase: 5 of 9 (Agentic Execution)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-01-23 — Phase 4 complete, verified
+Plan: 1 of TBD in current phase
+Status: In progress
+Last activity: 2026-01-23 — Completed 05-01-PLAN.md (pgvector and embeddings)
 
-Progress: [████████░░] ~41% (11/27 plans estimated)
+Progress: [████████░░] ~44% (12/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
-- Average duration: 2.4min
-- Total execution time: 27min
+- Total plans completed: 12
+- Average duration: 2.5min
+- Total execution time: 30min
 
 **By Phase:**
 
@@ -31,9 +31,10 @@ Progress: [████████░░] ~41% (11/27 plans estimated)
 | 02-core-control-nodes | 3 | 8min | 2.7min |
 | 03-ai-nodes | 3 | 5min | 1.7min |
 | 04-mcp-integration | 2 | 5min | 2.5min |
+| 05-agentic-execution | 1 | 3min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 1min (03-01), 2min (03-02), 2min (03-03), 3min (04-01), 2min (04-02)
+- Last 5 plans: 2min (03-02), 2min (03-03), 3min (04-01), 2min (04-02), 3min (05-01)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -71,6 +72,8 @@ Recent decisions affecting current work:
 - Fresh tool discovery (no caching) per MCP CONTEXT.md
 - Use Hermes.Client.Base functions with PID for dynamic client lookup
 - MCP on_error: continue returns {:ok, %{skipped: true}} pattern
+- Use text-embedding-3-small model (1536 dimensions) for embeddings
+- HNSW index with vector_cosine_ops for similarity search
 
 ### Pending Todos
 
@@ -89,5 +92,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Phase 4 complete, ready for Phase 5
+Stopped at: Completed 05-01-PLAN.md
 Resume file: None
