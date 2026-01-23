@@ -13,7 +13,7 @@ This roadmap transforms the existing Elixir/Phoenix workflow automation platform
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation Hardening** - Fix security gaps and complete core execution logic
-- [ ] **Phase 2: Core Control Nodes** - Implement loop, switch, parse_json, merge processors
+- [x] **Phase 2: Core Control Nodes** - Implement loop, switch, parse_json, merge processors
 - [ ] **Phase 3: AI Nodes** - Add AI classify and extract nodes for intelligent processing
 - [ ] **Phase 4: MCP Integration** - Enable workflows to consume external tools via MCP
 - [ ] **Phase 5: Agentic Execution** - Implement autonomous agent loop with tool use
@@ -52,9 +52,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 02-01-PLAN.md - Parse JSON + Switch nodes with expression evaluation
-- [ ] 02-02-PLAN.md - Loop node with executor iteration support
-- [ ] 02-03-PLAN.md - Merge node with executor branch synchronization
+- [x] 02-01-PLAN.md - Parse JSON + Switch nodes with expression evaluation
+- [x] 02-02-PLAN.md - Loop node with executor iteration support
+- [x] 02-03-PLAN.md - Merge node with executor branch synchronization
 
 ### Phase 3: AI Nodes
 **Goal**: Users can leverage LLMs for classification and structured data extraction within workflows
@@ -168,7 +168,7 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation Hardening | 3/3 | Complete | 2026-01-23 |
-| 2. Core Control Nodes | 0/3 | Not started | - |
+| 2. Core Control Nodes | 3/3 | Complete | 2026-01-23 |
 | 3. AI Nodes | 0/1 | Not started | - |
 | 4. MCP Integration | 0/2 | Not started | - |
 | 5. Agentic Execution | 0/3 | Not started | - |

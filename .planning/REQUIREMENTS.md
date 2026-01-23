@@ -9,10 +9,10 @@ Requirements for production-ready release. Each maps to roadmap phases.
 
 ### Node Completeness
 
-- [ ] **NODE-01**: Loop node can iterate over arrays/collections and execute child nodes for each item
-- [ ] **NODE-02**: Switch node can route execution to multiple branches based on value matching
-- [ ] **NODE-03**: Parse JSON node can extract values from JSON using path expressions
-- [ ] **NODE-04**: Merge node can combine outputs from parallel branches into single context
+- [x] **NODE-01**: Loop node can iterate over arrays/collections and execute child nodes for each item
+- [x] **NODE-02**: Switch node can route execution to multiple branches based on value matching
+- [x] **NODE-03**: Parse JSON node can extract values from JSON using path expressions
+- [x] **NODE-04**: Merge node can combine outputs from parallel branches into single context
 - [ ] **NODE-05**: AI Classify node can categorize input into predefined categories using LLM
 - [ ] **NODE-06**: AI Extract node can extract structured data from unstructured text using LLM
 - [ ] **NODE-07**: Extract Text node can convert documents (PDF, images) to text via OCR
@@ -90,10 +90,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| NODE-01 | Phase 2 | Pending |
-| NODE-02 | Phase 2 | Pending |
-| NODE-03 | Phase 2 | Pending |
-| NODE-04 | Phase 2 | Pending |
+| NODE-01 | Phase 2 | Complete |
+| NODE-02 | Phase 2 | Complete |
+| NODE-03 | Phase 2 | Complete |
+| NODE-04 | Phase 2 | Complete |
 | NODE-05 | Phase 3 | Pending |
 | NODE-06 | Phase 3 | Pending |
 | NODE-07 | Phase 6 | Pending |
@@ -124,4 +124,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 1 completion*
+*Last updated: 2026-01-23 after Phase 2 completion*
