@@ -12,6 +12,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
 
   alias Agentic.Workflows.NodeTypes
   alias Agentic.Workflows.NodeConfigTemplates
+  alias AgenticWeb.WorkflowLive.VariablePickerComponent
 
   @impl true
   def update(assigns, socket) do
@@ -20,6 +21,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     templates = NodeConfigTemplates.for_node_type(node.type)
     agents = Map.get(assigns, :agents, [])
     prior_node_type = Map.get(assigns, :prior_node_type)
+    upstream_variables = Map.get(assigns, :upstream_variables, [])
 
     # Apply contextual defaults if config is empty
     {config, defaults_applied} =
@@ -41,6 +43,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
      |> assign(:config, config)
      |> assign(:defaults_applied, defaults_applied)
      |> assign(:prior_node_type, prior_node_type)
+     |> assign(:upstream_variables, upstream_variables)
      |> assign(:errors, %{})
      |> assign(:agents, agents)}
   end
@@ -69,6 +72,18 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
   def handle_event("delete_node", _, socket) do
     send(self(), {:delete_node, socket.assigns.node.id})
     {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:variable_selected, field_id, variable_text}, socket) do
+    # Append variable to the field's current value
+    current_value = Map.get(socket.assigns.config, to_string(field_id), "")
+    new_value = current_value <> variable_text
+
+    config = Map.put(socket.assigns.config, to_string(field_id), new_value)
+    send(self(), {:update_node_config, config})
+
+    {:noreply, assign(socket, :config, config)}
   end
 
   @impl true
@@ -149,7 +164,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
                           <%= if field_config[:description] do %>
                             <p class="text-xs text-base-content/60 mb-1"><%= field_config[:description] %></p>
                           <% end %>
-                          <%= render_field(key, field_config, @config, @agents) %>
+                          <%= render_field(key, field_config, @config, @agents, @upstream_variables) %>
                           <%= if @errors[key] do %>
                             <p class="text-xs text-error mt-1"><%= @errors[key] %></p>
                           <% end %>
@@ -171,7 +186,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
                   <%= if field_config[:description] do %>
                     <p class="text-xs text-base-content/60 mb-1"><%= field_config[:description] %></p>
                   <% end %>
-                  <%= render_field(key, field_config, @config, @agents) %>
+                  <%= render_field(key, field_config, @config, @agents, @upstream_variables) %>
                   <%= if @errors[key] do %>
                     <p class="text-xs text-error mt-1"><%= @errors[key] %></p>
                   <% end %>
@@ -271,7 +286,48 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     |> Enum.join(" ")
   end
 
-  defp render_field(key, %{type: :string} = config, current_config, _agents) do
+  defp render_field(key, %{type: :string} = config, current_config, _agents, upstream_variables) do
+    raw_value =
+      Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
+        config[:default] || ""
+
+    value =
+      case raw_value do
+        v when is_map(v) -> Jason.encode!(v)
+        v when is_list(v) -> Jason.encode!(v)
+        v -> v
+      end
+
+    assigns = %{
+      key: key,
+      value: value,
+      placeholder: config[:placeholder] || "",
+      upstream_variables: upstream_variables
+    }
+
+    ~H"""
+    <div class="flex gap-1">
+      <input
+        type="text"
+        name={"config[#{@key}]"}
+        value={@value}
+        placeholder={@placeholder}
+        class="input input-bordered input-sm flex-1"
+        phx-debounce="300"
+      />
+      <%= if @upstream_variables != [] do %>
+        <.live_component
+          module={VariablePickerComponent}
+          id={"var-picker-#{@key}"}
+          variables={@upstream_variables}
+          field_id={@key}
+        />
+      <% end %>
+    </div>
+    """
+  end
+
+  defp render_field(key, %{type: :text} = config, current_config, _agents, upstream_variables) do
     raw_value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || ""
@@ -301,37 +357,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :text} = config, current_config, _agents) do
-    raw_value =
-      Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
-        config[:default] || ""
-
-    value =
-      case raw_value do
-        v when is_map(v) -> Jason.encode!(v)
-        v when is_list(v) -> Jason.encode!(v)
-        v -> v
-      end
-
-    assigns = %{
-      key: key,
-      value: value,
-      placeholder: config[:placeholder] || ""
-    }
-
-    ~H"""
-    <input
-      type="text"
-      name={"config[#{@key}]"}
-      value={@value}
-      placeholder={@placeholder}
-      class="input input-bordered input-sm w-full"
-      phx-debounce="300"
-    />
-    """
-  end
-
-  defp render_field(key, %{type: :textarea} = config, current_config, _agents) do
+  defp render_field(key, %{type: :textarea} = config, current_config, _agents, _upstream_variables) do
     raw_value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || ""
@@ -360,7 +386,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :number} = config, current_config, _agents) do
+  defp render_field(key, %{type: :number} = config, current_config, _agents, _upstream_variables) do
     assigns = %{
       key: key,
       value:
@@ -385,7 +411,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :boolean} = config, current_config, _agents) do
+  defp render_field(key, %{type: :boolean} = config, current_config, _agents, _upstream_variables) do
     assigns = %{
       key: key,
       checked:
@@ -405,7 +431,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :select, options: options} = config, current_config, _agents) do
+  defp render_field(key, %{type: :select, options: options} = config, current_config, _agents, _upstream_variables) do
     assigns = %{
       key: key,
       value:
@@ -427,7 +453,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :select, dynamic: :agents} = config, current_config, agents) do
+  defp render_field(key, %{type: :select, dynamic: :agents} = config, current_config, agents, _upstream_variables) do
     assigns = %{
       key: key,
       value:
@@ -460,7 +486,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :select, dynamic: _dynamic} = config, current_config, _agents) do
+  defp render_field(key, %{type: :select, dynamic: _dynamic} = config, current_config, _agents, _upstream_variables) do
     # Other dynamic selects - show a text input for now
     raw_value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
@@ -491,7 +517,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :credential} = config, current_config, _agents) do
+  defp render_field(key, %{type: :credential} = config, current_config, _agents, _upstream_variables) do
     raw_value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || ""
@@ -521,7 +547,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :json} = config, current_config, _agents) do
+  defp render_field(key, %{type: :json} = config, current_config, _agents, _upstream_variables) do
     value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || %{}
@@ -545,7 +571,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :code} = config, current_config, _agents) do
+  defp render_field(key, %{type: :code} = config, current_config, _agents, _upstream_variables) do
     raw_value = Map.get(current_config, to_string(key)) || Map.get(current_config, key) || ""
 
     value =
@@ -572,7 +598,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :keyvalue} = config, current_config, _agents) do
+  defp render_field(key, %{type: :keyvalue} = config, current_config, _agents, _upstream_variables) do
     value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || %{}
@@ -596,7 +622,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :tags} = config, current_config, _agents) do
+  defp render_field(key, %{type: :tags} = config, current_config, _agents, _upstream_variables) do
     value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || []
@@ -627,7 +653,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :multiselect} = config, current_config, _agents) do
+  defp render_field(key, %{type: :multiselect} = config, current_config, _agents, _upstream_variables) do
     value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || []
@@ -658,7 +684,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, _config, current_config, _agents) do
+  defp render_field(key, _config, current_config, _agents, _upstream_variables) do
     raw_value = Map.get(current_config, to_string(key)) || Map.get(current_config, key) || ""
 
     # Convert maps to JSON strings for display
