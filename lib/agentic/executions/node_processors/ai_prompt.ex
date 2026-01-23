@@ -8,6 +8,7 @@ defmodule Agentic.Executions.NodeProcessors.AIPrompt do
 
   @behaviour Agentic.Executions.NodeProcessors.Behaviour
 
+  alias Agentic.Credentials
   alias Agentic.LLM
 
   @impl true
@@ -17,6 +18,7 @@ defmodule Agentic.Executions.NodeProcessors.AIPrompt do
     prompt_template = config["prompt"] || config[:prompt] || ""
     model = config["model"] || config[:model] || "gpt-4o-mini"
     temperature = config["temperature"] || config[:temperature] || 0.7
+    credential_id = config["credential_id"] || config[:credential_id]
 
     # Render the prompt with context variables
     prompt = render_template(prompt_template, context)
@@ -24,19 +26,41 @@ defmodule Agentic.Executions.NodeProcessors.AIPrompt do
     # Build messages
     messages = [%{role: "user", content: prompt}]
 
-    # Build config for the LLM adapter (for local LM Studio or OpenAI-compatible endpoints)
-    llm_config = %{
-      api_key: "lm-studio",  # Placeholder for local LM Studio
+    with {:ok, llm_config} <- build_llm_config(credential_id, model) do
+      case LLM.chat_with_config(llm_config.provider, llm_config, messages, temperature: temperature) do
+        {:ok, response} ->
+          {:ok, %{response: response.content}}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    end
+  end
+
+  defp build_llm_config(nil, model) do
+    # No credential - use local LM Studio (development only)
+    {:ok, %{
+      provider: "openai_compatible",
+      api_key: "lm-studio",
       base_url: "http://localhost:1234/v1",
       model: model
-    }
+    }}
+  end
 
-    case LLM.chat_with_config("openai_compatible", llm_config, messages, temperature: temperature) do
-      {:ok, response} ->
-        {:ok, %{response: response.content}}
+  defp build_llm_config(credential_id, model) do
+    credential = Credentials.get_credential!(credential_id)
+
+    case Credentials.get_config(credential) do
+      {:ok, config} ->
+        {:ok, %{
+          provider: credential.provider,
+          api_key: config["api_key"],
+          base_url: config["base_url"],
+          model: model
+        }}
 
       {:error, reason} ->
-        {:error, reason}
+        {:error, {:credential_error, reason}}
     end
   end
 
