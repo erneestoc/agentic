@@ -82,7 +82,11 @@ defmodule Agentic.MixProject do
       # Model Context Protocol (MCP) client
       {:hermes_mcp, "~> 0.14.1"},
       # Vector similarity search with PostgreSQL
-      {:pgvector, "~> 0.3.0"}
+      {:pgvector, "~> 0.3.0"},
+      # Twilio SMS integration
+      {:ex_twilio, "~> 0.10"},
+      # Slack integration
+      {:slack_elixir, "~> 1.2"}
     ]
   end
 
