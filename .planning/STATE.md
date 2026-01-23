@@ -5,33 +5,33 @@
 See: .planning/PROJECT.md (updated 2026-01-22)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 2 - Core Control Nodes (Plan 01 complete)
+**Current focus:** Phase 2 - Core Control Nodes (Plan 02 complete)
 
 ## Current Position
 
 Phase: 2 of 9 (Core Control Nodes)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-01-23 - Completed 02-01-PLAN.md (Parse JSON & Switch)
+Last activity: 2026-01-23 - Completed 02-02-PLAN.md (Loop Node)
 
-Progress: [████░░░░░░] ~15% (4/27 plans estimated)
+Progress: [█████░░░░░] ~19% (5/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
-- Average duration: 2.75min
-- Total execution time: 11min
+- Total plans completed: 5
+- Average duration: 2.8min
+- Total execution time: 14min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation-hardening | 3 | 9min | 3min |
-| 02-core-control-nodes | 1 | 2min | 2min |
+| 02-core-control-nodes | 2 | 5min | 2.5min |
 
 **Recent Trend:**
-- Last 5 plans: 5min (01-01), 1min (01-03), 3min (01-02), 2min (02-01)
+- Last 5 plans: 5min (01-01), 1min (01-03), 3min (01-02), 2min (02-01), 3min (02-02)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -52,6 +52,9 @@ Recent decisions affecting current work:
 - ExJSONPath uses [:] syntax for wildcards (not [*])
 - Invalid regex patterns return false (not error) for robustness
 - Switch no-match returns default: true to continue workflow
+- Loop processor signals intent with __loop__ flag, executor handles actual iteration
+- Loop variables cleaned up after loop completes to avoid context pollution
+- Missing items_field returns empty array (0 iterations) rather than error
 
 ### Pending Todos
 
@@ -70,5 +73,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Completed 02-01-PLAN.md
+Stopped at: Completed 02-02-PLAN.md
 Resume file: None
