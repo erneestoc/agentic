@@ -39,6 +39,7 @@ defmodule AgenticWeb.WorkflowLive.Builder do
      |> assign(:upstream_variables, [])
      |> assign(:show_node_config, false)
      |> assign(:show_agent_modal, false)
+     |> assign(:show_version_history, false)
      |> assign(:agent_changeset, Agents.change_agent(%Agent{}))}
   end
 
@@ -202,6 +203,9 @@ defmodule AgenticWeb.WorkflowLive.Builder do
   def handle_event("save_workflow", _, socket) do
     case Workflows.increment_version(socket.assigns.workflow) do
       {:ok, workflow} ->
+        # Create version snapshot on save
+        Workflows.create_version_snapshot(workflow, summary: "Published v#{workflow.version}")
+
         {:noreply,
          socket
          |> assign(:workflow, workflow)
@@ -210,6 +214,11 @@ defmodule AgenticWeb.WorkflowLive.Builder do
       {:error, _} ->
         {:noreply, put_flash(socket, :error, "Failed to save workflow")}
     end
+  end
+
+  @impl true
+  def handle_event("toggle_version_history", _, socket) do
+    {:noreply, assign(socket, :show_version_history, !socket.assigns.show_version_history)}
   end
 
   # Agent modal events
@@ -329,6 +338,21 @@ defmodule AgenticWeb.WorkflowLive.Builder do
     end
   end
 
+  @impl true
+  def handle_info({:workflow_restored, workflow}, socket) do
+    # Reload the workflow data after restore
+    {:noreply,
+     socket
+     |> assign(:workflow, workflow)
+     |> assign(:nodes, workflow.nodes)
+     |> assign(:edges, workflow.edges)
+     |> assign(:show_version_history, false)
+     |> push_event("reload_canvas", %{
+       nodes: Enum.map(workflow.nodes, &serialize_node/1),
+       edges: Enum.map(workflow.edges, &serialize_edge/1)
+     })}
+  end
+
   defp find_node(nodes, id) do
     Enum.find(nodes, &(&1.id == id))
   end
@@ -430,6 +454,9 @@ defmodule AgenticWeb.WorkflowLive.Builder do
           <span class="badge badge-ghost ml-2">v<%= @workflow.version %></span>
         </div>
         <div class="flex-none gap-2">
+          <button phx-click="toggle_version_history" class={"btn btn-sm #{if @show_version_history, do: "btn-secondary", else: "btn-ghost"}"}>
+            <.icon name="hero-clock" class="w-4 h-4" /> History
+          </button>
           <button phx-click="save_workflow" class="btn btn-primary btn-sm">
             <.icon name="hero-cloud-arrow-up" class="w-4 h-4" /> Save
           </button>
@@ -482,7 +509,7 @@ defmodule AgenticWeb.WorkflowLive.Builder do
           </div>
         </div>
 
-        <%= if @show_node_config && @selected_node do %>
+        <%= if @show_node_config && @selected_node && !@show_version_history do %>
           <div class="w-80 bg-base-200 overflow-y-auto p-4 border-l border-base-300">
             <div class="flex justify-between items-center mb-4">
               <h3 class="font-semibold">Node Configuration</h3>
@@ -497,6 +524,16 @@ defmodule AgenticWeb.WorkflowLive.Builder do
               node={@selected_node}
               agents={@agents}
               upstream_variables={@upstream_variables}
+            />
+          </div>
+        <% end %>
+
+        <%= if @show_version_history do %>
+          <div class="w-80 border-l border-base-300">
+            <.live_component
+              module={AgenticWeb.WorkflowLive.VersionHistoryComponent}
+              id="version-history"
+              workflow={@workflow}
             />
           </div>
         <% end %>
