@@ -15,7 +15,7 @@ defmodule Agentic.Workflows do
 
   import Ecto.Query, warn: false
   alias Agentic.Repo
-  alias Agentic.Workflows.{Workflow, Node, Edge, Trigger}
+  alias Agentic.Workflows.{Workflow, Node, Edge, Trigger, WorkflowVersion, TestCase}
   alias Agentic.Accounts.Organization
 
   ## Workflows
@@ -458,6 +458,159 @@ defmodule Agentic.Workflows do
     else
       {:error, errors}
     end
+  end
+
+  ## Workflow Versions
+
+  @doc """
+  Lists all versions for a workflow, ordered by version number descending.
+  Limited to 50 most recent versions.
+  """
+  def list_versions(%Workflow{} = workflow) do
+    WorkflowVersion
+    |> where([v], v.workflow_id == ^workflow.id)
+    |> order_by([v], desc: v.version_number)
+    |> limit(50)
+    |> Repo.all()
+  end
+
+  @doc """
+  Gets a single workflow version by ID.
+  Raises `Ecto.NoResultsError` if not found.
+  """
+  def get_version!(id), do: Repo.get!(WorkflowVersion, id)
+
+  @doc """
+  Creates a version snapshot of a workflow.
+
+  Preloads the workflow with nodes and edges, builds a snapshot map,
+  and auto-assigns the next version number.
+
+  ## Options
+    - `:summary` - Optional change summary string
+
+  ## Examples
+
+      iex> create_version_snapshot(workflow, summary: "Added email node")
+      {:ok, %WorkflowVersion{}}
+  """
+  def create_version_snapshot(%Workflow{} = workflow, opts \\ []) do
+    workflow = Repo.preload(workflow, [:nodes, :edges])
+
+    # Get next version number
+    max_version =
+      WorkflowVersion
+      |> where([v], v.workflow_id == ^workflow.id)
+      |> select([v], max(v.version_number))
+      |> Repo.one() || 0
+
+    next_version = max_version + 1
+
+    # Build snapshot
+    snapshot = %{
+      "name" => workflow.name,
+      "description" => workflow.description,
+      "status" => workflow.status,
+      "version" => workflow.version,
+      "settings" => workflow.settings,
+      "nodes" =>
+        Enum.map(workflow.nodes, fn node ->
+          %{
+            "id" => node.id,
+            "type" => node.type,
+            "name" => node.name,
+            "config" => node.config,
+            "position_x" => node.position_x,
+            "position_y" => node.position_y
+          }
+        end),
+      "edges" =>
+        Enum.map(workflow.edges, fn edge ->
+          %{
+            "id" => edge.id,
+            "source_node_id" => edge.source_node_id,
+            "target_node_id" => edge.target_node_id,
+            "source_handle" => edge.source_handle,
+            "condition" => edge.condition
+          }
+        end)
+    }
+
+    %WorkflowVersion{workflow_id: workflow.id}
+    |> WorkflowVersion.changeset(%{
+      version_number: next_version,
+      snapshot: snapshot,
+      change_summary: opts[:summary]
+    })
+    |> Repo.insert()
+  end
+
+  @doc """
+  Deletes old versions beyond the keep limit for a workflow.
+
+  ## Options
+    - `:keep` - Number of versions to keep (default: 50)
+  """
+  def delete_old_versions(workflow_id, opts \\ []) do
+    keep = Keyword.get(opts, :keep, 50)
+
+    # Get IDs of versions to keep (most recent)
+    keep_ids =
+      WorkflowVersion
+      |> where([v], v.workflow_id == ^workflow_id)
+      |> order_by([v], desc: v.version_number)
+      |> limit(^keep)
+      |> select([v], v.id)
+      |> Repo.all()
+
+    # Delete versions not in keep list
+    WorkflowVersion
+    |> where([v], v.workflow_id == ^workflow_id)
+    |> where([v], v.id not in ^keep_ids)
+    |> Repo.delete_all()
+  end
+
+  ## Test Cases
+
+  @doc """
+  Lists all test cases for a workflow, ordered by name.
+  """
+  def list_test_cases(%Workflow{} = workflow) do
+    TestCase
+    |> where([t], t.workflow_id == ^workflow.id)
+    |> order_by([t], asc: t.name)
+    |> Repo.all()
+  end
+
+  @doc """
+  Gets a single test case by ID.
+  Raises `Ecto.NoResultsError` if not found.
+  """
+  def get_test_case!(id), do: Repo.get!(TestCase, id)
+
+  @doc """
+  Creates a test case for a workflow.
+  """
+  def create_test_case(%Workflow{} = workflow, attrs) do
+    %TestCase{workflow_id: workflow.id}
+    |> TestCase.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  @doc """
+  Updates a test case.
+  """
+  def update_test_case(%TestCase{} = test_case, attrs) do
+    test_case
+    |> TestCase.changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Deletes a test case.
+  """
+  def delete_test_case(%TestCase{} = test_case) do
+    Repo.delete(test_case)
   end
 
   ## PubSub
