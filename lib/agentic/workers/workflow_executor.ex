@@ -67,9 +67,40 @@ defmodule Agentic.Workers.WorkflowExecutor do
     # Build adjacency list for traversal
     adjacency = build_adjacency(workflow)
 
-    # Execute nodes in topological order
-    Enum.reduce(start_nodes, initial_context, fn node, context ->
-      execute_node_and_successors(execution, node, adjacency, workflow, context)
+    # Build reverse adjacency (incoming edges per node)
+    incoming = build_incoming_edges(workflow)
+
+    # Track merge state: %{merge_node_id => %{expected: N, received: MapSet, outputs: []}}
+    merge_state = identify_merge_nodes(workflow, incoming)
+
+    # Execute with merge awareness
+    {final_context, _merge_state} =
+      Enum.reduce(start_nodes, {initial_context, merge_state}, fn node, {context, mstate} ->
+        execute_node_and_successors_with_merge(
+          execution, node, adjacency, incoming, workflow, context, mstate
+        )
+      end)
+
+    final_context
+  end
+
+  defp build_incoming_edges(workflow) do
+    Enum.reduce(workflow.edges, %{}, fn edge, acc ->
+      Map.update(acc, edge.target_node_id, [edge], &[edge | &1])
+    end)
+  end
+
+  defp identify_merge_nodes(workflow, incoming) do
+    # Find nodes with type "merge" and count their incoming edges
+    workflow.nodes
+    |> Enum.filter(fn node -> node.type == "merge" end)
+    |> Enum.reduce(%{}, fn node, acc ->
+      incoming_count = length(Map.get(incoming, node.id, []))
+      Map.put(acc, node.id, %{
+        expected: incoming_count,
+        received: MapSet.new(),
+        outputs: []
+      })
     end)
   end
 
@@ -79,6 +110,100 @@ defmodule Agentic.Workers.WorkflowExecutor do
     end)
   end
 
+  # Merge-aware node execution - tracks merge synchronization state
+  defp execute_node_and_successors_with_merge(execution, node, adjacency, incoming, workflow, context, merge_state) do
+    # Create and execute node
+    {:ok, node_execution} = Executions.create_node_execution(execution, node.id, context)
+    {:ok, node_execution} = Executions.start_node_execution(node_execution)
+
+    case execute_node(node, context) do
+      {:ok, %{__loop__: true} = loop_output} ->
+        # Handle loop iteration (loops don't interact with merge state for now)
+        result_context = handle_loop_iteration(execution, node, node_execution, adjacency, workflow, context, loop_output)
+        {result_context, merge_state}
+
+      {:ok, output} ->
+        {:ok, _} = Executions.complete_node_execution(node_execution, output)
+
+        # Merge output into context
+        new_context = Map.merge(context, %{node.id => output})
+
+        # Get successors and process with merge awareness
+        successors = get_successors(node.id, adjacency, workflow, output)
+
+        Enum.reduce(successors, {new_context, merge_state}, fn successor_node, {ctx, mstate} ->
+          if successor_node.type == "merge" do
+            # Don't execute merge yet - register this branch's arrival
+            handle_merge_arrival(
+              execution, successor_node, node.id, output,
+              adjacency, incoming, workflow, ctx, mstate
+            )
+          else
+            # Normal node execution
+            execute_node_and_successors_with_merge(
+              execution, successor_node, adjacency, incoming, workflow, ctx, mstate
+            )
+          end
+        end)
+
+      {:error, reason} ->
+        {:ok, _} = Executions.fail_node_execution(node_execution, inspect(reason))
+        raise "Node execution failed: #{inspect(reason)}"
+
+      :skip ->
+        {:ok, _} = Executions.skip_node_execution(node_execution)
+        {context, merge_state}
+    end
+  end
+
+  defp handle_merge_arrival(execution, merge_node, source_node_id, branch_output, adjacency, incoming, workflow, context, merge_state) do
+    node_id = merge_node.id
+    state = Map.get(merge_state, node_id)
+
+    # Register this branch's arrival
+    new_state = %{state |
+      received: MapSet.put(state.received, source_node_id),
+      outputs: state.outputs ++ [{source_node_id, branch_output}]
+    }
+
+    new_merge_state = Map.put(merge_state, node_id, new_state)
+
+    # Check if all EXECUTED branches have arrived
+    # Compare against incoming edges where the source node exists in context (was executed)
+    edges = Map.get(incoming, node_id, [])
+    executed_branches = Enum.filter(edges, fn edge ->
+      Map.has_key?(context, edge.source_node_id)
+    end)
+    expected_count = max(length(executed_branches), 1)
+
+    if MapSet.size(new_state.received) >= expected_count do
+      # All executed branches ready - execute merge
+      # Sort outputs by edge definition order for stable "last wins"
+      sorted_outputs = sort_by_edge_order(new_state.outputs, incoming, node_id)
+      merge_context = Map.put(context, :__merge_inputs__, Enum.map(sorted_outputs, &elem(&1, 1)))
+
+      # Execute merge node and continue
+      execute_node_and_successors_with_merge(
+        execution, merge_node, adjacency, incoming, workflow, merge_context, new_merge_state
+      )
+    else
+      # Still waiting for other branches
+      {context, new_merge_state}
+    end
+  end
+
+  defp sort_by_edge_order(outputs, incoming, merge_node_id) do
+    # Get incoming edges in their definition order
+    edges = Map.get(incoming, merge_node_id, [])
+    edge_order = edges |> Enum.with_index() |> Map.new(fn {e, i} -> {e.source_node_id, i} end)
+
+    # Sort outputs by their source node's edge order
+    Enum.sort_by(outputs, fn {source_id, _} ->
+      Map.get(edge_order, source_id, 999)
+    end)
+  end
+
+  # Legacy non-merge-aware execution (still used by loop iteration handling)
   defp execute_node_and_successors(execution, node, adjacency, workflow, context) do
     # Create and execute node
     {:ok, node_execution} = Executions.create_node_execution(execution, node.id, context)
@@ -347,6 +472,7 @@ defmodule Agentic.Workers.WorkflowExecutor do
       "parse_json" -> Agentic.Executions.NodeProcessors.ParseJson
       "switch" -> Agentic.Executions.NodeProcessors.Switch
       "loop" -> Agentic.Executions.NodeProcessors.Loop
+      "merge" -> Agentic.Executions.NodeProcessors.Merge
       _ -> Agentic.Executions.NodeProcessors.Default
     end
   end
