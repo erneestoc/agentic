@@ -256,6 +256,93 @@ defmodule Agentic.Workflows.NodeTypes do
         name: "Classify Text"
       }
     },
+    "agent" => %{
+      label: "AI Agent",
+      description: "Autonomous AI agent that can use tools and maintain conversation context. Runs a ReAct-style loop to reason and act.",
+      category: :ai,
+      inputs: ["input"],
+      outputs: ["response", "error"],
+      config_schema: %{
+        credential_id: %{
+          type: :select,
+          label: "LLM Credential",
+          description: "Which LLM provider credential to use",
+          dynamic: :llm_credentials,
+          required: true
+        },
+        model: %{
+          type: :string,
+          label: "Model",
+          description: "Model name to use",
+          default: "claude-sonnet-4-20250514"
+        },
+        system_prompt: %{
+          type: :textarea,
+          label: "System Prompt",
+          description: "Instructions for the agent's behavior and capabilities",
+          default: "You are a helpful AI assistant. Use the available tools to help the user accomplish their task."
+        },
+        tools: %{
+          type: :json,
+          label: "Tools",
+          description: "List of tool configurations available to the agent",
+          default: "[]"
+        },
+        max_iterations: %{
+          type: :number,
+          label: "Max Iterations",
+          description: "Maximum number of reason-act-observe cycles",
+          default: 10,
+          min: 1,
+          max: 100
+        },
+        cost_cap_tokens: %{
+          type: :number,
+          label: "Token Limit",
+          description: "Maximum tokens before stopping (optional)",
+          default: nil
+        },
+        temperature: %{
+          type: :number,
+          label: "Temperature",
+          description: "Creativity level (0 = focused, 1 = creative)",
+          default: 0.7,
+          min: 0,
+          max: 2,
+          step: 0.1
+        },
+        session_scope: %{
+          type: :select,
+          label: "Memory Scope",
+          description: "How to handle conversation history",
+          options: ["isolated", "persistent", "workflow"],
+          default: "isolated"
+        },
+        embedding_credential_id: %{
+          type: :select,
+          label: "Embedding Credential",
+          description: "Credential for semantic search (optional)",
+          dynamic: :embedding_credentials
+        },
+        include_history: %{
+          type: :boolean,
+          label: "Include Semantic History",
+          description: "Search for relevant past conversations",
+          default: false
+        },
+        history_limit: %{
+          type: :number,
+          label: "History Limit",
+          description: "Maximum relevant messages to include",
+          default: 5,
+          min: 1,
+          max: 20
+        }
+      },
+      defaults: %{
+        name: "AI Agent"
+      }
+    },
     "mcp_tool" => %{
       label: "MCP Tool",
       description: "Call a tool from an MCP server. Connect to external services and APIs.",
