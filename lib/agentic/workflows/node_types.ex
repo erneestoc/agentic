@@ -161,14 +161,16 @@ defmodule Agentic.Workflows.NodeTypes do
           type: :textarea,
           label: "Prompt",
           description: "The prompt to send. Use {{input}} to include incoming data.",
-          default: "Analyze the following and provide a summary:\n\n{{input}}"
+          default: "Analyze the following and provide a summary:\n\n{{input}}",
+          group: :basic
         },
         model: %{
           type: :select,
           label: "Model",
           description: "Which AI model to use",
           options: ["gpt-4o", "gpt-4o-mini", "claude-3-opus", "claude-3-sonnet"],
-          default: "gpt-4o-mini"
+          default: "gpt-4o-mini",
+          group: :model
         },
         temperature: %{
           type: :number,
@@ -177,7 +179,8 @@ defmodule Agentic.Workflows.NodeTypes do
           default: 0.7,
           min: 0,
           max: 1,
-          step: 0.1
+          step: 0.1,
+          group: :model
         }
       },
       defaults: %{
@@ -219,13 +222,15 @@ defmodule Agentic.Workflows.NodeTypes do
           type: :json,
           label: "Fields to Extract",
           description: "Define the data structure to extract",
-          default: ~s({"name": "string", "email": "string", "phone": "string"})
+          default: ~s({"name": "string", "email": "string", "phone": "string"}),
+          group: :basic
         },
         instructions: %{
           type: :textarea,
           label: "Instructions",
           description: "Additional instructions for extraction",
-          default: "Extract the following information from the text. Return null for missing fields."
+          default: "Extract the following information from the text. Return null for missing fields.",
+          group: :basic
         }
       },
       defaults: %{
@@ -243,13 +248,15 @@ defmodule Agentic.Workflows.NodeTypes do
           type: :tags,
           label: "Categories",
           description: "The possible categories to classify into",
-          default: ["positive", "negative", "neutral"]
+          default: ["positive", "negative", "neutral"],
+          group: :basic
         },
         instructions: %{
           type: :textarea,
           label: "Classification Instructions",
           description: "How to classify the text",
-          default: "Classify the sentiment of this text."
+          default: "Classify the sentiment of this text.",
+          group: :basic
         }
       },
       defaults: %{
@@ -268,25 +275,29 @@ defmodule Agentic.Workflows.NodeTypes do
           label: "LLM Credential",
           description: "Which LLM provider credential to use",
           dynamic: :llm_credentials,
-          required: true
+          required: true,
+          group: :basic
         },
         model: %{
           type: :string,
           label: "Model",
           description: "Model name to use",
-          default: "claude-sonnet-4-20250514"
+          default: "claude-sonnet-4-20250514",
+          group: :model
         },
         system_prompt: %{
           type: :textarea,
           label: "System Prompt",
           description: "Instructions for the agent's behavior and capabilities",
-          default: "You are a helpful AI assistant. Use the available tools to help the user accomplish their task."
+          default: "You are a helpful AI assistant. Use the available tools to help the user accomplish their task.",
+          group: :basic
         },
         tools: %{
           type: :json,
           label: "Tools",
           description: "List of tool configurations available to the agent",
-          default: "[]"
+          default: "[]",
+          group: :advanced
         },
         max_iterations: %{
           type: :number,
@@ -294,13 +305,15 @@ defmodule Agentic.Workflows.NodeTypes do
           description: "Maximum number of reason-act-observe cycles",
           default: 10,
           min: 1,
-          max: 100
+          max: 100,
+          group: :advanced
         },
         cost_cap_tokens: %{
           type: :number,
           label: "Token Limit",
           description: "Maximum tokens before stopping (optional)",
-          default: nil
+          default: nil,
+          group: :advanced
         },
         temperature: %{
           type: :number,
@@ -309,26 +322,30 @@ defmodule Agentic.Workflows.NodeTypes do
           default: 0.7,
           min: 0,
           max: 2,
-          step: 0.1
+          step: 0.1,
+          group: :model
         },
         session_scope: %{
           type: :select,
           label: "Memory Scope",
           description: "How to handle conversation history",
           options: ["isolated", "persistent", "workflow"],
-          default: "isolated"
+          default: "isolated",
+          group: :advanced
         },
         embedding_credential_id: %{
           type: :select,
           label: "Embedding Credential",
           description: "Credential for semantic search (optional)",
-          dynamic: :embedding_credentials
+          dynamic: :embedding_credentials,
+          group: :advanced
         },
         include_history: %{
           type: :boolean,
           label: "Include Semantic History",
           description: "Search for relevant past conversations",
-          default: false
+          default: false,
+          group: :advanced
         },
         history_limit: %{
           type: :number,
@@ -336,7 +353,8 @@ defmodule Agentic.Workflows.NodeTypes do
           description: "Maximum relevant messages to include",
           default: 5,
           min: 1,
-          max: 20
+          max: 20,
+          group: :advanced
         }
       },
       defaults: %{
@@ -354,19 +372,22 @@ defmodule Agentic.Workflows.NodeTypes do
           type: :select,
           label: "MCP Server",
           description: "Which MCP server to use",
-          dynamic: :mcp_servers
+          dynamic: :mcp_servers,
+          group: :basic
         },
         tool_name: %{
           type: :select,
           label: "Tool",
           description: "Which tool to call (refresh to see available tools)",
-          dynamic: :mcp_tools
+          dynamic: :mcp_tools,
+          group: :basic
         },
         arguments: %{
           type: :json,
           label: "Arguments",
           description: "Tool arguments as JSON. Use {{variable}} for dynamic values.",
-          default: "{}"
+          default: "{}",
+          group: :basic
         },
         timeout: %{
           type: :number,
@@ -374,14 +395,16 @@ defmodule Agentic.Workflows.NodeTypes do
           description: "How long to wait for tool response",
           default: 30000,
           min: 1000,
-          max: 300000
+          max: 300000,
+          group: :advanced
         },
         on_error: %{
           type: :select,
           label: "On Error",
           description: "What to do if the tool call fails",
           options: ["fail", "continue"],
-          default: "fail"
+          default: "fail",
+          group: :error_handling
         }
       },
       defaults: %{
@@ -680,24 +703,28 @@ defmodule Agentic.Workflows.NodeTypes do
           type: :select,
           label: "Method",
           options: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-          default: "GET"
+          default: "GET",
+          group: :basic
         },
         url: %{
           type: :string,
           label: "URL",
           description: "The endpoint URL. Use {{variable}} for dynamic values.",
-          default: "https://api.example.com/endpoint"
+          default: "https://api.example.com/endpoint",
+          group: :basic
         },
         headers: %{
           type: :keyvalue,
           label: "Headers",
-          default: %{"Content-Type" => "application/json"}
+          default: %{"Content-Type" => "application/json"},
+          group: :advanced
         },
         body: %{
           type: :textarea,
           label: "Body",
           description: "Request body (for POST, PUT, PATCH)",
-          default: ""
+          default: "",
+          group: :basic
         }
       },
       defaults: %{
@@ -714,24 +741,28 @@ defmodule Agentic.Workflows.NodeTypes do
         integration_id: %{
           type: :select,
           label: "WhatsApp Connection",
-          dynamic: :whatsapp_integrations
+          dynamic: :whatsapp_integrations,
+          group: :basic
         },
         to: %{
           type: :string,
           label: "Recipient",
           description: "Phone number with country code (e.g., +1234567890) or use {{from}} to reply",
-          default: "{{from}}"
+          default: "{{from}}",
+          group: :basic
         },
         message_type: %{
           type: :select,
           label: "Message Type",
           options: ["Text", "Template", "Media"],
-          default: "Text"
+          default: "Text",
+          group: :basic
         },
         message: %{
           type: :textarea,
           label: "Message",
-          default: "Hello! This is an automated message."
+          default: "Hello! This is an automated message.",
+          group: :basic
         }
       },
       defaults: %{
@@ -749,24 +780,28 @@ defmodule Agentic.Workflows.NodeTypes do
           type: :string,
           label: "To",
           description: "Recipient email(s), comma-separated",
-          default: ""
+          default: "",
+          group: :basic
         },
         subject: %{
           type: :string,
           label: "Subject",
-          default: ""
+          default: "",
+          group: :basic
         },
         body: %{
           type: :textarea,
           label: "Body",
           description: "Email content. Use {{variable}} for dynamic values.",
-          default: ""
+          default: "",
+          group: :basic
         },
         reply_to: %{
           type: :string,
           label: "Reply-To",
           description: "Optional reply-to address",
-          default: ""
+          default: "",
+          group: :advanced
         }
       },
       defaults: %{
