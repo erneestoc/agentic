@@ -466,6 +466,7 @@ defmodule Agentic.Workers.WorkflowExecutor do
       "ai_assistant" -> Agentic.Executions.NodeProcessors.AIAssistant
       "ai_prompt" -> Agentic.Executions.NodeProcessors.AIPrompt
       "ai_classify" -> Agentic.Executions.NodeProcessors.AIClassify
+      "ai_extract" -> Agentic.Executions.NodeProcessors.AIExtract
       "transform_data" -> Agentic.Executions.NodeProcessors.TransformData
       "condition" -> Agentic.Executions.NodeProcessors.Condition
       "http_request" -> Agentic.Executions.NodeProcessors.HTTPRequest
