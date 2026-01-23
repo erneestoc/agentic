@@ -591,16 +591,55 @@ defmodule Agentic.Workflows.NodeTypes do
     },
     "extract_text" => %{
       label: "Extract Text",
-      description: "Extract text from documents (PDF, images with OCR).",
-      category: :transform,
+      description: "Extract text from documents (PDFs and images) using LLM vision.",
+      category: :ai,
       inputs: ["document"],
-      outputs: ["text", "error"],
+      outputs: ["text", "pages", "data", "metadata"],
       config_schema: %{
-        document_type: %{
+        credential_id: %{
+          type: :credential,
+          label: "LLM Credential",
+          description: "LLM provider credential (Anthropic or OpenAI)",
+          required: true
+        },
+        document_url: %{
+          type: :text,
+          label: "Document URL",
+          description: "URL to download document from. Supports {{context.field}} templates.",
+          placeholder: "{{trigger.document_url}}"
+        },
+        document_path: %{
+          type: :text,
+          label: "Document Path",
+          description: "Path to document in context (e.g., attachments.0.data)",
+          placeholder: "attachments.0.data"
+        },
+        output_mode: %{
           type: :select,
-          label: "Document Type",
-          options: ["Auto-detect", "PDF", "Image (OCR)"],
-          default: "Auto-detect"
+          label: "Output Mode",
+          description: "How to structure the extracted text",
+          options: [
+            %{value: "plain_text", label: "Plain Text"},
+            %{value: "by_page", label: "Structured by Page"},
+            %{value: "json_schema", label: "JSON Schema"}
+          ],
+          default: "plain_text"
+        },
+        schema: %{
+          type: :json,
+          label: "Output Schema",
+          description: "JSON schema for structured extraction (only for JSON Schema mode)",
+          placeholder: ~s({"name": "string", "date": "string"})
+        },
+        on_error: %{
+          type: :select,
+          label: "On Error",
+          description: "What to do if extraction fails",
+          options: [
+            %{value: "fail", label: "Fail workflow"},
+            %{value: "continue", label: "Continue with empty result"}
+          ],
+          default: "fail"
         }
       },
       defaults: %{
