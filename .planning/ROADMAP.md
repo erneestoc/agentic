@@ -64,10 +64,12 @@ Plans:
   1. AI Classify node categorizes input text into user-defined categories using configured LLM
   2. AI Extract node returns structured JSON data extracted from unstructured text
   3. Both nodes use the credential system to authenticate with LLM providers
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: TBD
+- [ ] 03-01-PLAN.md - Add ex_json_schema dependency and LLM utilities module
+- [ ] 03-02-PLAN.md - AI Classify node processor with confidence scores
+- [ ] 03-03-PLAN.md - AI Extract node processor with schema validation
 
 ### Phase 4: MCP Integration
 **Goal**: Users can connect workflows to external tools exposed by MCP servers
@@ -169,7 +171,7 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 |-------|----------------|--------|-----------|
 | 1. Foundation Hardening | 3/3 | Complete | 2026-01-23 |
 | 2. Core Control Nodes | 3/3 | Complete | 2026-01-23 |
-| 3. AI Nodes | 0/1 | Not started | - |
+| 3. AI Nodes | 0/3 | Not started | - |
 | 4. MCP Integration | 0/2 | Not started | - |
 | 5. Agentic Execution | 0/3 | Not started | - |
 | 6. Document Processing | 0/1 | Not started | - |
