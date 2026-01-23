@@ -13,8 +13,8 @@ Requirements for production-ready release. Each maps to roadmap phases.
 - [x] **NODE-02**: Switch node can route execution to multiple branches based on value matching
 - [x] **NODE-03**: Parse JSON node can extract values from JSON using path expressions
 - [x] **NODE-04**: Merge node can combine outputs from parallel branches into single context
-- [ ] **NODE-05**: AI Classify node can categorize input into predefined categories using LLM
-- [ ] **NODE-06**: AI Extract node can extract structured data from unstructured text using LLM
+- [x] **NODE-05**: AI Classify node can categorize input into predefined categories using LLM
+- [x] **NODE-06**: AI Extract node can extract structured data from unstructured text using LLM
 - [ ] **NODE-07**: Extract Text node can convert documents (PDF, images) to text via OCR
 - [x] **NODE-08**: AIPrompt node uses credential system instead of hardcoded config
 - [x] **NODE-09**: Edge condition evaluation works correctly for conditional routing
@@ -94,8 +94,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | NODE-02 | Phase 2 | Complete |
 | NODE-03 | Phase 2 | Complete |
 | NODE-04 | Phase 2 | Complete |
-| NODE-05 | Phase 3 | Pending |
-| NODE-06 | Phase 3 | Pending |
+| NODE-05 | Phase 3 | Complete |
+| NODE-06 | Phase 3 | Complete |
 | NODE-07 | Phase 6 | Pending |
 | NODE-08 | Phase 1 | Complete |
 | NODE-09 | Phase 1 | Complete |
@@ -124,4 +124,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 2 completion*
+*Last updated: 2026-01-23 after Phase 3 completion*

@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation Hardening** - Fix security gaps and complete core execution logic
 - [x] **Phase 2: Core Control Nodes** - Implement loop, switch, parse_json, merge processors
-- [ ] **Phase 3: AI Nodes** - Add AI classify and extract nodes for intelligent processing
+- [x] **Phase 3: AI Nodes** - Add AI classify and extract nodes for intelligent processing
 - [ ] **Phase 4: MCP Integration** - Enable workflows to consume external tools via MCP
 - [ ] **Phase 5: Agentic Execution** - Implement autonomous agent loop with tool use
 - [ ] **Phase 6: Document Processing** - Add OCR and PDF text extraction capabilities
@@ -67,9 +67,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md - Add ex_json_schema dependency and LLM utilities module
-- [ ] 03-02-PLAN.md - AI Classify node processor with confidence scores
-- [ ] 03-03-PLAN.md - AI Extract node processor with schema validation
+- [x] 03-01-PLAN.md - Add ex_json_schema dependency and LLM utilities module
+- [x] 03-02-PLAN.md - AI Classify node processor with confidence scores
+- [x] 03-03-PLAN.md - AI Extract node processor with schema validation
 
 ### Phase 4: MCP Integration
 **Goal**: Users can connect workflows to external tools exposed by MCP servers
@@ -171,7 +171,7 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 |-------|----------------|--------|-----------|
 | 1. Foundation Hardening | 3/3 | Complete | 2026-01-23 |
 | 2. Core Control Nodes | 3/3 | Complete | 2026-01-23 |
-| 3. AI Nodes | 0/3 | Not started | - |
+| 3. AI Nodes | 3/3 | Complete | 2026-01-23 |
 | 4. MCP Integration | 0/2 | Not started | - |
 | 5. Agentic Execution | 0/3 | Not started | - |
 | 6. Document Processing | 0/1 | Not started | - |
