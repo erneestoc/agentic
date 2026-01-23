@@ -21,7 +21,7 @@ Requirements for production-ready release. Each maps to roadmap phases.
 
 ### Integrations
 
-- [ ] **INTG-01**: Workflows can discover and call tools from MCP servers
+- [x] **INTG-01**: Workflows can discover and call tools from MCP servers
 - [ ] **INTG-02**: HTTP webhook handler triggers workflows correctly (fix placeholder)
 - [ ] **INTG-03**: Inbound emails can trigger workflows with email content as input
 - [ ] **INTG-04**: Workflows can send and receive Slack messages
@@ -99,7 +99,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | NODE-07 | Phase 6 | Pending |
 | NODE-08 | Phase 1 | Complete |
 | NODE-09 | Phase 1 | Complete |
-| INTG-01 | Phase 4 | Pending |
+| INTG-01 | Phase 4 | Complete |
 | INTG-02 | Phase 7 | Pending |
 | INTG-03 | Phase 7 | Pending |
 | INTG-04 | Phase 7 | Pending |
@@ -124,4 +124,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 3 completion*
+*Last updated: 2026-01-23 after Phase 4 completion*

@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation Hardening** - Fix security gaps and complete core execution logic
 - [x] **Phase 2: Core Control Nodes** - Implement loop, switch, parse_json, merge processors
 - [x] **Phase 3: AI Nodes** - Add AI classify and extract nodes for intelligent processing
-- [ ] **Phase 4: MCP Integration** - Enable workflows to consume external tools via MCP
+- [x] **Phase 4: MCP Integration** - Enable workflows to consume external tools via MCP
 - [ ] **Phase 5: Agentic Execution** - Implement autonomous agent loop with tool use
 - [ ] **Phase 6: Document Processing** - Add OCR and PDF text extraction capabilities
 - [ ] **Phase 7: Communication Channels** - Complete webhook, email, Slack, SMS integrations
@@ -83,8 +83,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 04-01-PLAN.md - MCP infrastructure (hermes_mcp, server schema, connection manager)
-- [ ] 04-02-PLAN.md - Tool discovery and MCP tool node processor
+- [x] 04-01-PLAN.md - MCP infrastructure (hermes_mcp, server schema, connection manager)
+- [x] 04-02-PLAN.md - Tool discovery and MCP tool node processor
 
 ### Phase 5: Agentic Execution
 **Goal**: Users can build workflows where AI agents autonomously decide and execute actions
@@ -172,7 +172,7 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 | 1. Foundation Hardening | 3/3 | Complete | 2026-01-23 |
 | 2. Core Control Nodes | 3/3 | Complete | 2026-01-23 |
 | 3. AI Nodes | 3/3 | Complete | 2026-01-23 |
-| 4. MCP Integration | 0/2 | Planned | - |
+| 4. MCP Integration | 2/2 | Complete | 2026-01-23 |
 | 5. Agentic Execution | 0/3 | Not started | - |
 | 6. Document Processing | 0/1 | Not started | - |
 | 7. Communication Channels | 0/2 | Not started | - |
@@ -181,4 +181,4 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 
 ---
 *Roadmap created: 2026-01-22*
-*Last updated: 2026-01-23*
+*Last updated: 2026-01-23 after Phase 4 completion*
