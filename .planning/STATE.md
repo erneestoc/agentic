@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-22)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 5 - Agentic Execution (05-01, 05-02 complete)
+**Current focus:** Phase 5 - Agentic Execution (05-01, 05-02, 05-03 complete)
 
 ## Current Position
 
 Phase: 5 of 9 (Agentic Execution)
-Plan: 2 of TBD in current phase
+Plan: 3 of TBD in current phase
 Status: In progress
-Last activity: 2026-01-23 — Completed 05-02-PLAN.md (memory search and token tracking)
+Last activity: 2026-01-23 — Completed 05-03-PLAN.md (tool registry and agent loop)
 
-Progress: [████████░░] ~48% (13/27 plans estimated)
+Progress: [████████░░] ~52% (14/27 plans estimated)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 13
-- Average duration: 2.6min
-- Total execution time: 34min
+- Total plans completed: 14
+- Average duration: 2.7min
+- Total execution time: 38min
 
 **By Phase:**
 
@@ -31,10 +31,10 @@ Progress: [████████░░] ~48% (13/27 plans estimated)
 | 02-core-control-nodes | 3 | 8min | 2.7min |
 | 03-ai-nodes | 3 | 5min | 1.7min |
 | 04-mcp-integration | 2 | 5min | 2.5min |
-| 05-agentic-execution | 2 | 7min | 3.5min |
+| 05-agentic-execution | 3 | 11min | 3.7min |
 
 **Recent Trend:**
-- Last 5 plans: 2min (03-03), 3min (04-01), 2min (04-02), 3min (05-01), 4min (05-02)
+- Last 5 plans: 3min (04-01), 2min (04-02), 3min (05-01), 4min (05-02), 4min (05-03)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -76,6 +76,9 @@ Recent decisions affecting current work:
 - HNSW index with vector_cosine_ops for similarity search
 - MemorySearch uses 80% similarity threshold by default
 - TokenTracker signals cap exceeded at 90% to provide 10% buffer
+- AgentLoop checks limits BEFORE each LLM call to prevent overspend
+- ToolRegistry dispatches to HTTP/MCP/function/workflow tool types
+- Tool results formatted differently for OpenAI vs Anthropic providers
 
 ### Pending Todos
 
@@ -94,5 +97,5 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 ## Session Continuity
 
 Last session: 2026-01-23
-Stopped at: Completed 05-02-PLAN.md
+Stopped at: Completed 05-03-PLAN.md
 Resume file: None
