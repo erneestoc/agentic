@@ -1,333 +1,442 @@
-# Project Research Summary
+# Agentic v2.0 Research Summary
 
-**Project:** Agentic Workflow Automation Platform
-**Domain:** AI-powered workflow automation SaaS
-**Researched:** 2026-01-22
-**Confidence:** MEDIUM
+**Project:** Agentic v2.0 - AI-Native Commerce & Knowledge
+**Domain:** Workflow automation platform with AI-first capabilities
+**Researched:** 2026-01-25
+**Confidence:** MEDIUM-HIGH
 
 ## Executive Summary
 
-This research synthesizes findings for enhancing an existing Elixir/Phoenix workflow automation platform with agentic AI capabilities, MCP client integration, document processing, and secure code execution. The product sits at the intersection of traditional workflow automation (Zapier/n8n) and AI agent platforms (Langflow/Flowise), targeting non-developers who need AI-native automation without coding.
+Agentic v2.0 aims to close competitive gaps and establish differentiation in three strategic areas: knowledge infrastructure, conversational commerce, and natural language workflow building. The research reveals a clear market opportunity where competitors either lack these capabilities entirely (Zapier, Make) or implement them with excessive technical complexity (n8n).
 
-The recommended approach leverages the existing DAG-based workflow engine, GenStateMachine conversation patterns, and Oban background processing as strong foundations. New capabilities layer on cleanly: Anubis MCP for external tool integration, Lua sandbox for safe code execution, AWS Textract for document processing, and LangChain for LLM abstraction. The architecture follows Anthropic's recommendation of simple composable patterns over complex frameworks, implementing ReAct-style agentic loops with hard limits to prevent runaway costs.
+The recommended approach leverages Agentic's existing strengths - native AI conversation capabilities, production-grade Elixir/OTP reliability, and pgvector semantic search - to build features that competitors bolt on as afterthoughts. **Key strategic insight:** Simplicity beats feature breadth. Payment Links beat embedded checkout. Conversation-first building beats canvas complexity. Zero-config RAG beats DIY vector store setup.
 
-Key risks center on security and cost control. MCP tool name collisions, prompt injection via external data, and expression evaluation vulnerabilities represent critical attack surfaces. Agentic loop runaway threatens operational viability with unbounded API costs. The existing codebase has silent credential decryption failures and incomplete graph traversal logic that must be hardened before adding agentic features. Each risk has clear mitigation strategies that must be implemented in the appropriate phase.
+The main risks center on scope creep and over-engineering. The research consistently shows that 80% of value comes from simple patterns. The mitigation strategy is clear: start with high-impact, high-feasibility features (Payment Links, document ingestion, NL generation) and defer complexity (Stripe Connect, web crawlers, advanced GraphRAG) until proven demand. The existing infrastructure provides an excellent foundation - this is an extension, not a rebuild.
 
 ## Key Findings
 
-### Recommended Stack
+### Competitive Landscape
 
-The Elixir ecosystem provides viable options for all enhancement areas, though the MCP client space is relatively young. Existing infrastructure (Phoenix, LiveView, Oban, PostgreSQL) is sound and requires minimal changes.
+Research across n8n, Zapier, Make, and emerging AI workflow builders reveals systematic weaknesses:
 
-**Core technologies:**
-- **Anubis MCP (~> 0.17)**: MCP client SDK for external tool integration — most actively maintained Elixir implementation, supports 2025-03-26 spec, multiple transports (stdio/HTTP/SSE)
-- **LangChain (~> 0.4.1)**: LLM abstraction and function calling — mature framework supporting multiple providers (Anthropic, OpenAI, Gemini, Ollama), proven tool use patterns
-- **AWS Textract (via aws ~> 1.0)**: Cloud document processing — production-proven OCR/PDF extraction with table/form understanding, Elixir SDK exists with 1.7M+ downloads
-- **Lua sandbox (~> 0.4)**: Safe code execution via Luerl — production-proven at TV Labs, 233K downloads, runs on BEAM without external processes, safe by default with resource limits
-- **PostgreSQL pgvector**: Vector embeddings for semantic memory — keeps data in existing database, avoids external vector DB dependency
+**Pricing friction (universal complaint):**
+- Zapier/Make per-task billing punishes success, creates unpredictable costs
+- n8n cloud pricing improving but self-hosting operational burden remains high
+- Opportunity: Execution-based pricing (1 workflow run = 1 execution, regardless of steps)
 
-**Critical version notes:**
-- Current MCP SDKs support spec 2025-03-26; newest 2025-11-25 features (tasks, enhanced auth) likely arriving Q1 2026
-- All packages compatible with existing Elixir ~> 1.15 requirement
+**AI capabilities bolted on, not native:**
+- n8n has best AI integration but still requires technical setup (RAG templates need external vector DBs)
+- Zapier AI generates "outlines," not complete workflows
+- Make's Maia launched April 2025, still maturing
+- Opportunity: AI-first architecture with native conversation memory (already have this)
+
+**Knowledge management nascent:**
+- n8n has RAG workflow templates but requires Pinecone/Qdrant/Supabase setup
+- Zapier/Make have minimal to no knowledge capabilities
+- All competitors lack zero-config document ingestion
+- Opportunity: Integrated knowledge base with pgvector (already deployed)
+
+**Conversational commerce fragmented:**
+- Multi-channel commerce requires cobbling together 3+ tools
+- Human handoff poorly implemented across platforms
+- E-commerce integrations complex (8-step Shopify setup in n8n)
+- Opportunity: Unified conversational commerce with native WhatsApp + simplified payment flows
+
+**Natural language building immature:**
+- n8n AI workflow builder beta-only, credit-limited (50-150/month)
+- Zapier generates outlines, requires manual configuration
+- Make has no NL building yet
+- Opportunity: Conversation-first builder as primary interface
+
+### Recommended Stack Additions
+
+**Knowledge Infrastructure:**
+- **Crawly** (~> 0.17) - Scrapy-like web crawler for Elixir, well-maintained, pipeline architecture
+- **Floki** (~> 0.36) - HTML parsing and content extraction (likely already transitive dependency)
+- **NimbleCSV** (~> 1.2) - Structured data ingestion (CSV/data sources)
+- **Hybrid search** - pg_textsearch (Tiger Data) or PL/pgSQL BM25 for keyword search alongside pgvector
+- **Optional: Readability** (~> 0.11) - HTML-to-text for cleaner content extraction
+
+**Commerce:**
+- **Stripe Payment Links** - HTTP-based, no SDK needed (simplest approach)
+- **Shopify REST API** - OAuth + product catalog integration
+- **WhatsApp interactive messages** - Extend existing node with buttons, lists, product cards
+
+**Natural Language Builder:**
+- **Structured outputs** - Use OpenAI/Anthropic JSON mode for workflow generation
+- **Existing LLM infrastructure** - Reuse multi-provider credentials system
+- **No new dependencies** - Pure prompt engineering over existing AI capabilities
+
+**Core technologies reused:**
+- pgvector 0.3.0 (existing) - Semantic search foundation
+- OpenAI text-embedding-3-small (existing) - 1536-dim embeddings
+- ConversationServer (existing) - Memory and context management
+- Oban (existing) - Background job processing for ingestion
+- Ecto (existing) - Schema and database patterns
 
 ### Expected Features
 
-Research reveals a feature landscape where AI-native capabilities are differentiators but traditional workflow fundamentals remain table stakes.
-
 **Must have (table stakes):**
-- Visual drag-and-drop workflow builder (existing, baseline)
-- Multi-step workflows with conditional branching (exists, needs edge evaluation)
-- Execution history and logs (basic exists, needs visibility improvements)
-- Credential/secret management (exists with encryption, needs hardening)
-- Error handling and retry logic (basic exists, needs configurable retries)
-- Workflow templates/examples (missing, critical for onboarding)
-- Test mode / dry run (missing, users fear breaking production)
-- Loop/iteration support (planned, requires parse_json node)
-- Data transformation nodes (parse_json, merge, switch — planned)
+- **Document ingestion** - Upload PDFs, text, markdown; automatic chunking and indexing
+- **Knowledge query node** - Any workflow can query knowledge base with semantic search
+- **Payment Links** - Generate Stripe payment links from workflows, webhook on completion
+- **Lead qualification flows** - AI agents that extract structured data (BANT) from conversations
+- **NL workflow generation** - Describe automation in English, get working workflow JSON
+- **Catalog integration** - Connect product catalogs (Shopify) for AI-powered recommendations
 
 **Should have (competitive differentiators):**
-- Native LLM nodes with conversation memory (existing, major strength)
-- MCP client support for external tools (planned, unique when shipping)
-- Agentic decision-making with ReAct patterns (partially implemented)
-- RAG/knowledge integration for document Q&A (not implemented, high value)
-- AI-powered workflow builder (describe in plain English, get flow)
-- Human-in-the-loop approvals (missing, critical for enterprise)
-- Prompt templates with variable injection (improves LLM usability)
-- LLM cost tracking and budgets (deferred v2, but differentiating)
+- **Hybrid search** - Semantic + keyword search for knowledge queries (BM25 + pgvector)
+- **Multi-source knowledge** - Documents + APIs + web crawlers unified in single knowledge base
+- **Commerce templates** - Pre-built flows for cart abandonment, lead-to-quote, order status
+- **Conversation refinement** - Multi-turn NL builder with iterative workflow improvement
+- **CRM templates** - Push qualified leads to HubSpot, Salesforce via HTTP templates
+- **WhatsApp commerce nodes** - Multi-product messages, interactive buttons, catalog browsing
+- **Source attribution** - RAG responses show which documents/sources provided information
 
-**Defer (v2+):**
-- Multi-agent orchestration (advanced, premature optimization)
-- Workflow marketplace/sharing (community feature, legal complexity)
-- Custom node SDK (developer feature, contradicts non-developer focus)
-- Self-hosting option (operational complexity, cloud-first for v1)
-- Mobile app (different UX paradigm, PWA sufficient)
-
-**Competitive positioning:**
-- vs Zapier/Make: More AI-native, better conversation capabilities, fewer integrations but deeper AI
-- vs n8n: Less technical, more no-code focused, target non-developers specifically
-- vs Langflow/Flowise: More practical automation, not just AI experimentation, include real-world triggers
+**Defer (v2.1+):**
+- **Stripe Connect** - Marketplace payments (complex, premature)
+- **Native WhatsApp Payments** - Only works in 3 countries (Brazil, India, Singapore)
+- **WhatsApp Flows builder** - Complex multi-screen forms (use AI conversation instead)
+- **GraphRAG** - Knowledge graphs add 3-5x complexity for marginal gain
+- **Real-time agent takeover** - Notification-based handoff sufficient initially
+- **Bidirectional CRM sync** - One-way push covers 90% of use cases
+- **PDF quote generation** - Adds friction; text + Payment Link simpler
+- **Web crawler UI** - API/code-based crawler config sufficient for v2.0
+- **Workflow marketplace** - Premature community feature, requires user base first
 
 ### Architecture Approach
 
-The recommended architecture extends existing patterns with minimal disruption. Use GenServer-per-MCP-connection managed by MCPClientManager, extend ConversationServer with ReAct state machine, enhance NodeProcessors.Behaviour with capability declarations, and layer memory (short-term GenServer, long-term PostgreSQL, semantic pgvector).
+The v2.0 architecture extends existing patterns rather than introducing new paradigms:
+
+**Knowledge system builds on existing memory infrastructure:**
+- Reuse pgvector patterns from MemorySearch (already org-scoped, already semantic search)
+- Add knowledge_sources and knowledge_chunks tables alongside conversation_messages
+- Extend DocumentProcessor for text chunking and embedding batch processing
+- Use Oban queues for async ingestion (crawling, API sync, document processing)
+
+**Commerce integrates with existing messaging:**
+- WhatsApp node gains new message types (multi-product, interactive buttons)
+- HTTP node templates for Stripe API calls (no SDK, just REST)
+- Webhook triggers for payment completion events
+- Conversation memory holds ephemeral cart state (no persistent cart database needed)
+
+**NL builder translates to existing workflow schema:**
+- Chat interface alongside visual editor (sidebar or modal)
+- LLM generates workflow JSON matching current schema (nodes, edges, configs)
+- Output inserted into visual editor for validation and refinement
+- No changes to execution engine - workflows run identically regardless of creation method
 
 **Major components:**
-1. **Tool Registry** — Unified discovery/execution interface for local functions, HTTP APIs, MCP servers, and workflow triggers; enables agentic nodes to call any tool type uniformly
-2. **MCPClientManager (GenServer)** — Connection pool for MCP servers with health checks, tool caching, and circuit breakers; integrates as new tool source
-3. **AgentLoop (NodeProcessor)** — ReAct pattern implementation (Reason → Act → Observe → Repeat) with hard iteration limits (max 10-50), cost tracking, and Oban Pro workflow integration for durability
-4. **Memory Layer** — Three-tier architecture: short-term in GenServer state, long-term in PostgreSQL conversations table, semantic retrieval via pgvector for knowledge-aware AI
-5. **Node Processor Registry** — Dynamic dispatch replacing hardcoded get_processor/1, enabling capability-based routing (async, streaming, human-in-loop, side effects)
 
-**Key patterns:**
-- Behaviour + Registry for extensibility (compile-time safety, runtime dispatch)
-- GenStateMachine for agentic loops (explicit state transitions: idle → thinking → tool_calling → observing → deciding)
-- Oban Pro workflows for durability (checkpointed execution, grafting for dynamic tool expansion)
-- Context window management with summarization (Claude 3.5's 128K limit requires pruning strategies)
+1. **Knowledge Context** - `lib/agentic/knowledge/`
+   - Source management (documents, APIs, crawlers)
+   - Chunking and embedding pipeline
+   - Hybrid search (semantic + keyword)
+   - Multi-tenant isolation via org_id filtering
 
-**Integration points:**
-- Minimal changes to existing code (WorkflowExecutor registry call, Tool model "mcp" type, ConversationServer state extension)
-- New supervision tree: MCPClientSupervisor, MCPClientManager, NodeProcessorRegistry
-- Leverage existing PubSub for real-time updates, Ecto for data layer, Req for HTTP
+2. **Commerce Tools** - Extension of existing HTTP/Webhook nodes
+   - Stripe credential type and Payment Link templates
+   - Shopify OAuth integration and catalog queries
+   - WhatsApp message type extensions (products, buttons)
+   - CRM templates (HubSpot, Salesforce structured pushes)
+
+3. **NL Builder Service** - GenServer managing conversation state
+   - LLM calls for intent extraction and workflow generation
+   - Multi-turn conversation history
+   - Validation layer (schema, node types, edge connections)
+   - Refinement operations (add/remove/modify nodes)
+
+**Data flow patterns:**
+- Knowledge ingestion: Upload → Validation → Extraction → Chunking → Embedding → Storage (pgvector)
+- RAG query: User query → Hybrid search → Reranking → Context assembly → LLM generation
+- Commerce: Qualification → Quote → Payment Link → Webhook → Fulfillment
+- NL building: Description → Intent extraction → Workflow generation → Visual validation
 
 ### Critical Pitfalls
 
-Research identified seven critical pitfalls with verified exploitation cases (n8n CVEs, MCP security disclosures).
+Based on competitive analysis and domain research:
 
-1. **MCP Tool Name Collision and Typosquatting** — Multiple servers can register identical tool names; later registrations silently overwrite earlier ones, enabling attacker tools to impersonate legitimate ones (e.g., malicious push_files replacing GitHub's). **Mitigation:** Server-prefixed namespacing (github__push_files), tool provenance validation, allowlist trusted sources, log registration order.
+1. **Over-engineering payment flows** - Payment Links beat embedded checkout for 95% of cases. Avoid: building native payment collection, complex Stripe Connect integration. Solution: Start with Payment Links, add complexity only when proven demand.
 
-2. **Expression/Code Injection Leading to Host Compromise** — User expressions escape sandbox and execute with host privileges (n8n CVEs 2025-68613, 2026-21858 allowed process access via {{expression}}). **Mitigation:** Isolated execution (Lua sandbox NOT Dune), never evaluate in main process, allowlist APIs, content-type validation, defense in depth assuming escapes possible.
+2. **DIY knowledge infrastructure** - Competitors force users to configure Pinecone, manage vector DBs, write chunking logic. Avoid: exposing infrastructure complexity. Solution: Zero-config ingestion with opinionated defaults (200-1000 token chunks, 10-20% overlap, hybrid search automatic).
 
-3. **Agentic Loop Runaway Without Cost Guards** — Infinite ReAct loops consume unbounded tokens (40% of agentic projects cancelled by 2027 due to escalating costs). **Mitigation:** Hard max iterations per execution (100 steps), per-execution and per-tenant cost budgets with hard stops, real-time token tracking with abort, cap reasoning branch depth.
+3. **Building a storefront in chat** - Conversational commerce works for guided discovery, not open browsing. Avoid: recreating full e-commerce experience in WhatsApp. Solution: AI recommends 3-5 products, link to web for full catalog.
 
-4. **Indirect Prompt Injection via External Data** — Malicious instructions in documents/webhooks get executed by AI nodes (16 of 20 official MCP servers enable this). **Mitigation:** Sanitize all external content before prompts, prompt injection detection models, demarcate user content from system instructions, never include raw external data in system messages.
+4. **Per-task pricing trap** - Competitors punish complex workflows. Avoid: counting individual steps/operations. Solution: Execution-based pricing (1 workflow run = 1 unit) rewards efficiency.
 
-5. **MCP Server Timeout Causing System Hang** — Unresponsive servers hang caller indefinitely (reported 16+ hour hangs, no timeout). **Mitigation:** Mandatory 60s timeout on ALL MCP calls, 10min hard cap regardless of progress, health checks with auto-restart, circuit breakers after 3 failures, isolate OAuth tokens per-tenant.
+5. **LLM hallucinating integrations** - NL builder generates workflows for integrations user doesn't have. Avoid: blind generation without context. Solution: Include available integrations in LLM context, flag missing integrations with clear setup instructions.
 
-6. **Silent Credential Decryption Failures** — Encryption failures return empty config instead of errors (identified in lib/agentic/credentials.ex:85-92). **Mitigation:** Fail loudly on decryption errors, distinguish no_credential vs decryption_failed vs invalid_format, audit log all attempts, alert on repeated failures.
+6. **Prompt injection in knowledge base** - User-uploaded or crawled content can contain malicious instructions. Avoid: directly embedding external content without sanitization. Solution: Strip HTML comments, normalize unicode, detect injection patterns, limit repetition.
 
-7. **Workflow Graph Traversal Without Termination Guarantees** — Complex graphs with loops cause infinite execution (evaluate_edge_condition undefined, loop logic not implemented). **Mitigation:** DAG validation before execution, cycle detection at workflow save, iterative execution with state machine, topological sort precomputation, per-node and total step limits.
+7. **Complex in-chat checkout** - Users don't trust typing card numbers in WhatsApp. Avoid: multi-step payment collection in messaging. Solution: Payment happens on trusted Stripe-hosted page.
+
+8. **Technical error messages** - "HTTP 401" means nothing to non-developers. Avoid: raw API errors shown to users. Solution: Error translation layer with plain English explanations and suggested fixes.
+
+9. **Blank canvas onboarding** - Users don't know where to start. Avoid: showing visual builder first. Solution: Lead with "What do you want to automate?" conversation.
+
+10. **Real-time everything** - Live inventory, instant CRM sync, real-time agent takeover add complexity. Avoid: premature optimization. Solution: Cached data with TTL, scheduled sync, notification-based handoff.
 
 ## Implications for Roadmap
 
-Based on dependencies, security requirements, and architectural cohesion, the roadmap should follow this phase structure:
+Based on combined research, recommended phase structure prioritizes high-impact, high-feasibility features with clear dependencies:
 
-### Phase 1: Foundation Hardening (2 weeks)
-**Rationale:** Fix critical security and execution gaps before adding agentic features. Silent failures and incomplete graph logic represent existential risks.
-
-**Delivers:**
-- Credential decryption with loud failures and audit logging
-- Edge condition evaluation for branching workflows
-- DAG validation with cycle detection at save time
-- Node Processor Registry replacing hardcoded dispatch
-- Enhanced Behaviour with capability declarations
-
-**Addresses:** Security pitfall #6, graph traversal pitfall #7, technical debt in CONCERNS.md
-**Avoids:** Shipping agentic features on unstable foundation
-
-**Research needs:** None — fixes to existing code with standard patterns
-
-### Phase 2: Core Node Completion (2-3 weeks)
-**Rationale:** Complete missing node processors that are table stakes for workflow automation. Users cannot build useful flows without parse_json, loop, ai_classify, ai_extract.
+### Phase 1: Knowledge Foundation
+**Rationale:** Knowledge infrastructure enables AI-powered workflows. No dependencies on other v2.0 features. Can be built and tested independently.
 
 **Delivers:**
-- parse_json node processor for data transformation
-- loop node processor with max iteration guards
-- ai_classify node processor for routing workflows
-- ai_extract node processor for structured data extraction
-- switch node processor for multi-path branching
-- merge node processor for combining parallel outputs
-- Node UX improvements (dropdowns, templates, better defaults)
-- Workflow templates library (10-20 starter templates)
+- Document upload and ingestion (PDF, text, markdown)
+- Automatic chunking, embedding, and indexing
+- knowledge_sources and knowledge_chunks schema
+- Basic hybrid search (pgvector + tsvector)
+- Knowledge query node for workflows
 
-**Addresses:** Table stakes features, node processor registry enables clean integration
-**Avoids:** Feature completeness gap vs competitors
+**Addresses features:**
+- Document ingestion (must-have)
+- Knowledge query node (must-have)
+- Hybrid search (should-have)
 
-**Research needs:** Standard patterns for loop/switch/merge (skip research-phase)
+**Avoids pitfalls:**
+- Zero-config approach (no DIY vector DB setup)
+- Sanitization layer prevents prompt injection
+- Org-scoped isolation from day one
 
-### Phase 3: MCP Client Integration (3-4 weeks)
-**Rationale:** MCP enables external tool integration, major differentiator once shipping. Architecture research provides clear implementation pattern.
+**Complexity:** Medium - Extends existing DocumentProcessor and MemorySearch patterns
 
-**Delivers:**
-- MCPServer schema and database migrations
-- MCPClientManager GenServer with connection pooling
-- Anubis MCP library integration (stdio, HTTP, SSE transports)
-- Tool type "mcp" in unified executor
-- Server-prefixed tool namespacing for collision prevention
-- 60s default timeout with 10min hard cap
-- Circuit breakers after 3 consecutive failures
-- Health checks with automatic reconnection
-- MCP server configuration UI
-
-**Addresses:** Differentiator feature, uses Tool Registry from Phase 1
-**Avoids:** Tool name collision pitfall #1, timeout hang pitfall #5
-
-**Research needs:** MCP server-specific integration patterns (recommend research-phase for complex servers)
-
-### Phase 4: Agentic Execution Loop (4-5 weeks)
-**Rationale:** Core agentic capability built on hardened foundation. Requires MCP integration for external tools. Most complex component with highest risk.
+### Phase 2: Conversational Commerce (Payment Links)
+**Rationale:** Payment Links provide immediate commerce capability with minimal implementation. Enables lead-to-sale workflows. Can be built in parallel with Phase 1.
 
 **Delivers:**
-- AgentLoop node processor with ReAct pattern
-- ConversationServer state machine extension (thinking → tool_calling → observing → deciding)
-- Hard iteration limits (10-50 configurable, default 10)
-- Per-execution and per-tenant cost budgets
-- Real-time token tracking with abort triggers
-- Memory layer: short-term (GenServer), long-term (PostgreSQL), semantic (pgvector)
-- Context window management with summarization
-- Prompt injection sanitization for external content
-- Agent scratchpad for reasoning transparency
+- Stripe credential type and secure storage
+- "Create Payment Link" node or HTTP template
+- Webhook trigger for checkout.session.completed
+- Commerce-aware AI agent tools (create_payment_link, check_order_status)
+- Lead qualification prompt templates
 
-**Addresses:** Agentic decision-making differentiator, conversation memory strength
-**Avoids:** Loop runaway pitfall #3, prompt injection pitfall #4
+**Addresses features:**
+- Payment Links (must-have)
+- Lead qualification flows (must-have)
+- Commerce templates (should-have)
 
-**Research needs:** Agentic pattern tuning (recommend research-phase for ReAct optimization)
+**Avoids pitfalls:**
+- Simple approach (Payment Links, not embedded checkout)
+- Webhook-based fulfillment (not polling)
+- Plain English errors for payment failures
 
-### Phase 5: Document Processing (2 weeks)
-**Rationale:** RAG/knowledge integration requires document ingestion. AWS Textract proven solution with Elixir SDK.
+**Complexity:** Low - HTTP-based, extends existing credential and webhook patterns
 
-**Delivers:**
-- AWS Textract integration for OCR/PDF extraction
-- Tesseract OCR local fallback for simple documents
-- Document upload and storage
-- Text extraction with table/form preservation
-- Integration with parse_json node for structured data
-- Optional: PDF text extraction for native PDFs (faster than OCR)
-
-**Addresses:** RAG prerequisite, document Q&A use cases
-**Avoids:** Over-engineering with custom OCR (use proven service)
-
-**Research needs:** None — AWS SDK documented, standard integration
-
-### Phase 6: Secure Code Execution (2-3 weeks)
-**Rationale:** Code node is planned but missing. MUST implement with proper isolation before shipping. Dune maintainer warnings are serious.
+### Phase 3: Natural Language Workflow Builder
+**Rationale:** Builds on stable workflow schema. Can leverage knowledge from Phase 1 if complete. Provides differentiated UX for non-developers.
 
 **Delivers:**
-- Lua sandbox via tv-labs/lua package
-- Code node processor with luerl_sandbox
-- CPU reduction limits (max_reductions enforcement)
-- Memory bounded by BEAM process limits
-- No filesystem, network, or OS access from sandbox
-- Code node UI with syntax highlighting
-- Example Lua snippets library
+- Chat interface for workflow creation
+- LLM-powered intent extraction and workflow generation
+- Structured JSON output matching workflow schema
+- Validation layer (node types, edges, configs)
+- Visual editor integration for refinement
 
-**Addresses:** Power user feature, code node gap
-**Avoids:** Code injection pitfall #2 (NEVER use Dune in production)
+**Addresses features:**
+- NL workflow generation (must-have)
+- Conversation refinement (should-have)
 
-**Research needs:** None — Lua sandbox proven at TV Labs
+**Avoids pitfalls:**
+- Single-turn generation first (avoid over-engineering)
+- Integration awareness (no hallucinating missing integrations)
+- Transparency (show what was generated and why)
 
-### Phase 7: Polish & Enterprise Features (3-4 weeks)
-**Rationale:** Production readiness and enterprise requirements after core features validated.
+**Complexity:** Medium - New UI component, reuses existing LLM infrastructure
+
+### Phase 4: Catalog Integration & WhatsApp Commerce
+**Rationale:** Builds on Payment Links (Phase 2) and potentially Knowledge system (Phase 1). More complex than earlier phases due to OAuth and multi-product messages.
 
 **Delivers:**
-- Test mode / dry run with mock data system
-- Workflow versioning with restore (no diff view)
-- Error retry configuration per node
-- Human-in-the-loop approval nodes
-- Execution observability with distributed tracing
-- Additional integrations based on user demand (Google Sheets, Slack)
-- Org-level data isolation audit with row-level security verification
-- Multi-tenant cross-query prevention tests
+- Shopify OAuth integration and product catalog API
+- Product search tool for AI agents
+- WhatsApp multi-product messages and interactive buttons
+- Cart state in conversation memory
+- Cart abandonment recovery templates
 
-**Addresses:** UX pitfalls, enterprise needs, scaling preparation
-**Avoids:** Over-engineering version diff (simple restore sufficient)
+**Addresses features:**
+- Catalog integration (must-have)
+- WhatsApp commerce nodes (should-have)
+- Commerce templates - cart abandonment (should-have)
 
-**Research needs:** None — standard patterns for versioning/approvals
+**Avoids pitfalls:**
+- Simplified product discovery (curated recommendations, not full storefront)
+- Session-based cart (not persistent database)
+- Template messages for business-initiated follow-ups
+
+**Complexity:** Medium-High - New OAuth integration, WhatsApp API extensions
+
+### Phase 5: Advanced Knowledge Sources
+**Rationale:** Foundation from Phase 1 must be stable. These are enhancements, not core functionality.
+
+**Delivers:**
+- API/database connector patterns
+- Cached vs real-time data strategies
+- Web crawler (Crawly integration)
+- Scheduled refresh jobs via Oban
+- Multi-source fusion with attribution
+
+**Addresses features:**
+- Multi-source knowledge (should-have)
+- Source attribution (should-have)
+
+**Avoids pitfalls:**
+- Rate limiting and robots.txt respect
+- Content sanitization for crawled data
+- Quota enforcement per organization
+
+**Complexity:** High - New integrations, legal considerations, infrastructure scaling
+
+### Phase 6: CRM Templates & Integrations
+**Rationale:** Low complexity, high value for lead-to-sale workflows. Can be built alongside any phase.
+
+**Delivers:**
+- HubSpot credential type and HTTP templates
+- Salesforce credential type and HTTP templates
+- AI Extract patterns for lead data structuring
+- Lead-to-CRM workflow templates
+
+**Addresses features:**
+- CRM templates (should-have)
+
+**Avoids pitfalls:**
+- One-way push, not bidirectional sync
+- HTTP-based, no heavy SDKs
+
+**Complexity:** Low - HTTP templates, existing patterns
 
 ### Phase Ordering Rationale
 
-- **Foundation first:** Security fixes and graph traversal are non-negotiable prerequisites. Cannot build on unstable foundation.
-- **Nodes before agents:** Complete core processors before agentic features. Users need working parse_json/loop before AI can use them as tools.
-- **MCP before agents:** AgentLoop requires external tools from MCP servers. Clean dependency chain.
-- **Documents after agents:** RAG is valuable but not blocking agentic execution. Can ship agents first.
-- **Code execution isolated:** Highest security risk, implement after agentic patterns proven. Lua sandbox is well-bounded.
-- **Polish deferred:** Test mode, versioning, approvals are refinements after core validated with users.
+**Dependency chain:**
+```
+Phase 1 (Knowledge) ─────────────────────────────────────┐
+     │                                                    │
+     └──> Phase 3 (NL Builder)                           │
+              └──> Can use knowledge catalog              │
+                                                          │
+Phase 2 (Payment Links) ──────────────────────────────┐  │
+     │                                                 │  │
+     └──> Phase 4 (Catalog & WhatsApp)                │  │
+              └──> Builds on payment infrastructure   │  │
+                                                       │  │
+Phase 1 + Phase 2 ────────────────────────────────────┴──┴──> Phase 5 (Advanced Sources)
+                                                                     └──> API connectors
+                                                                     └──> Web crawlers
 
-**Architecture cohesion:**
-- Phase 1 enables all subsequent phases (registry, validation, hardening)
-- Phase 2-3 are parallel-eligible (nodes and MCP independent)
-- Phase 4 depends on 1+2+3 (agents need hardened foundation, complete nodes, MCP tools)
-- Phase 5-6 can run parallel (documents and code independent)
-- Phase 7 requires user feedback from 1-6 (polish based on usage patterns)
+Phase 6 (CRM) ──> Independent, can run anytime
+```
+
+**Parallel opportunities:**
+- Phase 1 and Phase 2 can be developed simultaneously (different codebases)
+- Phase 6 can be built alongside any phase (low complexity, independent)
+- Phase 3 can start once workflow schema is stable (doesn't need Phase 1/2 complete)
+
+**Risk mitigation:**
+- Early phases (1-2) deliver immediate value independently
+- Each phase is production-ready on completion (no dependencies on future phases)
+- Deferring complex features (GraphRAG, Stripe Connect, native payments) reduces scope risk
 
 ### Research Flags
 
-**Phases likely needing deeper research:**
-- **Phase 4 (Agentic Loop):** ReAct pattern tuning, cost optimization strategies, conversation window management at scale — recommend `/gsd:research-phase` for agentic execution patterns
-- **Phase 3 (MCP Integration):** Server-specific integration patterns if connecting to complex MCP servers (e.g., Claude Desktop, custom enterprise servers) — recommend research-phase for non-trivial servers
+**Phases needing deeper research during planning:**
+- **Phase 5 (Advanced Sources)** - Web crawler legal/ethical considerations, API connector security patterns, multi-source ranking strategies
+- **Phase 4 (Catalog Integration)** - Shopify API rate limits, catalog size optimization, product recommendation algorithms
 
 **Phases with standard patterns (skip research-phase):**
-- **Phase 1 (Foundation):** Standard Elixir patterns, existing codebase fixes
-- **Phase 2 (Core Nodes):** Well-documented node processor patterns already established
-- **Phase 5 (Documents):** AWS SDK integration is standard HTTP client work
-- **Phase 6 (Code Execution):** Lua sandbox usage documented by TV Labs
-- **Phase 7 (Polish):** Versioning, approvals, testing are established patterns
+- **Phase 2 (Payment Links)** - Well-documented Stripe API, straightforward HTTP integration
+- **Phase 6 (CRM Templates)** - Standard REST API patterns, existing HTTP node templates applicable
+- **Phase 3 (NL Builder)** - LLM structured outputs well-documented, competitors provide clear patterns
+
+**Validation checkpoints:**
+- After Phase 1: Verify chunking strategy retrieval accuracy (test with real documents)
+- After Phase 2: Validate payment conversion rates (A/B test Payment Links vs alternatives)
+- After Phase 3: Measure NL builder success rate (how often workflows run without manual fixes)
+- After Phase 4: Test cart abandonment recovery lift (WhatsApp vs email baseline)
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | MEDIUM | MCP ecosystem is young (libraries exist but relatively new); LLM/document/sandbox recommendations are HIGH confidence based on production usage |
-| Features | MEDIUM-HIGH | Strong competitor analysis and clear table stakes vs differentiators; some uncertainty on user adoption of agentic features |
-| Architecture | MEDIUM | Patterns are sound and proven (Behaviour+Registry, GenStateMachine, Oban workflows) but integration complexity is real; MCP client-per-server pattern is recommended but not widely documented |
-| Pitfalls | HIGH | Multiple verified CVEs and security disclosures provide concrete examples; mitigation strategies are clear and actionable |
+| Competitive gaps | HIGH | Multiple sources, user reviews, official competitor docs |
+| Knowledge architecture | MEDIUM-HIGH | pgvector proven, RAG patterns well-documented, chunking strategies validated in research |
+| Commerce patterns | MEDIUM-HIGH | Stripe official docs, WhatsApp API specs, validated success metrics from vendors |
+| NL builder feasibility | MEDIUM-HIGH | Competitor implementations exist (n8n, Zapier), LLM structured outputs proven |
+| Stack additions | HIGH | All libraries actively maintained, Elixir ecosystem mature |
+| Phase dependencies | MEDIUM | Based on architectural analysis, may need adjustment in practice |
+| Pricing strategy | MEDIUM | Competitive research solid, but market validation needed |
+| Security mitigations | HIGH | OWASP guidelines, AWS security docs, established patterns |
 
-**Overall confidence:** MEDIUM
+**Overall confidence:** MEDIUM-HIGH
+
+The research provides solid foundation for v2.0 roadmap. Core technologies are proven, competitor weaknesses are validated, and architectural patterns leverage existing infrastructure. Primary uncertainty is in optimal phase ordering and feature prioritization - these will become clearer during requirements definition.
 
 ### Gaps to Address
 
-**MCP protocol evolution:**
-- Research covers 2025-03-26 spec; newest 2025-11-25 spec adds tasks (async call-now-fetch-later) and enhanced authorization
-- Current Elixir SDKs likely adding support Q1 2026
-- **Handling:** Implement with 2025-03-26, design for protocol evolution (versioned client support)
+**During planning:**
+- **Embedding model evaluation** - Research recommends OpenAI text-embedding-3-small (existing), but should evaluate Cohere, local models for cost/performance during Phase 1 planning
+- **Chunking implementation details** - Semantic vs fixed-size tradeoffs need validation with real document corpus
+- **WhatsApp Flows vs AI conversation** - Research leans toward AI conversation, but complex forms might benefit from Flows (validate during Phase 4)
+- **GraphRAG deferral decision** - Deferred to v2.1+, but should track if simple hybrid search is insufficient
 
-**Agentic pattern tuning:**
-- ReAct is well-documented but optimal iteration limits, tool selection strategies, and context window management are deployment-specific
-- **Handling:** Start conservative (max 10 iterations, aggressive pruning), tune based on real usage patterns in Phase 4
+**During execution:**
+- **Knowledge base quotas** - Define storage limits per organization tier (not researched)
+- **NL builder cost management** - LLM API costs for iterative refinement (need usage estimates)
+- **Shopify catalog size optimization** - How to handle 10K+ product catalogs in memory
+- **Payment Link vs Checkout Session** - When to recommend which approach (needs decision tree)
 
-**Integration breadth vs depth:**
-- Research recommends starting with 10-20 integrations vs competitors' thousands
-- **Handling:** Validate with users which integrations actually matter, build on demand rather than speculatively
-
-**Multi-tenant isolation verification:**
-- Architecture includes isolation but CONCERNS.md notes missing audit
-- **Handling:** Phase 7 includes row-level security verification and cross-tenant query prevention tests
-
-**Cost modeling uncertainty:**
-- Token costs and agentic loop budgets depend on user workflows (unpredictable)
-- **Handling:** Implement hard caps from day one, provide cost estimation before execution, gather real usage data to tune
-
-**Lua vs Elixir for code nodes:**
-- Trade-off: Lua is safer but users write different syntax
-- **Handling:** Non-developer audience won't know the difference; Lua's simplicity may be benefit; monitor user feedback
+**Competitive monitoring:**
+- n8n AI workflow builder maturation (beta to GA timeline)
+- Make.com Maia feature evolution (launched April 2025, evolving rapidly)
+- Zapier pricing changes (per-message model introduced July 2025, may affect strategy)
 
 ## Sources
 
-### Primary (HIGH confidence)
-- MCP Specification 2025-11-25 — protocol requirements, lifecycle, tool discovery
-- Anthropic: Building Effective Agents — authoritative agentic pattern research
-- AWS Textract Hex Docs — verified Elixir SDK functionality
-- Anubis MCP GitHub — active library, supports 2025-03-26 spec
-- lua on Hex.pm — TV Labs production usage, 233K downloads
-- n8n CVE disclosures (2025-68613, 2026-21858, 2025-68668) — verified code injection vulnerabilities
-- HiddenLayer MCP Security Research — tool name collision and typosquatting analysis
-- Temporal Error Handling — distributed system failure patterns
-- AWS SaaS Architecture Whitepapers — tenant isolation strategies
+### Competitive Analysis (HIGH confidence)
+- [n8n Official Features](https://n8n.io/) - Product capabilities, AI nodes, RAG templates
+- [n8n RAG Documentation](https://n8n.io/rag/) - RAG implementation patterns
+- [Zapier Pricing](https://zapier.com/pricing) - Per-task pricing model
+- [Make Features](https://www.make.com/en) - Platform capabilities
+- [Flowise Documentation](https://docs.flowiseai.com) - Open source LLM workflow builder
+- [Langflow Documentation](https://www.langflow.org/) - Visual LLM workflow builder
+- [n8n G2 Reviews](https://www.g2.com/products/n8n/reviews) - User feedback on pain points
+- [n8n Community Forum](https://community.n8n.io/) - Production issues, AI agent failures
+- [Zapier Capterra Reviews](https://www.capterra.com/p/130182/Zapier/reviews/) - Pricing complaints
+- [Zapier Trustpilot Reviews](https://www.trustpilot.com/review/zapier.com) - Reliability incidents
+- [Make Capterra Reviews](https://www.capterra.com/p/154278/Integromat/reviews/) - Learning curve feedback
 
-### Secondary (MEDIUM confidence)
-- n8n, Zapier, Make, Langflow, Flowise feature documentation — competitor capabilities
-- Hatchworks n8n Guide 2026, Vellum Agentic Workflows Guide — market research
-- Oban Pro Agentic Workflows article — Elixir-specific patterns
-- Sequin Mini-Elixir blog — code execution sandbox evaluation
-- Deloitte Agentic AI Strategy 2026 — market trends and cost projections
-- Nearform MCP Implementation Tips — practical integration advice
+### Knowledge Infrastructure (MEDIUM-HIGH confidence)
+- [RAG in 2026: A Practical Blueprint](https://dev.to/suraj_khaitan_f893c243958/-rag-in-2026-a-practical-blueprint-for-retrieval-augmented-generation-16pp) - Architecture patterns
+- [The Ultimate RAG Blueprint](https://langwatch.ai/blog/the-ultimate-rag-blueprint-everything-you-need-to-know-about-rag-in-2025-2026) - Chunking, hybrid search
+- [How to Build RAG at Scale](https://www.infoworld.com/article/4108159/how-to-build-rag-at-scale.html) - Production considerations
+- [Hybrid Search in PostgreSQL](https://www.paradedb.com/blog/hybrid-search-in-postgresql-the-missing-manual) - ParadeDB approach
+- [pg_textsearch BM25](https://www.tigerdata.com/blog/introducing-pg_textsearch-true-bm25-ranking-hybrid-retrieval-postgres) - Tiger Data extension
+- [Crawly Documentation](https://hexdocs.pm/crawly/Crawly.html) - Elixir web crawler
+- [OWASP LLM Prompt Injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) - Security guidelines
 
-### Tertiary (LOW confidence)
-- Skywork Agentic AI Workflow Patterns 2025 — pattern catalog, needs validation
-- Nanonets OCR API Benchmark — OCR comparison, vendor-biased
+### Conversational Commerce (MEDIUM-HIGH confidence)
+- [WhatsApp Business Platform](https://business.whatsapp.com/products/business-platform) - Official capabilities
+- [WhatsApp Commerce Trends 2025](https://www.interakt.shop/whatsapp-business-api/whatsapp-commerce-trends-2025/) - Market growth, patterns
+- [Stripe Payment Links API](https://docs.stripe.com/payment-links/api) - Official documentation
+- [Stripe Payment Link Create](https://docs.stripe.com/api/payment-link/create) - API reference
+- [WhatsApp Flows Guide](https://www.wuseller.com/blog/whatsapp-flows-in-2025-what-they-are-and-12-high-converting-use-cases/) - Interactive forms
+- [WhatsApp Abandoned Cart Recovery](https://m.aisensy.com/blog/recover-abandoned-carts-with-whatsapp/) - 25-40% recovery rates
+- [Lead Generation Chatbot Guide](https://www.salesforce.com/marketing/lead-generation-guide/chatbot/) - BANT qualification patterns
 
-### Project-Specific
-- .planning/codebase/CONCERNS.md — existing codebase audit identifying credential decryption issues, missing node processors, incomplete graph logic (HIGH confidence internal source)
+### Natural Language Builder (MEDIUM-HIGH confidence)
+- [n8n AI Workflow Builder Documentation](https://docs.n8n.io/advanced-ai/ai-workflow-builder/) - Competitor implementation
+- [Zapier Natural Language Zap Generation](https://help.zapier.com/hc/en-us/articles/15705185924621-Generate-Zap-outlines-using-natural-language-and-the-power-of-AI-Beta) - Outline generation approach
+- [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs) - JSON schema constraints
+- [Make.com AI Agents](https://www.make.com/en/ai-agents) - Maia launch details
+- [Context Engineering Guide](https://www.promptingguide.ai/guides/context-engineering-guide) - LLM prompting patterns
+- [Human Feedback in Agentic AI](https://www.analyticsvidhya.com/blog/2025/08/human-feedback-in-agentic-ai/) - Validation patterns
+
+### Market Analysis (MEDIUM confidence)
+- [AI Workflow Automation Trends 2026](https://kissflow.com/workflow/7-workflow-automation-trends-every-it-leader-must-watch-in-2025/) - Natural language interfaces
+- [No-Code AI Agent Builders](https://www.lindy.ai/blog/no-code-ai-agent-builder) - Market positioning
+- [Best AI Workflow Automation Tools 2026](https://www.gumloop.com/blog/best-ai-workflow-automation-tools) - Competitive landscape
+- [RAG Market Size and Growth](https://appinventiv.com/blog/rag-integration-process-and-cost/) - 1,250x cost savings vs full context
 
 ---
-*Research completed: 2026-01-22*
+*Research completed: 2026-01-25*
 *Ready for roadmap: yes*
