@@ -10,27 +10,27 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 10 of 17 (Knowledge Foundation)
-Plan: 3 of 5 in current phase
+Plan: 4 of 5 in current phase
 Status: In progress
-Last activity: 2026-01-25 — Completed 10-01-PLAN.md (Data Layer)
+Last activity: 2026-01-25 — Completed 10-04-PLAN.md (Document Processing Pipeline)
 
-Progress: [██░░░░░░░░] ~10%
+Progress: [███░░░░░░░] ~12%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3 (v2.0) (10-01, 10-02, 10-03)
-- Average duration: 3.25 min
-- Total execution time: 0.16 hours
+- Total plans completed: 4 (v2.0) (10-01, 10-02, 10-03, 10-04)
+- Average duration: 3 min
+- Total execution time: 0.2 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 10-knowledge-foundation | 3 | 13 min | 4.3 min |
+| 10-knowledge-foundation | 4 | 15 min | 3.75 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min (10-01), 3 min (10-02), 3 min (10-03)
+- Last 5 plans: 4 min (10-01), 3 min (10-02), 3 min (10-03), 2 min (10-04)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -50,6 +50,9 @@ Recent decisions affecting current work:
 - [10-03]: Separator hierarchy: paragraph > line > sentence > word > char
 - [10-01]: Status-based processing pipeline: uploading -> extracting_text -> chunking -> embedding -> ready
 - [10-01]: Cascade delete from knowledge_sources to chunks for cleanup simplicity
+- [10-04]: Use extractous_ex (Rust Tika wrapper) for robust document extraction
+- [10-04]: 500K char max extraction limit to prevent memory issues
+- [10-04]: Capture processing errors on KnowledgeSource for user visibility
 
 ### Pending Todos
 
@@ -61,8 +64,8 @@ Pre-existing test failures (5) in web controller tests — carried forward from 
 
 ## Session Continuity
 
-Last session: 2026-01-25T14:24:33Z
-Stopped at: Completed 10-01-PLAN.md (Data Layer)
+Last session: 2026-01-25T14:30:01Z
+Stopped at: Completed 10-04-PLAN.md (Document Processing Pipeline)
 Resume file: None
 
 ---
