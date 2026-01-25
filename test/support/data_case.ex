@@ -24,6 +24,7 @@ defmodule Agentic.DataCase do
       import Ecto.Changeset
       import Ecto.Query
       import Agentic.DataCase
+      import Agentic.Factory
     end
   end
 
