@@ -90,7 +90,11 @@ defmodule Agentic.MixProject do
       # Twilio SMS integration
       {:ex_twilio, "~> 0.10"},
       # Slack integration
-      {:slack_elixir, "~> 1.2"}
+      {:slack_elixir, "~> 1.2"},
+      # Testing utilities
+      {:mox, "~> 1.2", only: :test},
+      {:bypass, "~> 2.1", only: :test},
+      {:ex_machina, "~> 2.8", only: [:dev, :test]}
     ]
   end
 

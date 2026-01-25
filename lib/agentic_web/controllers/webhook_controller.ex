@@ -102,6 +102,12 @@ defmodule AgenticWeb.WebhookController do
     end
   end
 
+  defp handle_webhook(conn, _integration, _params) do
+    conn
+    |> put_status(:ok)
+    |> json(%{status: "received"})
+  end
+
   # Verify optional webhook secret for internal HTTP webhooks
   defp verify_internal_signature(conn, integration) do
     webhook_secret = get_in(integration.config, ["webhook_secret"])
@@ -152,12 +158,6 @@ defmodule AgenticWeb.WebhookController do
     end
 
     :ok
-  end
-
-  defp handle_webhook(conn, _integration, _params) do
-    conn
-    |> put_status(:ok)
-    |> json(%{status: "received"})
   end
 
   @doc """
