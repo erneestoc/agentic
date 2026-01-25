@@ -5,51 +5,26 @@
 See: .planning/PROJECT.md (updated 2026-01-25)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** v1.0 SHIPPED — Planning next milestone
+**Current focus:** v2.0 AI-Native Commerce & Knowledge — Researching
 
 ## Current Position
 
-Phase: 9 of 9 (Security & Testing) — MILESTONE COMPLETE
-Plan: All plans complete
-Status: v1.0 shipped
-Last activity: 2026-01-25 — v1.0 milestone archived
+Phase: Not started (defining requirements)
+Plan: —
+Status: Researching domain ecosystem
+Last activity: 2026-01-25 — Milestone v2.0 started
 
-Progress: [██████████] 100% (30/30 plans) — v1.0 MVP shipped
+Progress: [░░░░░░░░░░] 0% — Milestone initialized
 
 ## Milestone Summary
 
-**v1.0 MVP** shipped 2026-01-25
+**v2.0 AI-Native Commerce & Knowledge** (in progress)
 
-- 9 phases, 30 plans, ~92 tasks
-- 26 requirements satisfied
-- 173 files, ~349K LOC Elixir
-- 3 days development time
-
-Archives:
-- `.planning/milestones/v1.0-ROADMAP.md`
-- `.planning/milestones/v1.0-REQUIREMENTS.md`
-- `.planning/milestones/v1.0-MILESTONE-AUDIT.md`
-
-## Performance Metrics
-
-**Velocity:**
-- Total plans completed: 30
-- Average duration: 2.8min
-- Total execution time: ~92.5min
-
-**By Phase:**
-
-| Phase | Plans | Total | Avg/Plan |
-|-------|-------|-------|----------|
-| 01-foundation-hardening | 3 | 9min | 3min |
-| 02-core-control-nodes | 3 | 8min | 2.7min |
-| 03-ai-nodes | 3 | 5min | 1.7min |
-| 04-mcp-integration | 2 | 5min | 2.5min |
-| 05-agentic-execution | 4 | 14min | 3.5min |
-| 06-document-processing | 2 | 3min | 1.5min |
-| 07-communication-channels | 5 | 13min | 2.6min |
-| 08-user-experience | 6 | 20.5min | 3.4min |
-| 09-security-testing | 2 | 15min | 7.5min |
+Target features:
+- Knowledge infrastructure (multi-source: docs, APIs, web crawlers)
+- Conversational commerce with payment integration
+- Natural language workflow builder
+- Competitive gap closure (research-driven)
 
 ## Accumulated Context
 
@@ -63,16 +38,14 @@ None.
 
 ### Blockers/Concerns
 
-Pre-existing test failures (5) in web controller tests — unrelated to milestone work, carry forward to v2.
+Pre-existing test failures (5) in web controller tests — carried forward from v1.0.
 
 ## Session Continuity
 
 Last session: 2026-01-25
-Stopped at: v1.0 MILESTONE COMPLETE — archived and tagged
+Stopped at: Milestone v2.0 initialized, starting research
 Resume file: None
 
 ## Next Steps
 
-Start next milestone with `/gsd:new-milestone` (questioning → research → requirements → roadmap)
-
-Suggested `/clear` first for fresh context window.
+Complete research phase, then define requirements with `/gsd:new-milestone` continuation.

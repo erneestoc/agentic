@@ -67,21 +67,32 @@ Non-developers can build flexible, intelligent automation workflows through a vi
 
 <!-- Current scope. Building toward these for v2. -->
 
-**Enterprise Features**
+**v2.0: AI-Native Commerce & Knowledge**
+- [ ] Knowledge bases with multi-source ingestion (documents, APIs, web crawlers)
+- [ ] Knowledge-aware workflows (any node can query knowledge)
+- [ ] Conversational commerce flows (catalog → qualify → payment link)
+- [ ] Natural language workflow builder
+- [ ] Stripe/payment integration for transactional workflows
+- [ ] Competitive feature parity (research-driven gap closure)
+
+**Deferred (v2.1+)**
 - [ ] RBAC with granular permissions
 - [ ] Token usage tracking and budgets per organization
 - [ ] Audit logs for all workflow executions and changes
-
-**Advanced Nodes**
 - [ ] Code node with Lua sandbox for user-defined scripts
-
-**Additional Channels**
 - [ ] Telegram send/receive integration
-
-**Platform Expansion**
 - [ ] MCP server interface (expose workflows as MCP tools)
 - [ ] API for programmatic workflow management
-- [ ] Natural language workflow builder
+
+## Current Milestone: v2.0 AI-Native Commerce & Knowledge
+
+**Goal:** Build differentiated AI-native automation that competes with Zapier/n8n through knowledge-powered workflows, conversational commerce, and natural language building — research-driven to find and exploit competitive gaps.
+
+**Target features:**
+- Knowledge infrastructure (multi-source: docs, APIs, web crawlers)
+- Conversational commerce with payment integration
+- Natural language workflow builder (validates own platform)
+- Competitive gap closure based on research
 
 ### Out of Scope
 
@@ -137,4 +148,4 @@ Non-developers can build flexible, intelligent automation workflows through a vi
 | pgvector with HNSW index | Fast semantic similarity search | ✓ Good |
 
 ---
-*Last updated: 2026-01-25 after v1.0 milestone*
+*Last updated: 2026-01-25 after v2.0 milestone start*
