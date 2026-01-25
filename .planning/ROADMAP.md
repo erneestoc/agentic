@@ -39,7 +39,14 @@
 
 **Dependencies:** None (foundation phase)
 
-**Plans:** TBD
+**Plans:** 5 plans
+
+Plans:
+- [ ] 10-01-PLAN.md — Data models, migration, Knowledge context
+- [ ] 10-02-PLAN.md — TDD: Content sanitizer for prompt injection prevention
+- [ ] 10-03-PLAN.md — TDD: Recursive text chunker
+- [ ] 10-04-PLAN.md — Document processor worker with extraction/embedding
+- [ ] 10-05-PLAN.md — LiveView UI with upload, list, delete
 
 ---
 
@@ -193,7 +200,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 10. Knowledge Foundation | 0/TBD | Not started | - |
+| 10. Knowledge Foundation | 0/5 | Planned | - |
 | 11. Knowledge Workflow Integration | 0/TBD | Not started | - |
 | 12. Stripe Integration | 0/TBD | Not started | - |
 | 13. Commerce Agents | 0/TBD | Not started | - |
