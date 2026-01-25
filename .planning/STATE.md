@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-22)
 ## Current Position
 
 Phase: 9 of 9 (Security & Testing)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-01-23 — Phase 8 complete, verified
+Plan: 1 of TBD in current phase
+Status: In progress
+Last activity: 2026-01-24 — Completed 09-01-PLAN.md (test infrastructure)
 
-Progress: [█████████░] ~96% (27/28 plans estimated)
+Progress: [█████████░] ~96% (28/TBD plans)
 
 ## Performance Metrics
 
@@ -121,6 +121,8 @@ Recent decisions affecting current work:
 - Separate Executor module for direct workflow execution (testing vs Oban-based production)
 - Only external action nodes simulated in dry_run mode (AI nodes execute normally)
 - TestPanelComponent uses single update/2 function head with Map.has_key? checks
+- Add :adapter option to LLM.chat_with_config for test mocking
+- Use Map.has_key? for boolean edge condition evaluation (fixes false value bug)
 
 ### Pending Todos
 
@@ -138,6 +140,6 @@ Pre-existing test failures (5) in web controller tests - unrelated to foundation
 
 ## Session Continuity
 
-Last session: 2026-01-23
-Stopped at: Phase 8 complete, ready for Phase 9
+Last session: 2026-01-24
+Stopped at: Completed 09-01-PLAN.md
 Resume file: None
