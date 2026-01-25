@@ -120,6 +120,10 @@ defmodule AgenticWeb.Router do
       # Resources (usage/billing)
       live "/resources", ResourcesLive.Index, :index
 
+      # Knowledge Bases
+      live "/knowledge", KnowledgeLive.Index, :index
+      live "/knowledge/:id", KnowledgeLive.Show, :show
+
       # Dashboard
       live "/dashboard", DashboardLive.Index, :index
     end
