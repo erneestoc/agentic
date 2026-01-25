@@ -103,42 +103,42 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| KNOW-01 | TBD | Pending |
-| KNOW-02 | TBD | Pending |
-| KNOW-03 | TBD | Pending |
-| KNOW-04 | TBD | Pending |
-| KNOW-05 | TBD | Pending |
-| KNOW-06 | TBD | Pending |
-| KNOW-07 | TBD | Pending |
-| KNOW-08 | TBD | Pending |
-| KNOW-09 | TBD | Pending |
-| KNOW-10 | TBD | Pending |
-| KNOW-11 | TBD | Pending |
-| KNOW-12 | TBD | Pending |
-| KNOW-13 | TBD | Pending |
-| COMM-01 | TBD | Pending |
-| COMM-02 | TBD | Pending |
-| COMM-03 | TBD | Pending |
-| COMM-04 | TBD | Pending |
-| COMM-05 | TBD | Pending |
-| COMM-06 | TBD | Pending |
-| COMM-07 | TBD | Pending |
-| NLBLD-01 | TBD | Pending |
-| NLBLD-02 | TBD | Pending |
-| NLBLD-03 | TBD | Pending |
-| NLBLD-04 | TBD | Pending |
-| NLBLD-05 | TBD | Pending |
-| NLBLD-06 | TBD | Pending |
-| NLBLD-07 | TBD | Pending |
-| NLBLD-08 | TBD | Pending |
-| NLBLD-09 | TBD | Pending |
-| NLBLD-10 | TBD | Pending |
+| KNOW-01 | Phase 10 | Pending |
+| KNOW-02 | Phase 10 | Pending |
+| KNOW-03 | Phase 10 | Pending |
+| KNOW-04 | Phase 10 | Pending |
+| KNOW-05 | Phase 11 | Pending |
+| KNOW-06 | Phase 11 | Pending |
+| KNOW-07 | Phase 11 | Pending |
+| KNOW-08 | Phase 17 | Pending |
+| KNOW-09 | Phase 17 | Pending |
+| KNOW-10 | Phase 17 | Pending |
+| KNOW-11 | Phase 17 | Pending |
+| KNOW-12 | Phase 10 | Pending |
+| KNOW-13 | Phase 10 | Pending |
+| COMM-01 | Phase 12 | Pending |
+| COMM-02 | Phase 12 | Pending |
+| COMM-03 | Phase 12 | Pending |
+| COMM-04 | Phase 13 | Pending |
+| COMM-05 | Phase 13 | Pending |
+| COMM-06 | Phase 13 | Pending |
+| COMM-07 | Phase 13 | Pending |
+| NLBLD-01 | Phase 14 | Pending |
+| NLBLD-02 | Phase 14 | Pending |
+| NLBLD-03 | Phase 14 | Pending |
+| NLBLD-04 | Phase 15 | Pending |
+| NLBLD-05 | Phase 15 | Pending |
+| NLBLD-06 | Phase 15 | Pending |
+| NLBLD-07 | Phase 16 | Pending |
+| NLBLD-08 | Phase 16 | Pending |
+| NLBLD-09 | Phase 16 | Pending |
+| NLBLD-10 | Phase 16 | Pending |
 
 **Coverage:**
 - v2.0 requirements: 30 total
-- Mapped to phases: 0 (pending roadmap creation)
-- Unmapped: 30 ⚠️
+- Mapped to phases: 30
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-01-25*
-*Last updated: 2026-01-25 after initial definition*
+*Last updated: 2026-01-25 after roadmap creation*

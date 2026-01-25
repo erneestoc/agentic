@@ -1,0 +1,206 @@
+# Roadmap: Agentic v2.0
+
+**Milestone:** v2.0 AI-Native Commerce & Knowledge
+**Created:** 2026-01-25
+**Phases:** 8 (10-17)
+
+## Phase Overview
+
+| # | Phase | Goal | Requirements | Success Criteria |
+|---|-------|------|--------------|------------------|
+| 10 | Knowledge Foundation | Users can build knowledge bases from documents | KNOW-01, KNOW-02, KNOW-03, KNOW-04, KNOW-12, KNOW-13 | 4 criteria |
+| 11 | Knowledge Workflow Integration | Workflows can query knowledge with intelligent search | KNOW-05, KNOW-06, KNOW-07 | 3 criteria |
+| 12 | Stripe Integration | Users can accept payments through workflows | COMM-01, COMM-02, COMM-03 | 3 criteria |
+| 13 | Commerce Agents | AI agents can conduct commerce conversations | COMM-04, COMM-05, COMM-06, COMM-07 | 4 criteria |
+| 14 | NL Builder Core | Users can create workflows by describing them | NLBLD-01, NLBLD-02, NLBLD-03 | 3 criteria |
+| 15 | NL Builder Intelligence | Builder guides users through ambiguous decisions | NLBLD-04, NLBLD-05, NLBLD-06 | 3 criteria |
+| 16 | NL Builder Polish | Builder produces production-ready workflows | NLBLD-07, NLBLD-08, NLBLD-09, NLBLD-10 | 4 criteria |
+| 17 | Advanced Knowledge Sources | Users can connect APIs and web crawlers as knowledge | KNOW-08, KNOW-09, KNOW-10, KNOW-11 | 4 criteria |
+
+## Phase Details
+
+### Phase 10: Knowledge Foundation
+
+**Goal:** Users can build knowledge bases from documents with automatic processing and multi-tenant isolation.
+
+**Requirements:**
+- KNOW-01: User can upload documents (PDF, text, markdown) to a knowledge base
+- KNOW-02: System automatically chunks and embeds uploaded documents
+- KNOW-03: User can view list of knowledge sources and their status
+- KNOW-04: User can delete a knowledge source and its indexed content
+- KNOW-12: Knowledge sources are org-scoped (multi-tenant isolation)
+- KNOW-13: System sanitizes ingested content to prevent prompt injection
+
+**Success Criteria:**
+1. User can upload a PDF and see it appear in knowledge sources list with "processing" then "ready" status
+2. User can view all knowledge sources for their organization and see document count, chunk count, last updated
+3. User can delete a knowledge source and confirm all indexed content is removed
+4. User in one organization cannot see or access knowledge sources from another organization
+
+**Dependencies:** None (foundation phase)
+
+**Plans:** TBD
+
+---
+
+### Phase 11: Knowledge Workflow Integration
+
+**Goal:** Workflows can query knowledge bases with intelligent hybrid search and source attribution.
+
+**Requirements:**
+- KNOW-05: Workflow can query knowledge base with semantic search
+- KNOW-06: Knowledge query returns relevant chunks with source attribution
+- KNOW-07: System supports hybrid search (semantic + keyword) for knowledge queries
+
+**Success Criteria:**
+1. User can add a "Knowledge Query" node to a workflow and configure it to search a specific knowledge base
+2. Knowledge query results include the source document name and chunk location for each result
+3. User can choose between semantic-only, keyword-only, or hybrid search modes in node configuration
+
+**Dependencies:** Phase 10
+
+**Plans:** TBD
+
+---
+
+### Phase 12: Stripe Integration
+
+**Goal:** Users can accept payments through workflows using Stripe Payment Links and webhooks.
+
+**Requirements:**
+- COMM-01: User can store Stripe API credentials securely
+- COMM-02: Workflow can create Stripe Payment Links with line items and metadata
+- COMM-03: Webhook trigger fires when Stripe checkout.session.completed
+
+**Success Criteria:**
+1. User can add Stripe credentials and see them in the credentials list with masked API key
+2. User can configure a node to create a Payment Link with price, quantity, and metadata and receive a checkout URL
+3. Workflow triggers automatically when a Stripe checkout completes, receiving payment details in trigger context
+
+**Dependencies:** None (can parallel with Phase 10-11)
+
+**Plans:** TBD
+
+---
+
+### Phase 13: Commerce Agents
+
+**Goal:** AI agents can conduct commerce conversations including payment creation and order inquiries.
+
+**Requirements:**
+- COMM-04: AI agent can call create_payment_link tool during conversation
+- COMM-05: AI agent can check order status via API tools
+- COMM-06: User can create lead qualification workflows with BANT extraction
+- COMM-07: AI Extract node structures lead data from conversation history
+
+**Success Criteria:**
+1. AI agent can generate and share a payment link during natural conversation when user is ready to purchase
+2. AI agent can retrieve and report order/payment status when user asks about their order
+3. User can create a workflow that extracts Budget, Authority, Need, Timeline from conversation transcripts
+4. AI Extract node outputs structured JSON with lead qualification fields from unstructured conversation text
+
+**Dependencies:** Phase 12
+
+**Plans:** TBD
+
+---
+
+### Phase 14: NL Builder Core
+
+**Goal:** Users can create workflows by describing them in natural language and see the result in the visual editor.
+
+**Requirements:**
+- NLBLD-01: User can describe a workflow in natural language
+- NLBLD-02: System generates valid workflow JSON from natural language description
+- NLBLD-03: Generated workflow appears in visual editor for validation
+
+**Success Criteria:**
+1. User can type a workflow description like "When I receive an email, summarize it and send to Slack" into a chat interface
+2. System generates a complete workflow with correct node types, connections, and basic configuration
+3. Generated workflow appears in the visual editor where user can view, modify, and save it
+
+**Dependencies:** None (needs stable workflow schema, which exists from v1.0)
+
+**Plans:** TBD
+
+---
+
+### Phase 15: NL Builder Intelligence
+
+**Goal:** Builder guides users through ambiguous decisions with clarifying questions and options.
+
+**Requirements:**
+- NLBLD-04: Builder asks clarifying questions when intent is ambiguous
+- NLBLD-05: Builder offers multiple options (like a wizard) for unclear decisions
+- NLBLD-06: User can refine workflow through multi-turn conversation
+
+**Success Criteria:**
+1. When user says "notify me when something happens", builder asks what event and notification channel they want
+2. When user describes a workflow that could use email or Slack, builder presents both options with tradeoffs
+3. User can say "add error handling" or "change the trigger to webhook" and see the workflow update accordingly
+
+**Dependencies:** Phase 14
+
+**Plans:** TBD
+
+---
+
+### Phase 16: NL Builder Polish
+
+**Goal:** Builder produces production-ready workflows with validation, integration awareness, and clear explanations.
+
+**Requirements:**
+- NLBLD-07: Builder shows available integrations and suggests relevant ones
+- NLBLD-08: Builder explains what was generated and why
+- NLBLD-09: Builder validates generated workflow before presenting (node types, edges, configs)
+- NLBLD-10: Generated workflows can be saved and executed like manually-built ones
+
+**Success Criteria:**
+1. Builder shows which integrations are configured and suggests "You could use Slack since you have it connected" when relevant
+2. After generating, builder explains "I created a webhook trigger that sends to your AI assistant, which then posts to Slack because..."
+3. Builder catches invalid workflows (missing required config, disconnected nodes) before showing to user
+4. User can click "Save and Enable" on a generated workflow and it executes on the next trigger
+
+**Dependencies:** Phase 15
+
+**Plans:** TBD
+
+---
+
+### Phase 17: Advanced Knowledge Sources
+
+**Goal:** Users can connect APIs and web crawlers as knowledge sources with caching and responsible crawling.
+
+**Requirements:**
+- KNOW-08: User can connect an API endpoint as a knowledge source
+- KNOW-09: System caches API responses with configurable TTL
+- KNOW-10: User can configure a web crawler to index external URLs
+- KNOW-11: Web crawler respects robots.txt and rate limits
+
+**Success Criteria:**
+1. User can add an API endpoint URL and see its response data indexed as searchable knowledge
+2. User can configure cache TTL and see "cached" vs "live" status, with manual refresh option
+3. User can specify a starting URL and crawl depth, then see discovered pages listed as knowledge sources
+4. Crawler skips URLs disallowed by robots.txt and pauses between requests to respect rate limits
+
+**Dependencies:** Phase 11
+
+**Plans:** TBD
+
+---
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 10. Knowledge Foundation | 0/TBD | Not started | - |
+| 11. Knowledge Workflow Integration | 0/TBD | Not started | - |
+| 12. Stripe Integration | 0/TBD | Not started | - |
+| 13. Commerce Agents | 0/TBD | Not started | - |
+| 14. NL Builder Core | 0/TBD | Not started | - |
+| 15. NL Builder Intelligence | 0/TBD | Not started | - |
+| 16. NL Builder Polish | 0/TBD | Not started | - |
+| 17. Advanced Knowledge Sources | 0/TBD | Not started | - |
+
+---
+*Roadmap created: 2026-01-25*
