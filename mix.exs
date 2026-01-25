@@ -11,7 +11,11 @@ defmodule Agentic.MixProject do
       aliases: aliases(),
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader]
+      listeners: [Phoenix.CodeReloader],
+      dialyzer: [
+        plt_local_path: "priv/plts",
+        plt_core_path: "priv/plts"
+      ]
     ]
   end
 
@@ -94,7 +98,10 @@ defmodule Agentic.MixProject do
       # Testing utilities
       {:mox, "~> 1.2", only: :test},
       {:bypass, "~> 2.1", only: :test},
-      {:ex_machina, "~> 2.8", only: [:dev, :test]}
+      {:ex_machina, "~> 2.8", only: [:dev, :test]},
+      # Code quality
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
     ]
   end
 
