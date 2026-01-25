@@ -81,7 +81,8 @@ config :agentic, Oban,
     workflows: 5,
     integrations: 5,
     llm: 10,
-    proactive: 3
+    proactive: 3,
+    knowledge: 3
   ]
 
 # Import environment specific config. This must remain at the bottom

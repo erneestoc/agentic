@@ -91,6 +91,8 @@ defmodule Agentic.MixProject do
       {:hermes_mcp, "~> 0.14.1"},
       # Vector similarity search with PostgreSQL
       {:pgvector, "~> 0.3.0"},
+      # Document text extraction (PDF, text, markdown)
+      {:extractous_ex, "~> 0.1.0"},
       # Twilio SMS integration
       {:ex_twilio, "~> 0.10"},
       # Slack integration
