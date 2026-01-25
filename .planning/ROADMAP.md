@@ -20,7 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 6: Document Processing** - Add OCR and PDF text extraction capabilities
 - [x] **Phase 7: Communication Channels** - Complete webhook, email, Slack, SMS integrations
 - [x] **Phase 8: User Experience** - Polish node UX, add templates, testing, versioning
-- [ ] **Phase 9: Security & Testing** - Comprehensive test coverage for critical paths
+- [x] **Phase 9: Security & Testing** - Comprehensive test coverage for critical paths
 
 ## Phase Details
 
@@ -166,8 +166,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 09-01-PLAN.md - Test infrastructure + workflow execution tests (SEC-03)
-- [ ] 09-02-PLAN.md - Conversation server tests + CI configuration (SEC-04)
+- [x] 09-01-PLAN.md - Test infrastructure + workflow execution tests (SEC-03)
+- [x] 09-02-PLAN.md - Conversation server tests + CI configuration (SEC-04)
 
 ## Progress
 
@@ -185,8 +185,8 @@ Note: Phases 2, 3, 4, 6 can run in parallel after Phase 1 (independent work stre
 | 6. Document Processing | 2/2 | Complete | 2026-01-23 |
 | 7. Communication Channels | 5/5 | Complete | 2026-01-23 |
 | 8. User Experience | 6/6 | Complete | 2026-01-23 |
-| 9. Security & Testing | 0/2 | Not started | - |
+| 9. Security & Testing | 2/2 | Complete | 2026-01-24 |
 
 ---
 *Roadmap created: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 8 completion*
+*Last updated: 2026-01-24 after Phase 9 completion — MILESTONE COMPLETE*

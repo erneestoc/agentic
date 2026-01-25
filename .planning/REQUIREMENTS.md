@@ -45,8 +45,8 @@ Requirements for production-ready release. Each maps to roadmap phases.
 
 - [x] **SEC-01**: All database queries are properly scoped to organization (audit complete)
 - [x] **SEC-02**: Credential decryption failures raise errors instead of silent fallback
-- [ ] **SEC-03**: Workflow execution paths have integration test coverage
-- [ ] **SEC-04**: Conversation server state machine has test coverage
+- [x] **SEC-03**: Workflow execution paths have integration test coverage
+- [x] **SEC-04**: Conversation server state machine has test coverage
 
 ## v2 Requirements
 
@@ -114,8 +114,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AGNT-04 | Phase 5 | Complete |
 | SEC-01 | Phase 1 | Complete |
 | SEC-02 | Phase 1 | Complete |
-| SEC-03 | Phase 9 | Pending |
-| SEC-04 | Phase 9 | Pending |
+| SEC-03 | Phase 9 | Complete |
+| SEC-04 | Phase 9 | Complete |
 
 **Coverage:**
 - v1 requirements: 26 total
@@ -124,4 +124,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-22*
-*Last updated: 2026-01-23 after Phase 8 completion*
+*Last updated: 2026-01-24 after Phase 9 completion — ALL v1 REQUIREMENTS COMPLETE*
