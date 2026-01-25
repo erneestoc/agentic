@@ -39,7 +39,7 @@
 
 **Dependencies:** None (foundation phase)
 
-**Plans:** 5 plans
+**Plans:** 6 plans
 
 Plans:
 - [x] 10-01-PLAN.md — Data models, migration, Knowledge context
@@ -47,6 +47,7 @@ Plans:
 - [x] 10-03-PLAN.md — TDD: Recursive text chunker
 - [x] 10-04-PLAN.md — Document processor worker with extraction/embedding
 - [x] 10-05-PLAN.md — LiveView UI with upload, list, delete
+- [ ] 10-06-PLAN.md — Gap closure: Fix multi-tenant security in getters
 
 ---
 
@@ -200,7 +201,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 10. Knowledge Foundation | 5/5 | Complete | 2026-01-25 |
+| 10. Knowledge Foundation | 5/6 | Gap closure needed | - |
 | 11. Knowledge Workflow Integration | 0/TBD | Not started | - |
 | 12. Stripe Integration | 0/TBD | Not started | - |
 | 13. Commerce Agents | 0/TBD | Not started | - |
