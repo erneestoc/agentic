@@ -32,9 +32,13 @@ defmodule Agentic.LLM do
 
   @doc """
   Sends a chat request with explicit config (for testing or direct usage).
+
+  ## Options
+    - :adapter - Override the adapter module (useful for testing with Mox)
   """
   def chat_with_config(provider, config, messages, options \\ []) do
-    adapter = get_adapter(provider)
+    {adapter, options} = Keyword.pop(options, :adapter)
+    adapter = adapter || get_adapter(provider)
     adapter.chat(config, messages, options)
   end
 

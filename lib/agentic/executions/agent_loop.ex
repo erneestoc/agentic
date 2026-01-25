@@ -181,7 +181,7 @@ defmodule Agentic.Executions.AgentLoop do
           |> maybe_add_tools(llm_tools)
           |> maybe_add_max_tokens(agent.max_tokens)
 
-        case call_llm(agent, messages, llm_opts) do
+        case call_llm(agent, messages, llm_opts, opts) do
           {:ok, response} ->
             # Track tokens and increment iteration
             tracker =
@@ -327,9 +327,16 @@ defmodule Agentic.Executions.AgentLoop do
     {:ok, result}
   end
 
-  defp call_llm(agent, messages, opts) do
+  defp call_llm(agent, messages, opts, state_opts) do
     # Build config from agent
     config = build_llm_config(agent)
+
+    # Pass through adapter option if present (for testing)
+    opts = case Keyword.get(state_opts, :adapter) do
+      nil -> opts
+      adapter -> Keyword.put(opts, :adapter, adapter)
+    end
+
     LLM.chat_with_config(agent.model_provider, config, messages, opts)
   end
 
