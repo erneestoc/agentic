@@ -163,11 +163,11 @@ Plans:
   1. Integration tests cover workflow execution paths including success, failure, and timeout scenarios
   2. Conversation server state machine transitions are validated by unit tests
   3. All tests pass in CI before deployment
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 09-01: TBD
-- [ ] 09-02: TBD
+- [ ] 09-01-PLAN.md - Test infrastructure + workflow execution tests (SEC-03)
+- [ ] 09-02-PLAN.md - Conversation server tests + CI configuration (SEC-04)
 
 ## Progress
 
