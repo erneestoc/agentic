@@ -227,8 +227,6 @@ defmodule Agentic.Knowledge.Chunker do
   end
 
   defp add_indices(chunks) do
-    chunks
-    |> Enum.with_index()
-    |> Enum.map(fn {chunk, idx} -> {chunk, idx} end)
+    Enum.with_index(chunks)
   end
 end
