@@ -8,6 +8,7 @@ defmodule Agentic.Factory do
   alias Agentic.Workflows.{Workflow, Node, Edge}
   alias Agentic.Agents.Agent
   alias Agentic.Credentials.Credential
+  alias Agentic.Conversations.{Conversation, Message}
 
   # Organizations
 
@@ -213,6 +214,58 @@ defmodule Agentic.Factory do
       config: encrypt_config(%{"api_key" => "sk-ant-test-key-123"}),
       organization: org
     }
+  end
+
+  # Conversations
+
+  def conversation_factory do
+    %Conversation{
+      channel: "web",
+      external_id: sequence(:external_id, &"ext-#{&1}"),
+      status: "active",
+      state: %{},
+      context: %{},
+      last_activity_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      organization: build(:organization)
+    }
+  end
+
+  def completed_conversation_factory do
+    struct!(conversation_factory(), %{status: "completed"})
+  end
+
+  # Messages
+
+  def message_factory do
+    %Message{
+      role: "user",
+      content: sequence(:content, &"Test message #{&1}"),
+      metadata: %{},
+      conversation: build(:conversation)
+    }
+  end
+
+  def assistant_message_factory do
+    struct!(message_factory(), %{
+      role: "assistant",
+      content: "Assistant response",
+      metadata: %{model: "test-model", usage: %{}}
+    })
+  end
+
+  def system_message_factory do
+    struct!(message_factory(), %{
+      role: "system",
+      content: "You are a helpful assistant."
+    })
+  end
+
+  def tool_message_factory do
+    struct!(message_factory(), %{
+      role: "tool",
+      content: nil,
+      tool_results: [%{tool_call_id: "call_123", result: %{status: "success"}}]
+    })
   end
 
   # Helper to encrypt credential config using the same method as Agentic.Credentials
