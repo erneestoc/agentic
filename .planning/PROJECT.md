@@ -14,6 +14,7 @@ Non-developers can build flexible, intelligent automation workflows through a vi
 
 <!-- Shipped and confirmed valuable. -->
 
+**Foundation (existing)**
 - ✓ Workflow DAG engine with node-based execution — existing
 - ✓ Visual workflow builder with drag-and-drop — existing
 - ✓ Multi-LLM support (Anthropic, OpenAI-compatible) — existing
@@ -24,62 +25,86 @@ Non-developers can build flexible, intelligent automation workflows through a vi
 - ✓ Multi-tenant architecture with organizations — existing
 - ✓ Context passing between workflow nodes — existing
 
+**v1.0 Node Completeness**
+- ✓ Loop node iterates over arrays — v1.0
+- ✓ Switch node routes based on value matching — v1.0
+- ✓ Parse JSON node extracts values — v1.0
+- ✓ Merge node combines parallel branches — v1.0
+- ✓ AI Classify node categorizes with LLM — v1.0
+- ✓ AI Extract node extracts structured data — v1.0
+- ✓ Extract Text node (OCR/PDF) — v1.0
+- ✓ AIPrompt uses credential system — v1.0
+- ✓ Edge condition evaluation (5 types) — v1.0
+
+**v1.0 Integrations**
+- ✓ MCP client integration (tool discovery and execution) — v1.0
+- ✓ HTTP webhook triggers workflows — v1.0
+- ✓ Inbound email triggers via SendGrid — v1.0
+- ✓ Slack send/receive with OAuth — v1.0
+- ✓ SMS via Twilio — v1.0
+
+**v1.0 User Experience**
+- ✓ Node config UI with dropdowns, templates, defaults — v1.0
+- ✓ Template library with 11 workflows + clone — v1.0
+- ✓ Workflow testing with dry run mode — v1.0
+- ✓ Version history with restore — v1.0
+- ✓ Variable picker for node configuration — v1.0
+
+**v1.0 Agentic Capabilities**
+- ✓ Conversation memory across turns — v1.0
+- ✓ Agent nodes with autonomous tool calling — v1.0
+- ✓ Configurable iteration limits and cost caps — v1.0
+- ✓ Semantic history search (pgvector) — v1.0
+
+**v1.0 Security & Reliability**
+- ✓ Org-scoped database queries (audit complete) — v1.0
+- ✓ Credential decryption errors raised — v1.0
+- ✓ Workflow execution integration tests — v1.0
+- ✓ Conversation server state machine tests — v1.0
+- ✓ CI pipeline (GitHub Actions) — v1.0
+
 ### Active
 
-<!-- Current scope. Building toward these. -->
+<!-- Current scope. Building toward these for v2. -->
 
-**Node Completeness**
-- [ ] Implement missing node processors (ai_classify, ai_extract, extract_text, code, parse_json, merge, loop, switch)
-- [ ] Fix AIPrompt node to use credential system instead of hardcoded config
-- [ ] Implement edge condition evaluation for conditional routing
+**Enterprise Features**
+- [ ] RBAC with granular permissions
+- [ ] Token usage tracking and budgets per organization
+- [ ] Audit logs for all workflow executions and changes
 
-**Node UX**
-- [ ] Node-by-node UX pass: dropdowns, templates, better defaults, contextual configuration
-- [ ] Replace raw ID references with selectable options where applicable
-- [ ] Improve configuration validation and user feedback
+**Advanced Nodes**
+- [ ] Code node with Lua sandbox for user-defined scripts
 
-**Agentic Capabilities**
-- [ ] Validate conversation memory works correctly across turns
-- [ ] Validate autonomous decision-making in workflows (conditions, branching)
-- [ ] Implement tool use within agentic nodes
+**Additional Channels**
+- [ ] Telegram send/receive integration
 
-**Integrations**
-- [ ] MCP client support — workflows can consume MCP server tools
-- [ ] Complete HTTP webhook integration (currently placeholder)
-- [ ] Evaluate and add high-value integrations
-
-**Security**
-- [ ] Org-level data isolation — users cannot access other orgs' resources
-- [ ] Audit all queries for proper org scoping
-
-**Core Reliability**
-- [ ] Integration tests for workflow execution paths
-- [ ] Unit tests for node processors
-- [ ] Tests for conversation server state machine
-- [ ] Tests for credential encryption round-trip
+**Platform Expansion**
+- [ ] MCP server interface (expose workflows as MCP tools)
+- [ ] API for programmatic workflow management
+- [ ] Natural language workflow builder
 
 ### Out of Scope
 
 <!-- Explicit boundaries. Includes reasoning to prevent re-adding. -->
 
-- RBAC (granular permissions) — org isolation sufficient for v1, revisit in v2
-- Token tracking/budgets — useful but not blocking initial users, v2
-- MCP server (exposing platform as MCP interface) — only client consumption needed
-- Mobile app — web-first
+- Mobile app — web-first, PWA sufficient for mobile access
+- Real-time collaboration — single-user editing sufficient
+- Custom node SDK — internal nodes sufficient, ecosystem later
+- On-premise deployment — SaaS-only simplifies operations
 
 ## Context
 
-**Existing Codebase:**
-- Elixir/Phoenix 1.8.3 with LiveView 1.1.0
-- PostgreSQL with Ecto, Oban for background jobs
-- Codebase analysis available in `.planning/codebase/`
+**Current State (post v1.0):**
+- ~349K lines of Elixir/Phoenix code
+- 26 node types fully implemented
+- 11 workflow templates available
+- 138 tests covering critical paths
+- CI pipeline with test/format/credo/dialyzer
 
-**Known Technical Debt:**
-- Many node types defined in `node_types.ex` but processors not implemented
-- AIPrompt node hardcoded to LM Studio instead of using credentials
-- No test coverage on critical execution paths
-- Config key format inconsistency (atoms vs strings) in node processors
-- See `.planning/codebase/CONCERNS.md` for full audit
+**Tech Stack:**
+- Elixir/Phoenix 1.8.3 with LiveView 1.1.0
+- PostgreSQL with Ecto, pgvector, Oban
+- Dependencies: hermes_mcp, ex_twilio, slack_elixir, exjsonpath, ex_json_schema
 
 **Target Users:**
 - Business analysts who understand logic flows
@@ -99,11 +124,17 @@ Non-developers can build flexible, intelligent automation workflows through a vi
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Elixir/Phoenix stack | Concurrency, fault tolerance, LiveView for real-time UI | — Pending |
-| DAG-based workflow model | Flexible enough for both linear pipelines and branching logic | — Pending |
-| MCP client only (not server) | Focus on consuming tools, not exposing platform as tool | — Pending |
-| Defer RBAC to v2 | Org isolation sufficient for initial users | — Pending |
-| Defer token tracking to v2 | Not blocking for initial users | — Pending |
+| Elixir/Phoenix stack | Concurrency, fault tolerance, LiveView for real-time UI | ✓ Good |
+| DAG-based workflow model | Flexible enough for both linear pipelines and branching logic | ✓ Good |
+| MCP client only (not server) | Focus on consuming tools, not exposing platform as tool | ✓ Good (v1.0), server in v2 |
+| Defer RBAC to v2 | Org isolation sufficient for initial users | ✓ Good |
+| Defer token tracking to v2 | Not blocking for initial users | ✓ Good |
+| Fail-open for unknown edge conditions | Backward compatibility for custom/future condition types | ✓ Good |
+| Loop processor signals intent with __loop__ flag | Executor handles actual iteration, clean separation | ✓ Good |
+| Merge uses shallow merge with last-wins | Edge definition order determines precedence | ✓ Good |
+| Static template storage (module attributes) | Templates are curated, no database needed | ✓ Good |
+| Phoenix.Token for OAuth state | CSRF protection with 10-minute expiry | ✓ Good |
+| pgvector with HNSW index | Fast semantic similarity search | ✓ Good |
 
 ---
-*Last updated: 2026-01-22 after initialization*
+*Last updated: 2026-01-25 after v1.0 milestone*
