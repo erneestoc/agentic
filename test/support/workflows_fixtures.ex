@@ -162,7 +162,7 @@ defmodule Agentic.WorkflowsFixtures do
         position_x: 300.0,
         position_y: 100.0,
         config: %{
-          "items_field" => "input.items",
+          "items_field" => "items",
           "item_variable" => "loop.item",
           "index_variable" => "loop.index"
         }

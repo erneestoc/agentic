@@ -194,25 +194,41 @@ defmodule Agentic.Factory do
   # Credentials
 
   def credential_factory do
+    org = build(:organization)
+
     %Credential{
       name: sequence(:name, &"Test Credential #{&1}"),
       provider: "openai",
       config: encrypt_config(%{"api_key" => "sk-test-key-123"}),
-      organization: build(:organization)
+      organization: org
     }
   end
 
   def anthropic_credential_factory do
-    struct!(credential_factory(), %{
+    org = build(:organization)
+
+    %Credential{
+      name: sequence(:name, &"Test Credential #{&1}"),
       provider: "anthropic",
-      config: encrypt_config(%{"api_key" => "sk-ant-test-key-123"})
-    })
+      config: encrypt_config(%{"api_key" => "sk-ant-test-key-123"}),
+      organization: org
+    }
   end
 
-  # Helper to encrypt credential config
+  # Helper to encrypt credential config using the same method as Agentic.Credentials
   defp encrypt_config(config) do
-    config
-    |> Jason.encode!()
-    |> Agentic.Vault.encrypt!()
+    key = get_encryption_key()
+    plaintext = Jason.encode!(config)
+    iv = :crypto.strong_rand_bytes(16)
+    {ciphertext, tag} = :crypto.crypto_one_time_aead(:aes_256_gcm, key, iv, plaintext, "", true)
+    iv <> tag <> ciphertext
+  end
+
+  defp get_encryption_key do
+    Application.get_env(:agentic, :encryption_key, default_key())
+  end
+
+  defp default_key do
+    :crypto.hash(:sha256, "agentic_development_key_change_in_production")
   end
 end

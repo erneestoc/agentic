@@ -250,7 +250,10 @@ defmodule Agentic.Workflows.Executor do
         !!get_output_value(output, handle)
 
       %{"type" => "boolean_result", "expected" => expected} ->
-        output_result = output[:result] || output["result"]
+        output_result = case Map.has_key?(output, :result) do
+          true -> output[:result]
+          false -> output["result"]
+        end
         output_result == expected
 
       %{"type" => "field_equals", "field" => field, "value" => expected} ->
