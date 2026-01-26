@@ -748,6 +748,54 @@ defmodule Agentic.Workflows.NodeTypes do
         name: "HTTP Request"
       }
     },
+    "create_payment_link" => %{
+      label: "Create Payment Link",
+      description: "Create a Stripe Payment Link for accepting payments. Returns a checkout URL.",
+      category: :action,
+      inputs: ["trigger"],
+      outputs: ["payment_link", "error"],
+      config_schema: %{
+        credential_id: %{
+          type: :select,
+          label: "Stripe Credentials",
+          description: "Which Stripe account to use",
+          dynamic: :stripe_credentials,
+          required: true,
+          group: :basic
+        },
+        line_items: %{
+          type: :json,
+          label: "Line Items",
+          description: "Products to sell. Each item needs name, price, quantity. Use {{variable}} for dynamic values.",
+          default: ~s([{"name": "Product", "price": 10.00, "quantity": 1}]),
+          group: :basic
+        },
+        currency: %{
+          type: :select,
+          label: "Currency",
+          options: ["usd", "eur", "gbp", "mxn", "cad", "aud", "jpy"],
+          default: "usd",
+          group: :basic
+        },
+        metadata: %{
+          type: :keyvalue,
+          label: "Metadata",
+          description: "Key-value pairs attached to the payment link. Use {{variable}} for dynamic values.",
+          default: %{},
+          group: :advanced
+        },
+        success_url: %{
+          type: :string,
+          label: "Success URL",
+          description: "Redirect URL after successful payment (optional)",
+          default: "",
+          group: :advanced
+        }
+      },
+      defaults: %{
+        name: "Create Payment Link"
+      }
+    },
     "send_whatsapp" => %{
       label: "Send WhatsApp",
       description: "Send a WhatsApp message to a phone number or reply to a conversation.",
