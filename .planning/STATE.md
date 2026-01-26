@@ -5,21 +5,21 @@
 See: .planning/PROJECT.md (updated 2026-01-25)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 10 Complete - Ready for Phase 11
+**Current focus:** Phase 10 Complete (including gap closure) - Ready for Phase 11
 
 ## Current Position
 
 Phase: 10 of 17 (Knowledge Foundation) - COMPLETE
-Plan: 5 of 5 in current phase
+Plan: 6 of 6 in current phase (5 planned + 1 gap closure)
 Status: Phase complete
-Last activity: 2026-01-25 — Completed 10-05-PLAN.md (Knowledge Management UI)
+Last activity: 2026-01-25 — Completed 10-06-PLAN.md (Multi-Tenant Security Fix)
 
 Progress: [██████░░░░] ~15%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05)
+- Total plans completed: 6 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06)
 - Average duration: 5 min
 - Total execution time: 0.4 hours
 
@@ -27,10 +27,10 @@ Progress: [██████░░░░] ~15%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 10-knowledge-foundation | 5 | 35 min | 7 min |
+| 10-knowledge-foundation | 6 | 37 min | 6 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min (10-01), 3 min (10-02), 3 min (10-03), 2 min (10-04), 20 min (10-05)
+- Last 5 plans: 3 min (10-02), 3 min (10-03), 2 min (10-04), 20 min (10-05), 2 min (10-06)
 - Trend: stable (10-05 included checkpoint pause)
 
 *Updated after each plan completion*
@@ -55,6 +55,8 @@ Recent decisions affecting current work:
 - [10-04]: Capture processing errors on KnowledgeSource for user visibility
 - [10-05]: Auto-upload with progress callback for immediate processing feedback
 - [10-05]: PubSub per-source subscription for granular real-time updates
+- [10-06]: Keep single-arity unscoped getters with @doc false for worker/internal use
+- [10-06]: Org-scoped getters pattern: web-facing code passes %Organization{} to context functions
 
 ### Pending Todos
 
@@ -66,8 +68,8 @@ Pre-existing test failures (5) in web controller tests — carried forward from 
 
 ## Session Continuity
 
-Last session: 2026-01-25T14:53:28Z
-Stopped at: Completed 10-05-PLAN.md (Knowledge Management UI) - Phase 10 complete
+Last session: 2026-01-26T05:05:57Z
+Stopped at: Completed 10-06-PLAN.md (Multi-Tenant Security Fix) - Phase 10 complete (gap closure done)
 Resume file: None
 
 ---
