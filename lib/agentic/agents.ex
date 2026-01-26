@@ -43,7 +43,7 @@ defmodule Agentic.Agents do
   """
   def get_agent_with_config!(id) do
     Agent
-    |> preload([:prompts, :tools, :credential])
+    |> preload([:prompts, :tools, :credential, :knowledge_sources])
     |> Repo.get!(id)
   end
 

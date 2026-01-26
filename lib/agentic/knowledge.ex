@@ -11,7 +11,7 @@ defmodule Agentic.Knowledge do
 
   import Ecto.Query, warn: false
   alias Agentic.Repo
-  alias Agentic.Knowledge.{KnowledgeSource, KnowledgeChunk}
+  alias Agentic.Knowledge.{KnowledgeSource, KnowledgeChunk, AgentKnowledgeSource}
   alias Agentic.Accounts.Organization
 
   ## Knowledge Sources
@@ -312,4 +312,93 @@ defmodule Agentic.Knowledge do
 
   """
   def get_chunk!(id), do: Repo.get!(KnowledgeChunk, id)
+
+  ## Agent-Knowledge Source Associations
+
+  @doc """
+  Attaches a knowledge source to an agent.
+
+  Returns `{:ok, association}` on success, `{:error, changeset}` on failure
+  (e.g., duplicate attachment).
+
+  ## Examples
+
+      iex> attach_knowledge_source(agent, source)
+      {:ok, %AgentKnowledgeSource{}}
+
+      iex> attach_knowledge_source(agent, already_attached_source)
+      {:error, %Ecto.Changeset{}}
+
+  """
+  def attach_knowledge_source(%Agentic.Agents.Agent{} = agent, %KnowledgeSource{} = source) do
+    %AgentKnowledgeSource{}
+    |> AgentKnowledgeSource.changeset(%{
+      agent_id: agent.id,
+      knowledge_source_id: source.id
+    })
+    |> Repo.insert()
+  end
+
+  @doc """
+  Detaches a knowledge source from an agent.
+
+  Returns `{:ok, association}` on success, `{:error, :not_found}` if not attached.
+
+  ## Examples
+
+      iex> detach_knowledge_source(agent, source)
+      {:ok, %AgentKnowledgeSource{}}
+
+      iex> detach_knowledge_source(agent, not_attached_source)
+      {:error, :not_found}
+
+  """
+  def detach_knowledge_source(%Agentic.Agents.Agent{} = agent, %KnowledgeSource{} = source) do
+    case Repo.get_by(AgentKnowledgeSource,
+           agent_id: agent.id,
+           knowledge_source_id: source.id
+         ) do
+      nil -> {:error, :not_found}
+      association -> Repo.delete(association)
+    end
+  end
+
+  @doc """
+  Lists all knowledge sources attached to an agent.
+
+  Returns only sources with status "ready" by default (they have processed content).
+
+  ## Examples
+
+      iex> list_agent_knowledge_sources(agent)
+      [%KnowledgeSource{status: "ready"}, ...]
+
+  """
+  def list_agent_knowledge_sources(%Agentic.Agents.Agent{} = agent) do
+    KnowledgeSource
+    |> join(:inner, [ks], aks in AgentKnowledgeSource,
+      on: aks.knowledge_source_id == ks.id and aks.agent_id == ^agent.id
+    )
+    |> where([ks], ks.status == "ready")
+    |> order_by([ks], asc: ks.name)
+    |> Repo.all()
+  end
+
+  @doc """
+  Lists all knowledge source IDs attached to an agent.
+
+  Used by the search engine to scope queries.
+
+  ## Examples
+
+      iex> list_agent_knowledge_source_ids(agent)
+      ["uuid-1", "uuid-2"]
+
+  """
+  def list_agent_knowledge_source_ids(%Agentic.Agents.Agent{} = agent) do
+    AgentKnowledgeSource
+    |> where([aks], aks.agent_id == ^agent.id)
+    |> select([aks], aks.knowledge_source_id)
+    |> Repo.all()
+  end
 end
