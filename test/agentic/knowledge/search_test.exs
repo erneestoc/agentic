@@ -15,7 +15,7 @@ defmodule Agentic.Knowledge.SearchTest do
     Enum.map(1..1536, fn _ -> :rand.uniform() end)
   end
 
-  defp insert_source_with_chunks(org, opts \\ []) do
+  defp insert_source_with_chunks(org, opts) do
     source = insert(:knowledge_source, organization: org, name: Keyword.get(opts, :name, "Test KB"))
 
     chunks = Keyword.get(opts, :chunks, [])
