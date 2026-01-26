@@ -44,46 +44,81 @@ defmodule Agentic.Knowledge do
   defp filter_by_status(query, status), do: where(query, [ks], ks.status == ^status)
 
   @doc """
-  Gets a single knowledge source.
+  Gets a single knowledge source scoped to an organization.
 
-  Raises `Ecto.NoResultsError` if the KnowledgeSource does not exist.
+  Raises `Ecto.NoResultsError` if the KnowledgeSource does not exist
+  or does not belong to the given organization.
 
   ## Examples
 
-      iex> get_knowledge_source!("123")
+      iex> get_knowledge_source!("123", organization)
       %KnowledgeSource{}
 
-      iex> get_knowledge_source!("456")
+      iex> get_knowledge_source!("456", wrong_organization)
       ** (Ecto.NoResultsError)
 
   """
+  def get_knowledge_source!(id, %Organization{} = org) do
+    KnowledgeSource
+    |> where([ks], ks.id == ^id and ks.organization_id == ^org.id)
+    |> Repo.one!()
+  end
+
+  @doc false
+  # Unscoped version - use only in workers/internal contexts where org ownership
+  # has already been verified. Prefer get_knowledge_source!/2 in web-facing code.
   def get_knowledge_source!(id), do: Repo.get!(KnowledgeSource, id)
 
   @doc """
-  Gets a single knowledge source, returns nil if not found.
+  Gets a single knowledge source scoped to an organization.
+
+  Returns `{:ok, source}` if found, or `{:error, :not_found}` if the source
+  does not exist or does not belong to the given organization.
 
   ## Examples
 
-      iex> get_knowledge_source("123")
-      %KnowledgeSource{}
+      iex> get_knowledge_source("123", organization)
+      {:ok, %KnowledgeSource{}}
 
-      iex> get_knowledge_source("456")
-      nil
+      iex> get_knowledge_source("456", wrong_organization)
+      {:error, :not_found}
 
   """
+  def get_knowledge_source(id, %Organization{} = org) do
+    case KnowledgeSource
+         |> where([ks], ks.id == ^id and ks.organization_id == ^org.id)
+         |> Repo.one() do
+      nil -> {:error, :not_found}
+      source -> {:ok, source}
+    end
+  end
+
+  @doc false
+  # Unscoped version - use only in workers/internal contexts where org ownership
+  # has already been verified. Prefer get_knowledge_source/2 in web-facing code.
   def get_knowledge_source(id), do: Repo.get(KnowledgeSource, id)
 
   @doc """
-  Gets a knowledge source with its chunks preloaded.
+  Gets a knowledge source with its chunks preloaded, scoped to an organization.
 
-  Raises `Ecto.NoResultsError` if the KnowledgeSource does not exist.
+  Raises `Ecto.NoResultsError` if the KnowledgeSource does not exist
+  or does not belong to the given organization.
 
   ## Examples
 
-      iex> get_knowledge_source_with_chunks!("123")
+      iex> get_knowledge_source_with_chunks!("123", organization)
       %KnowledgeSource{chunks: [%KnowledgeChunk{}, ...]}
 
   """
+  def get_knowledge_source_with_chunks!(id, %Organization{} = org) do
+    KnowledgeSource
+    |> where([ks], ks.id == ^id and ks.organization_id == ^org.id)
+    |> preload(:chunks)
+    |> Repo.one!()
+  end
+
+  @doc false
+  # Unscoped version - kept for backward compatibility with workers.
   def get_knowledge_source_with_chunks!(id) do
     KnowledgeSource
     |> preload(:chunks)

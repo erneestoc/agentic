@@ -9,6 +9,7 @@ defmodule Agentic.Factory do
   alias Agentic.Agents.Agent
   alias Agentic.Credentials.Credential
   alias Agentic.Conversations.{Conversation, Message}
+  alias Agentic.Knowledge.KnowledgeSource
 
   # Organizations
 
@@ -266,6 +267,20 @@ defmodule Agentic.Factory do
       content: nil,
       tool_results: [%{tool_call_id: "call_123", result: %{status: "success"}}]
     })
+  end
+
+  # Knowledge Sources
+
+  def knowledge_source_factory do
+    %KnowledgeSource{
+      name: sequence(:name, &"Test Document #{&1}"),
+      file_name: sequence(:file_name, &"document_#{&1}.pdf"),
+      file_type: "pdf",
+      file_size: 1024,
+      status: "ready",
+      chunk_count: 0,
+      organization: build(:organization)
+    }
   end
 
   # Helper to encrypt credential config using the same method as Agentic.Credentials
