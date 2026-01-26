@@ -9,10 +9,10 @@ Requirements for v2.0 milestone: AI-Native Commerce & Knowledge. Each maps to ro
 
 ### Knowledge Infrastructure
 
-- [ ] **KNOW-01**: User can upload documents (PDF, text, markdown) to a knowledge base
-- [ ] **KNOW-02**: System automatically chunks and embeds uploaded documents
-- [ ] **KNOW-03**: User can view list of knowledge sources and their status
-- [ ] **KNOW-04**: User can delete a knowledge source and its indexed content
+- [x] **KNOW-01**: User can upload documents (PDF, text, markdown) to a knowledge base
+- [x] **KNOW-02**: System automatically chunks and embeds uploaded documents
+- [x] **KNOW-03**: User can view list of knowledge sources and their status
+- [x] **KNOW-04**: User can delete a knowledge source and its indexed content
 - [ ] **KNOW-05**: Workflow can query knowledge base with semantic search
 - [ ] **KNOW-06**: Knowledge query returns relevant chunks with source attribution
 - [ ] **KNOW-07**: System supports hybrid search (semantic + keyword) for knowledge queries
@@ -20,8 +20,8 @@ Requirements for v2.0 milestone: AI-Native Commerce & Knowledge. Each maps to ro
 - [ ] **KNOW-09**: System caches API responses with configurable TTL
 - [ ] **KNOW-10**: User can configure a web crawler to index external URLs
 - [ ] **KNOW-11**: Web crawler respects robots.txt and rate limits
-- [ ] **KNOW-12**: Knowledge sources are org-scoped (multi-tenant isolation)
-- [ ] **KNOW-13**: System sanitizes ingested content to prevent prompt injection
+- [x] **KNOW-12**: Knowledge sources are org-scoped (multi-tenant isolation)
+- [x] **KNOW-13**: System sanitizes ingested content to prevent prompt injection
 
 ### Conversational Commerce
 
@@ -103,10 +103,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| KNOW-01 | Phase 10 | Pending |
-| KNOW-02 | Phase 10 | Pending |
-| KNOW-03 | Phase 10 | Pending |
-| KNOW-04 | Phase 10 | Pending |
+| KNOW-01 | Phase 10 | Complete |
+| KNOW-02 | Phase 10 | Complete |
+| KNOW-03 | Phase 10 | Complete |
+| KNOW-04 | Phase 10 | Complete |
 | KNOW-05 | Phase 11 | Pending |
 | KNOW-06 | Phase 11 | Pending |
 | KNOW-07 | Phase 11 | Pending |
@@ -114,8 +114,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | KNOW-09 | Phase 17 | Pending |
 | KNOW-10 | Phase 17 | Pending |
 | KNOW-11 | Phase 17 | Pending |
-| KNOW-12 | Phase 10 | Pending |
-| KNOW-13 | Phase 10 | Pending |
+| KNOW-12 | Phase 10 | Complete |
+| KNOW-13 | Phase 10 | Complete |
 | COMM-01 | Phase 12 | Pending |
 | COMM-02 | Phase 12 | Pending |
 | COMM-03 | Phase 12 | Pending |
