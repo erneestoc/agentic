@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-25)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 12 in progress (Stripe Integration)
+**Current focus:** Phase 12 complete (Stripe Integration) -- ready for Phase 13
 
 ## Current Position
 
 Phase: 12 of 17 (Stripe Integration)
-Plan: 3 of 4 in current phase
-Status: In progress
-Last activity: 2026-01-26 — Completed 12-03-PLAN.md (Webhook Handler)
+Plan: 4 of 4 in current phase
+Status: Phase complete
+Last activity: 2026-01-26 — Completed 12-04-PLAN.md (Node Type & Tests)
 
-Progress: [████████░░] ~40%
+Progress: [█████████░] ~44%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 14 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03)
+- Total plans completed: 15 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04)
 - Average duration: 5 min
-- Total execution time: 1.1 hours
+- Total execution time: 1.2 hours
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [████████░░] ~40%
 |-------|-------|-------|----------|
 | 10-knowledge-foundation | 6 | 37 min | 6 min |
 | 11-knowledge-workflow-integration | 5 | 15 min | 3 min |
-| 12-stripe-integration | 3 | 19 min | 6 min |
+| 12-stripe-integration | 4 | 22 min | 6 min |
 
 **Recent Trend:**
-- Last 5 plans: 3 min (11-05), 2 min (12-01), 4 min (12-02), 13 min (12-03)
+- Last 5 plans: 2 min (12-01), 4 min (12-02), 13 min (12-03), 3 min (12-04)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -79,6 +79,8 @@ Recent decisions affecting current work:
 - [12-03]: Credential-based webhook routing: URL includes credential_id for multi-tenant webhook secret lookup
 - [12-03]: Idempotency via dedicated table with unique event_id index and on_conflict: :nothing for race safety
 - [12-03]: Type-based trigger lookup: list_triggers_by_type/1 finds stripe triggers, then filter by credential_id
+- [12-04]: trigger_stripe reuses TriggerWebhook processor (all triggers pass context through)
+- [12-04]: Public adapter helpers (build_stripe_line_items, build_stripe_params) for unit testability
 
 ### Pending Todos
 
@@ -90,8 +92,8 @@ Pre-existing test failures (5) in web controller tests — carried forward from 
 
 ## Session Continuity
 
-Last session: 2026-01-26T09:55:16Z
-Stopped at: Completed 12-03-PLAN.md (Webhook Handler)
+Last session: 2026-01-26T10:09:14Z
+Stopped at: Completed 12-04-PLAN.md (Node Type & Tests) -- Phase 12 complete
 Resume file: None
 
 ---
