@@ -156,6 +156,82 @@ defmodule Agentic.Credentials do
     end
   end
 
+  @doc """
+  Validates Stripe API credentials before saving.
+
+  Checks that test_secret_key is present and starts with "sk_test_",
+  live_secret_key (if provided) starts with "sk_live_",
+  and verifies each secret key by calling the Stripe Balance API.
+
+  Webhook secrets are not validated via API (only verifiable on webhook receipt).
+
+  Returns `:ok` or `{:error, errors}` where errors is a list of `{field, message}` tuples.
+  """
+  def validate_stripe_credentials(config) when is_map(config) do
+    errors = []
+
+    # Validate test_secret_key (required)
+    errors =
+      case config["test_secret_key"] do
+        nil ->
+          [{"test_secret_key", "is required"} | errors]
+
+        "" ->
+          [{"test_secret_key", "is required"} | errors]
+
+        key when is_binary(key) ->
+          if String.starts_with?(key, "sk_test_") do
+            case verify_stripe_key(key) do
+              :ok -> errors
+              {:error, msg} -> [{"test_secret_key", msg} | errors]
+            end
+          else
+            [{"test_secret_key", "must start with sk_test_"} | errors]
+          end
+
+        _ ->
+          [{"test_secret_key", "must be a string"} | errors]
+      end
+
+    # Validate live_secret_key (optional)
+    errors =
+      case config["live_secret_key"] do
+        nil ->
+          errors
+
+        "" ->
+          errors
+
+        key when is_binary(key) ->
+          if String.starts_with?(key, "sk_live_") do
+            case verify_stripe_key(key) do
+              :ok -> errors
+              {:error, msg} -> [{"live_secret_key", msg} | errors]
+            end
+          else
+            [{"live_secret_key", "must start with sk_live_"} | errors]
+          end
+
+        _ ->
+          [{"live_secret_key", "must be a string"} | errors]
+      end
+
+    case errors do
+      [] -> :ok
+      errors -> {:error, Enum.reverse(errors)}
+    end
+  end
+
+  def validate_stripe_credentials(_), do: {:error, [{"config", "must be a map"}]}
+
+  defp verify_stripe_key(api_key) do
+    case Stripe.Balance.retrieve(%{}, api_key: api_key) do
+      {:ok, _balance} -> :ok
+      {:error, %Stripe.Error{message: message}} -> {:error, "invalid key: #{message}"}
+      {:error, _} -> {:error, "could not verify key"}
+    end
+  end
+
   ## Encryption helpers
 
   defp encrypt_config(%{config: config} = attrs) when is_map(config) do

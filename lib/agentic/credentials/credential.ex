@@ -2,7 +2,7 @@ defmodule Agentic.Credentials.Credential do
   use Ecto.Schema
   import Ecto.Changeset
 
-  @providers ~w(openai anthropic lm_studio whatsapp smtp imap generic)
+  @providers ~w(openai anthropic lm_studio whatsapp smtp imap generic stripe)
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
