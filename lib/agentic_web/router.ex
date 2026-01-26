@@ -42,6 +42,9 @@ defmodule AgenticWeb.Router do
 
     # Slack Events API
     post "/slack/events", WebhookController, :receive_slack
+
+    # Stripe webhooks (dedicated endpoint with credential-based routing)
+    post "/stripe/:credential_id", WebhookController, :receive_stripe
   end
 
   # Slack OAuth (separate scope for browser-based OAuth flow)

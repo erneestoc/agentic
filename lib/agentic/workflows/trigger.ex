@@ -2,7 +2,7 @@ defmodule Agentic.Workflows.Trigger do
   use Ecto.Schema
   import Ecto.Changeset
 
-  @trigger_types ~w(webhook schedule email whatsapp manual)
+  @trigger_types ~w(webhook schedule email whatsapp manual stripe)
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id

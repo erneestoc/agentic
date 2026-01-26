@@ -396,6 +396,17 @@ defmodule Agentic.Workflows do
   end
 
   @doc """
+  Lists all enabled triggers of a given type.
+  Used by webhook handlers to find workflows to trigger.
+  """
+  def list_triggers_by_type(type) do
+    Trigger
+    |> where([t], t.type == ^type and t.enabled == true)
+    |> Repo.all()
+    |> Repo.preload(:workflow)
+  end
+
+  @doc """
   Lists all enabled webhook triggers that reference an integration by ID.
   Used by HTTP webhook handling to find workflows to trigger.
   """
