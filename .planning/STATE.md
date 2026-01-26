@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 12 of 17 (Stripe Integration)
-Plan: 2 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-01-26 — Completed 12-02-PLAN.md (Payment Link Node)
+Last activity: 2026-01-26 — Completed 12-03-PLAN.md (Webhook Handler)
 
-Progress: [████████░░] ~37%
+Progress: [████████░░] ~40%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 13 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02)
+- Total plans completed: 14 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03)
 - Average duration: 5 min
-- Total execution time: 0.9 hours
+- Total execution time: 1.1 hours
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [████████░░] ~37%
 |-------|-------|-------|----------|
 | 10-knowledge-foundation | 6 | 37 min | 6 min |
 | 11-knowledge-workflow-integration | 5 | 15 min | 3 min |
-| 12-stripe-integration | 2 | 6 min | 3 min |
+| 12-stripe-integration | 3 | 19 min | 6 min |
 
 **Recent Trend:**
-- Last 5 plans: 2 min (11-04), 3 min (11-05), 2 min (12-01), 4 min (12-02)
+- Last 5 plans: 3 min (11-05), 2 min (12-01), 4 min (12-02), 13 min (12-03)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -76,6 +76,9 @@ Recent decisions affecting current work:
 - [12-02]: Template resolution in line items using {{variable}} syntax matching HTTPRequest pattern
 - [12-02]: Stripe mode from context key __stripe_mode__ defaulting to test
 - [12-02]: Stripe tool registry supports action-based dispatch for future extensibility
+- [12-03]: Credential-based webhook routing: URL includes credential_id for multi-tenant webhook secret lookup
+- [12-03]: Idempotency via dedicated table with unique event_id index and on_conflict: :nothing for race safety
+- [12-03]: Type-based trigger lookup: list_triggers_by_type/1 finds stripe triggers, then filter by credential_id
 
 ### Pending Todos
 
@@ -87,8 +90,8 @@ Pre-existing test failures (5) in web controller tests — carried forward from 
 
 ## Session Continuity
 
-Last session: 2026-01-26T09:44:41Z
-Stopped at: Completed 12-02-PLAN.md (Payment Link Node)
+Last session: 2026-01-26T09:55:16Z
+Stopped at: Completed 12-03-PLAN.md (Webhook Handler)
 Resume file: None
 
 ---
