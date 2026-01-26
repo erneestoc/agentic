@@ -38,7 +38,7 @@ defmodule Agentic.Workflows.Executor do
 
   require Logger
 
-  @external_action_nodes ~w(http_request send_whatsapp send_email send_sms send_slack mcp_tool)
+  @external_action_nodes ~w(http_request send_whatsapp send_email send_sms send_slack mcp_tool create_payment_link)
 
   @doc """
   Executes a workflow with the given context.
@@ -460,6 +460,13 @@ defmodule Agentic.Workflows.Executor do
           message: "MCP tool call simulated in dry run mode"
         }}
 
+      "create_payment_link" ->
+        {:ok, %{
+          simulated: true,
+          would_create: "Stripe Payment Link",
+          message: "Payment link creation simulated in dry run mode"
+        }}
+
       _ ->
         {:ok, %{simulated: true, message: "Node simulated in dry run mode"}}
     end
@@ -504,6 +511,7 @@ defmodule Agentic.Workflows.Executor do
       "switch" -> Agentic.Executions.NodeProcessors.Switch
       "loop" -> Agentic.Executions.NodeProcessors.Loop
       "merge" -> Agentic.Executions.NodeProcessors.Merge
+      "create_payment_link" -> Agentic.Executions.NodeProcessors.CreatePaymentLink
       _ -> Agentic.Executions.NodeProcessors.Default
     end
   end

@@ -482,6 +482,7 @@ defmodule Agentic.Workers.WorkflowExecutor do
       "switch" -> Agentic.Executions.NodeProcessors.Switch
       "loop" -> Agentic.Executions.NodeProcessors.Loop
       "merge" -> Agentic.Executions.NodeProcessors.Merge
+      "create_payment_link" -> Agentic.Executions.NodeProcessors.CreatePaymentLink
       _ -> Agentic.Executions.NodeProcessors.Default
     end
   end

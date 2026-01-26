@@ -11,7 +11,7 @@ defmodule Agentic.Agents.ToolRegistry do
 
   require Logger
 
-  @tool_types ~w(http mcp function workflow knowledge)
+  @tool_types ~w(http mcp function workflow knowledge stripe)
 
   @doc """
   Validates a list of tool configurations.
@@ -129,6 +129,7 @@ defmodule Agentic.Agents.ToolRegistry do
   defp validate_tool_type("function", _tool), do: []
   defp validate_tool_type("workflow", _tool), do: []
   defp validate_tool_type("knowledge", _tool), do: []
+  defp validate_tool_type("stripe", _tool), do: []
   defp validate_tool_type(nil, _tool), do: []
   defp validate_tool_type(_, _tool), do: []
 
@@ -241,6 +242,7 @@ defmodule Agentic.Agents.ToolRegistry do
         "function" -> execute_function_tool(tool_config, arguments, context)
         "workflow" -> execute_workflow_tool(tool_config, arguments, context)
         "knowledge" -> execute_knowledge_tool(tool_config, arguments, context)
+        "stripe" -> execute_stripe_tool(tool_config, arguments, context)
         _ -> {:error, "Unknown tool type: #{tool_type}"}
       end
 
@@ -394,6 +396,40 @@ defmodule Agentic.Agents.ToolRegistry do
 
         {:error, reason} ->
           {:error, "Knowledge search failed: #{inspect(reason)}"}
+      end
+    end
+  end
+
+  # Stripe Tool Execution
+  defp execute_stripe_tool(config, arguments, _context) do
+    tool_config = config[:config] || config["config"] || config
+    credential_id = tool_config[:credential_id] || tool_config["credential_id"]
+
+    if is_nil(credential_id) do
+      {:error, "Stripe tool missing credential_id"}
+    else
+      try do
+        credential = Agentic.Credentials.get_credential!(credential_id)
+
+        case arguments do
+          %{"action" => "create_payment_link"} ->
+            line_items = arguments["line_items"] || []
+            metadata = arguments["metadata"] || %{}
+            mode = arguments["mode"] || "test"
+
+            Agentic.Integrations.Stripe.Adapter.create_payment_link(credential, %{
+              line_items: line_items,
+              metadata: metadata,
+              mode: mode,
+              success_url: arguments["success_url"]
+            })
+
+          _ ->
+            {:error, "Unknown Stripe action. Supported: create_payment_link"}
+        end
+      rescue
+        Ecto.NoResultsError ->
+          {:error, "Stripe credential not found: #{credential_id}"}
       end
     end
   end
