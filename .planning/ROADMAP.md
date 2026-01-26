@@ -94,7 +94,13 @@ Plans:
 
 **Dependencies:** None (can parallel with Phase 10-11)
 
-**Plans:** TBD
+**Plans:** 4 plans
+
+Plans:
+- [ ] 12-01-PLAN.md — Stripe dependency, adapter, and credential support
+- [ ] 12-02-PLAN.md — Payment Link node processor, type definition, and tool registry
+- [ ] 12-03-PLAN.md — Webhook handler, trigger type, and idempotency
+- [ ] 12-04-PLAN.md — Stripe trigger node type and unit tests
 
 ---
 
@@ -210,7 +216,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 10. Knowledge Foundation | 6/6 | Complete | 2026-01-25 |
 | 11. Knowledge Workflow Integration | 5/5 | Complete | 2026-01-26 |
-| 12. Stripe Integration | 0/TBD | Not started | - |
+| 12. Stripe Integration | 0/4 | Not started | - |
 | 13. Commerce Agents | 0/TBD | Not started | - |
 | 14. NL Builder Core | 0/TBD | Not started | - |
 | 15. NL Builder Intelligence | 0/TBD | Not started | - |
