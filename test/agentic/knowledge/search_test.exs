@@ -74,7 +74,8 @@ defmodule Agentic.Knowledge.SearchTest do
       assert {:ok, results} =
                Search.hybrid_search("machine learning",
                  source_ids: [source.id],
-                 credential_id: credential.id
+                 credential_id: credential.id,
+                 embeddings_module: Agentic.Embeddings.MockProvider
                )
 
       assert length(results) > 0
@@ -96,17 +97,20 @@ defmodule Agentic.Knowledge.SearchTest do
       source: source,
       credential: credential
     } do
-      # Use a vector that's very far from stored vectors (all zeros is orthogonal)
-      distant_vector = List.duplicate(0.0, 1536)
+      # Use a very high similarity threshold so no semantic results match
+      # and a nonsense query so no keyword results match either
+      # The query vector doesn't matter much since threshold filters everything
+      distant_vector = make_vector(999)
 
       Agentic.Embeddings.MockProvider
       |> expect(:embed, fn _text, _opts -> {:ok, distant_vector} end)
 
       assert {:ok, results} =
-               Search.hybrid_search("nonexistent gibberish xyz123 qwerty99",
+               Search.hybrid_search("xyznonexistent99 qwerty88 zzznotaword",
                  source_ids: [source.id],
                  credential_id: credential.id,
-                 similarity_threshold: 0.99
+                 similarity_threshold: 0.999,
+                 embeddings_module: Agentic.Embeddings.MockProvider
                )
 
       assert results == []
@@ -124,7 +128,8 @@ defmodule Agentic.Knowledge.SearchTest do
                Search.hybrid_search("machine learning",
                  source_ids: [source.id],
                  credential_id: credential.id,
-                 limit: 1
+                 limit: 1,
+                 embeddings_module: Agentic.Embeddings.MockProvider
                )
 
       assert length(results) <= 1
@@ -141,7 +146,8 @@ defmodule Agentic.Knowledge.SearchTest do
       assert {:ok, results} =
                Search.hybrid_search("machine learning",
                  source_ids: [source.id],
-                 credential_id: credential.id
+                 credential_id: credential.id,
+                 embeddings_module: Agentic.Embeddings.MockProvider
                )
 
       assert length(results) > 0
@@ -171,7 +177,8 @@ defmodule Agentic.Knowledge.SearchTest do
       assert {:ok, results} =
                Search.hybrid_search("machine learning",
                  source_ids: [other_source.id],
-                 credential_id: credential.id
+                 credential_id: credential.id,
+                 embeddings_module: Agentic.Embeddings.MockProvider
                )
 
       # All results should be from other_source
@@ -190,7 +197,8 @@ defmodule Agentic.Knowledge.SearchTest do
       assert {:error, _reason} =
                Search.hybrid_search("test query",
                  source_ids: [source.id],
-                 credential_id: credential.id
+                 credential_id: credential.id,
+                 embeddings_module: Agentic.Embeddings.MockProvider
                )
     end
 
@@ -205,7 +213,8 @@ defmodule Agentic.Knowledge.SearchTest do
       assert {:ok, [result | _]} =
                Search.hybrid_search("machine learning",
                  source_ids: [source.id],
-                 credential_id: credential.id
+                 credential_id: credential.id,
+                 embeddings_module: Agentic.Embeddings.MockProvider
                )
 
       expected_keys = ~w(chunk_id content chunk_index knowledge_source_id semantic_rank keyword_rank rrf_score source_name)
