@@ -84,6 +84,36 @@ defmodule Agentic.Integrations.Stripe.Adapter do
     end
   end
 
+  @doc """
+  Converts application-format line items to Stripe API format.
+
+  Each item should be a string-keyed map with "name", "price", "quantity",
+  and optional "currency" (defaults to "usd").
+
+  Handles zero-decimal currencies (JPY, KRW, etc.) by skipping the x100 conversion.
+
+  ## Examples
+
+      iex> Adapter.build_stripe_line_items([%{"name" => "Widget", "price" => 29.99, "quantity" => 2}], "usd")
+      [%{quantity: 2, price_data: %{currency: "usd", unit_amount: 2999, product_data: %{name: "Widget"}}}]
+  """
+  def build_stripe_line_items(items, _currency \\ "usd") do
+    build_line_items(items)
+  end
+
+  @doc """
+  Builds the full Stripe PaymentLink.create params map from application params.
+
+  Applies metadata and success_url transformations.
+  """
+  def build_stripe_params(params) do
+    line_items = build_line_items(params[:line_items] || [])
+
+    %{line_items: line_items}
+    |> maybe_add_metadata(params[:metadata])
+    |> maybe_add_success_url(params[:success_url])
+  end
+
   # Private helpers
 
   defp get_active_key(config, "test") do
