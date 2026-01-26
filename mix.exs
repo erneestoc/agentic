@@ -97,6 +97,8 @@ defmodule Agentic.MixProject do
       {:ex_twilio, "~> 0.10"},
       # Slack integration
       {:slack_elixir, "~> 1.2"},
+      # Stripe payment processing
+      {:stripity_stripe, "~> 3.2"},
       # Testing utilities
       {:mox, "~> 1.2", only: :test},
       {:bypass, "~> 2.1", only: :test},
