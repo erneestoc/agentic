@@ -22,6 +22,10 @@ defmodule Agentic.Agents.Agent do
     has_many :prompts, Agentic.Agents.Prompt, on_delete: :delete_all
     has_many :tools, Agentic.Agents.Tool, on_delete: :delete_all
 
+    many_to_many :knowledge_sources, Agentic.Knowledge.KnowledgeSource,
+      join_through: Agentic.Knowledge.AgentKnowledgeSource,
+      on_replace: :delete
+
     timestamps(type: :utc_datetime)
   end
 

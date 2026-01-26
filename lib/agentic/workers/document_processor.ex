@@ -129,17 +129,12 @@ defmodule Agentic.Workers.DocumentProcessor do
   end
 
   defp create_chunks(source, chunks_data) do
-    case Knowledge.create_chunks(source, chunks_data) do
-      {:ok, count} ->
-        Logger.info("Created #{count} chunks for knowledge source #{source.id}")
-        # Reload source to get updated chunk_count, then fetch chunks
-        source = Knowledge.get_knowledge_source!(source.id)
-        chunks = Knowledge.list_chunks(source)
-        {:ok, source, chunks}
-
-      {:error, reason} ->
-        {:error, "Failed to create chunks: #{inspect(reason)}"}
-    end
+    {:ok, count} = Knowledge.create_chunks(source, chunks_data)
+    Logger.info("Created #{count} chunks for knowledge source #{source.id}")
+    # Reload source to get updated chunk_count, then fetch chunks
+    source = Knowledge.get_knowledge_source!(source.id)
+    chunks = Knowledge.list_chunks(source)
+    {:ok, source, chunks}
   end
 
   defp embed_chunks(chunks, credential_id) do
