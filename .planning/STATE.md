@@ -5,33 +5,33 @@
 See: .planning/PROJECT.md (updated 2026-01-25)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 11 in progress (Knowledge Workflow Integration)
+**Current focus:** Phase 11 complete (Knowledge Workflow Integration)
 
 ## Current Position
 
 Phase: 11 of 17 (Knowledge Workflow Integration)
-Plan: 4 of 5 in current phase
-Status: In progress
-Last activity: 2026-01-26 — Completed 11-04-PLAN.md (Knowledge Tool Pipeline)
+Plan: 5 of 5 in current phase
+Status: Phase complete
+Last activity: 2026-01-26 — Completed 11-05-PLAN.md (Agent Knowledge Source UI)
 
-Progress: [████████░░] ~29%
+Progress: [████████░░] ~31%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04)
+- Total plans completed: 11 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05)
 - Average duration: 5 min
-- Total execution time: 0.7 hours
+- Total execution time: 0.8 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 10-knowledge-foundation | 6 | 37 min | 6 min |
-| 11-knowledge-workflow-integration | 4 | 12 min | 3 min |
+| 11-knowledge-workflow-integration | 5 | 15 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 2 min (10-06), 2 min (11-01), 5 min (11-02), 3 min (11-03), 2 min (11-04)
+- Last 5 plans: 5 min (11-02), 3 min (11-03), 2 min (11-04), 3 min (11-05)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -67,6 +67,8 @@ Recent decisions affecting current work:
 - [11-04]: Dynamic tool injection over stored tool records for knowledge search
 - [11-04]: AgentLoop with max_iterations=5 for knowledge-enabled agents (vs simple LLM.chat)
 - [11-04]: Embedding credential falls back to agent LLM credential (works for OpenAI)
+- [11-05]: Dropdown-based attach with form submit, button-based detach with confirmation dialog
+- [11-05]: Reload agent and available sources after each mutation for UI consistency
 
 ### Pending Todos
 
@@ -78,8 +80,8 @@ Pre-existing test failures (5) in web controller tests — carried forward from 
 
 ## Session Continuity
 
-Last session: 2026-01-26T08:42:19Z
-Stopped at: Completed 11-04-PLAN.md (Knowledge Tool Pipeline)
+Last session: 2026-01-26T08:49:08Z
+Stopped at: Completed 11-05-PLAN.md (Agent Knowledge Source UI) — Phase 11 complete
 Resume file: None
 
 ---
