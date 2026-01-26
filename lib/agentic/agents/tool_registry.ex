@@ -11,7 +11,7 @@ defmodule Agentic.Agents.ToolRegistry do
 
   require Logger
 
-  @tool_types ~w(http mcp function workflow)
+  @tool_types ~w(http mcp function workflow knowledge)
 
   @doc """
   Validates a list of tool configurations.
@@ -128,6 +128,7 @@ defmodule Agentic.Agents.ToolRegistry do
 
   defp validate_tool_type("function", _tool), do: []
   defp validate_tool_type("workflow", _tool), do: []
+  defp validate_tool_type("knowledge", _tool), do: []
   defp validate_tool_type(nil, _tool), do: []
   defp validate_tool_type(_, _tool), do: []
 
@@ -239,6 +240,7 @@ defmodule Agentic.Agents.ToolRegistry do
         "mcp" -> execute_mcp_tool(tool_config, arguments, timeout)
         "function" -> execute_function_tool(tool_config, arguments, context)
         "workflow" -> execute_workflow_tool(tool_config, arguments, context)
+        "knowledge" -> execute_knowledge_tool(tool_config, arguments, context)
         _ -> {:error, "Unknown tool type: #{tool_type}"}
       end
 
@@ -362,6 +364,49 @@ defmodule Agentic.Agents.ToolRegistry do
     else
       {:error, "Workflow tool missing workflow_id"}
     end
+  end
+
+  # Knowledge Tool Execution
+  defp execute_knowledge_tool(config, arguments, _context) do
+    tool_config = config[:config] || config["config"] || config
+    source_ids = tool_config[:knowledge_source_ids] || tool_config["knowledge_source_ids"] || []
+    credential_id = tool_config[:embedding_credential_id] || tool_config["embedding_credential_id"]
+    query = arguments["query"] || arguments[:query] || ""
+
+    if Enum.empty?(source_ids) do
+      {:error, "No knowledge sources configured for this tool"}
+    else
+      case Agentic.Knowledge.Search.hybrid_search(query,
+             source_ids: source_ids,
+             credential_id: credential_id,
+             limit: 8
+           ) do
+        {:ok, results} ->
+          formatted = format_knowledge_results(results)
+
+          {:ok,
+           %{
+             results: formatted,
+             query: query,
+             result_count: length(results),
+             sources_searched: length(source_ids)
+           }}
+
+        {:error, reason} ->
+          {:error, "Knowledge search failed: #{inspect(reason)}"}
+      end
+    end
+  end
+
+  defp format_knowledge_results(results) do
+    Enum.map(results, fn r ->
+      %{
+        content: r["content"],
+        source_name: r["source_name"],
+        chunk_index: r["chunk_index"],
+        score: r["rrf_score"]
+      }
+    end)
   end
 
   defp interpolate_template(template, data) when is_binary(template) do
