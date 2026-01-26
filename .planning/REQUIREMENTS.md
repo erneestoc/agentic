@@ -25,9 +25,9 @@ Requirements for v2.0 milestone: AI-Native Commerce & Knowledge. Each maps to ro
 
 ### Conversational Commerce
 
-- [ ] **COMM-01**: User can store Stripe API credentials securely
-- [ ] **COMM-02**: Workflow can create Stripe Payment Links with line items and metadata
-- [ ] **COMM-03**: Webhook trigger fires when Stripe checkout.session.completed
+- [x] **COMM-01**: User can store Stripe API credentials securely
+- [x] **COMM-02**: Workflow can create Stripe Payment Links with line items and metadata
+- [x] **COMM-03**: Webhook trigger fires when Stripe checkout.session.completed
 - [ ] **COMM-04**: AI agent can call create_payment_link tool during conversation
 - [ ] **COMM-05**: AI agent can check order status via API tools
 - [ ] **COMM-06**: User can create lead qualification workflows with BANT extraction
@@ -116,9 +116,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | KNOW-11 | Phase 17 | Pending |
 | KNOW-12 | Phase 10 | Complete |
 | KNOW-13 | Phase 10 | Complete |
-| COMM-01 | Phase 12 | Pending |
-| COMM-02 | Phase 12 | Pending |
-| COMM-03 | Phase 12 | Pending |
+| COMM-01 | Phase 12 | Complete |
+| COMM-02 | Phase 12 | Complete |
+| COMM-03 | Phase 12 | Complete |
 | COMM-04 | Phase 13 | Pending |
 | COMM-05 | Phase 13 | Pending |
 | COMM-06 | Phase 13 | Pending |
@@ -141,4 +141,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-25*
-*Last updated: 2026-01-26 after Phase 11 completion*
+*Last updated: 2026-01-26 after Phase 12 completion*
