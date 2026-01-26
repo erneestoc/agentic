@@ -7,6 +7,14 @@ defmodule Agentic.Knowledge.KnowledgeChunk do
   embedding for semantic search.
 
   Chunks are ordered by chunk_index within their parent knowledge source.
+
+  ## Database columns not in Ecto schema
+
+  - `search_vector` (tsvector) - A PostgreSQL `GENERATED ALWAYS AS` column that
+    automatically computes `to_tsvector('english', coalesce(content, ''))` from the
+    content field. This column is indexed with a GIN index and used by the
+    `knowledge_hybrid_search` SQL function for full-text keyword search. Ecto does
+    not need to read or write this column; it is managed entirely by PostgreSQL.
   """
 
   use Ecto.Schema
