@@ -8,6 +8,8 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistant do
   @behaviour Agentic.Executions.NodeProcessors.Behaviour
 
   alias Agentic.Agents
+  alias Agentic.Agents.Tool
+  alias Agentic.Knowledge
   alias Agentic.LLM
 
   @impl true
@@ -26,14 +28,9 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistant do
   end
 
   defp execute_with_assistant(assistant_id, additional_context, context) do
-    # Get the agent/assistant
     agent = Agents.get_agent_with_config!(assistant_id)
-
-    # Build the message from context
-    # The input comes from the "message" input handle or from context
     message_content = get_message_content(context)
 
-    # Add additional context if provided
     full_message =
       if additional_context != "" do
         "#{additional_context}\n\n#{message_content}"
@@ -41,23 +38,127 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistant do
         message_content
       end
 
-    # Build messages
     messages = [%{role: "user", content: full_message}]
 
-    # Get tools if configured
-    tools = Agents.tools_for_llm(agent)
+    # Get existing enabled tools
+    existing_tools = agent.tools |> Enum.filter(& &1.enabled)
 
-    case LLM.chat(agent, messages, tools: tools) do
-      {:ok, response} ->
-        {:ok, %{
-          response: response.content,
-          tool_calls: response.tool_calls,
-          assistant_id: assistant_id
-        }}
+    # Check for attached knowledge sources
+    knowledge_source_ids = Knowledge.list_agent_knowledge_source_ids(agent)
 
-      {:error, reason} ->
-        {:error, reason}
+    if Enum.empty?(knowledge_source_ids) do
+      # No knowledge sources -- use existing simple path
+      tools = Agents.tools_for_llm(agent)
+
+      case LLM.chat(agent, messages, tools: tools) do
+        {:ok, response} ->
+          {:ok,
+           %{
+             response: response.content,
+             tool_calls: response.tool_calls,
+             assistant_id: assistant_id
+           }}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    else
+      # Has knowledge sources -- build knowledge tool and use AgentLoop
+      embedding_credential_id = get_embedding_credential_id(agent)
+
+      knowledge_tool = %{
+        name: "search_knowledge",
+        description:
+          "Search the attached knowledge bases for relevant information. Use this when you need to find specific facts, procedures, or details from the knowledge base documents.",
+        type: "knowledge",
+        enabled: true,
+        config: %{
+          "knowledge_source_ids" => knowledge_source_ids,
+          "embedding_credential_id" => embedding_credential_id
+        },
+        schema: %{
+          "parameters" => %{
+            "type" => "object",
+            "properties" => %{
+              "query" => %{
+                "type" => "string",
+                "description" => "The search query - be specific and include key terms"
+              }
+            },
+            "required" => ["query"]
+          }
+        }
+      }
+
+      all_tools = Enum.map(existing_tools, &tool_to_map/1) ++ [knowledge_tool]
+
+      case Agentic.Executions.AgentLoop.run(agent, messages, tools: all_tools, max_iterations: 5) do
+        {:ok, result} ->
+          {:ok,
+           %{
+             response: result.response,
+             tool_calls: nil,
+             assistant_id: assistant_id,
+             iterations: result.iterations,
+             token_usage: result.token_usage,
+             knowledge_searches: extract_knowledge_searches(result.messages)
+           }}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
     end
+  end
+
+  # Convert a Tool struct to a map for AgentLoop compatibility
+  defp tool_to_map(%Tool{} = tool) do
+    %{
+      name: tool.name,
+      description: tool.description,
+      type: tool.type,
+      enabled: tool.enabled,
+      config: tool.config,
+      schema: tool.schema
+    }
+  end
+
+  # Get embedding credential from agent settings or fall back to the agent's LLM credential
+  defp get_embedding_credential_id(agent) do
+    case agent.settings do
+      %{"embedding_credential_id" => id} when is_binary(id) and id != "" -> id
+      _ -> agent.credential_id
+    end
+  end
+
+  # Extract knowledge search events from messages for execution logging
+  defp extract_knowledge_searches(messages) do
+    messages
+    |> Enum.filter(fn msg ->
+      case msg do
+        %{role: "assistant", tool_calls: calls} when is_list(calls) ->
+          Enum.any?(calls, fn tc ->
+            get_in(tc, ["function", "name"]) == "search_knowledge" ||
+              get_in(tc, [:function, :name]) == "search_knowledge"
+          end)
+
+        _ ->
+          false
+      end
+    end)
+    |> Enum.flat_map(fn msg ->
+      msg.tool_calls
+      |> Enum.filter(fn tc ->
+        get_in(tc, ["function", "name"]) == "search_knowledge" ||
+          get_in(tc, [:function, :name]) == "search_knowledge"
+      end)
+      |> Enum.map(fn tc ->
+        args_raw =
+          get_in(tc, ["function", "arguments"]) || get_in(tc, [:function, :arguments]) || "{}"
+
+        args = if is_binary(args_raw), do: Jason.decode!(args_raw), else: args_raw
+        %{query: args["query"]}
+      end)
+    end)
   end
 
   defp get_message_content(context) do
