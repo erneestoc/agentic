@@ -13,9 +13,9 @@ Requirements for v2.0 milestone: AI-Native Commerce & Knowledge. Each maps to ro
 - [x] **KNOW-02**: System automatically chunks and embeds uploaded documents
 - [x] **KNOW-03**: User can view list of knowledge sources and their status
 - [x] **KNOW-04**: User can delete a knowledge source and its indexed content
-- [ ] **KNOW-05**: Workflow can query knowledge base with semantic search
-- [ ] **KNOW-06**: Knowledge query returns relevant chunks with source attribution
-- [ ] **KNOW-07**: System supports hybrid search (semantic + keyword) for knowledge queries
+- [x] **KNOW-05**: Workflow can query knowledge base with semantic search
+- [x] **KNOW-06**: Knowledge query returns relevant chunks with source attribution
+- [x] **KNOW-07**: System supports hybrid search (semantic + keyword) for knowledge queries
 - [ ] **KNOW-08**: User can connect an API endpoint as a knowledge source
 - [ ] **KNOW-09**: System caches API responses with configurable TTL
 - [ ] **KNOW-10**: User can configure a web crawler to index external URLs
@@ -107,9 +107,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | KNOW-02 | Phase 10 | Complete |
 | KNOW-03 | Phase 10 | Complete |
 | KNOW-04 | Phase 10 | Complete |
-| KNOW-05 | Phase 11 | Pending |
-| KNOW-06 | Phase 11 | Pending |
-| KNOW-07 | Phase 11 | Pending |
+| KNOW-05 | Phase 11 | Complete |
+| KNOW-06 | Phase 11 | Complete |
+| KNOW-07 | Phase 11 | Complete |
 | KNOW-08 | Phase 17 | Pending |
 | KNOW-09 | Phase 17 | Pending |
 | KNOW-10 | Phase 17 | Pending |
@@ -141,4 +141,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-25*
-*Last updated: 2026-01-25 after roadmap creation*
+*Last updated: 2026-01-26 after Phase 11 completion*

@@ -70,11 +70,11 @@ Plans:
 **Plans:** 5 plans
 
 Plans:
-- [ ] 11-01-PLAN.md — Database infrastructure (tsvector, GIN index, join table, hybrid search SQL function)
-- [ ] 11-02-PLAN.md — TDD: Hybrid search engine (Knowledge.Search module)
-- [ ] 11-03-PLAN.md — Agent-knowledge source association (join schema, context functions)
-- [ ] 11-04-PLAN.md — Knowledge tool integration (ToolRegistry executor, AI Assistant wiring)
-- [ ] 11-05-PLAN.md — Agent knowledge source management UI
+- [x] 11-01-PLAN.md — Database infrastructure (tsvector, GIN index, join table, hybrid search SQL function)
+- [x] 11-02-PLAN.md — TDD: Hybrid search engine (Knowledge.Search module)
+- [x] 11-03-PLAN.md — Agent-knowledge source association (join schema, context functions)
+- [x] 11-04-PLAN.md — Knowledge tool integration (ToolRegistry executor, AI Assistant wiring)
+- [x] 11-05-PLAN.md — Agent knowledge source management UI
 
 ---
 
@@ -209,7 +209,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 10. Knowledge Foundation | 6/6 | Complete | 2026-01-25 |
-| 11. Knowledge Workflow Integration | 0/5 | Planned | - |
+| 11. Knowledge Workflow Integration | 5/5 | Complete | 2026-01-26 |
 | 12. Stripe Integration | 0/TBD | Not started | - |
 | 13. Commerce Agents | 0/TBD | Not started | - |
 | 14. NL Builder Core | 0/TBD | Not started | - |
