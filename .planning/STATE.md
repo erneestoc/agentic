@@ -10,16 +10,16 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 11 of 17 (Knowledge Workflow Integration)
-Plan: 3 of 5 in current phase
+Plan: 4 of 5 in current phase
 Status: In progress
-Last activity: 2026-01-26 — Completed 11-02-PLAN.md (Hybrid Knowledge Search)
+Last activity: 2026-01-26 — Completed 11-04-PLAN.md (Knowledge Tool Pipeline)
 
-Progress: [████████░░] ~26%
+Progress: [████████░░] ~29%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03)
+- Total plans completed: 10 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04)
 - Average duration: 5 min
 - Total execution time: 0.7 hours
 
@@ -28,10 +28,10 @@ Progress: [████████░░] ~26%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 10-knowledge-foundation | 6 | 37 min | 6 min |
-| 11-knowledge-workflow-integration | 3 | 10 min | 3 min |
+| 11-knowledge-workflow-integration | 4 | 12 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 20 min (10-05), 2 min (10-06), 2 min (11-01), 5 min (11-02), 3 min (11-03)
+- Last 5 plans: 2 min (10-06), 2 min (11-01), 5 min (11-02), 3 min (11-03), 2 min (11-04)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -64,6 +64,9 @@ Recent decisions affecting current work:
 - [11-02]: embeddings_module option for DI in Search module (testable without API calls)
 - [11-03]: Knowledge source attachment via join table functions, not Agent changeset
 - [11-03]: list_agent_knowledge_sources/1 filters to status=ready only
+- [11-04]: Dynamic tool injection over stored tool records for knowledge search
+- [11-04]: AgentLoop with max_iterations=5 for knowledge-enabled agents (vs simple LLM.chat)
+- [11-04]: Embedding credential falls back to agent LLM credential (works for OpenAI)
 
 ### Pending Todos
 
@@ -75,8 +78,8 @@ Pre-existing test failures (5) in web controller tests — carried forward from 
 
 ## Session Continuity
 
-Last session: 2026-01-26T08:36:39Z
-Stopped at: Completed 11-02-PLAN.md (Hybrid Knowledge Search)
+Last session: 2026-01-26T08:42:19Z
+Stopped at: Completed 11-04-PLAN.md (Knowledge Tool Pipeline)
 Resume file: None
 
 ---
