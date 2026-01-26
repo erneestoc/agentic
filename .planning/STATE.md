@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-01-25)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 10 Complete (including gap closure) - Ready for Phase 11
+**Current focus:** Phase 11 in progress (Knowledge Workflow Integration)
 
 ## Current Position
 
-Phase: 10 of 17 (Knowledge Foundation) - COMPLETE
-Plan: 6 of 6 in current phase (5 planned + 1 gap closure)
-Status: Phase complete
-Last activity: 2026-01-25 — Completed 10-06-PLAN.md (Multi-Tenant Security Fix)
+Phase: 11 of 17 (Knowledge Workflow Integration)
+Plan: 1 of 5 in current phase
+Status: In progress
+Last activity: 2026-01-26 — Completed 11-01-PLAN.md (Hybrid Search Database Infrastructure)
 
-Progress: [██████░░░░] ~15%
+Progress: [███████░░░] ~20%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06)
+- Total plans completed: 7 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01)
 - Average duration: 5 min
-- Total execution time: 0.4 hours
+- Total execution time: 0.5 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 10-knowledge-foundation | 6 | 37 min | 6 min |
+| 11-knowledge-workflow-integration | 1 | 2 min | 2 min |
 
 **Recent Trend:**
-- Last 5 plans: 3 min (10-02), 3 min (10-03), 2 min (10-04), 20 min (10-05), 2 min (10-06)
-- Trend: stable (10-05 included checkpoint pause)
+- Last 5 plans: 3 min (10-03), 2 min (10-04), 20 min (10-05), 2 min (10-06), 2 min (11-01)
+- Trend: stable
 
 *Updated after each plan completion*
 
@@ -57,6 +58,8 @@ Recent decisions affecting current work:
 - [10-05]: PubSub per-source subscription for granular real-time updates
 - [10-06]: Keep single-arity unscoped getters with @doc false for worker/internal use
 - [10-06]: Org-scoped getters pattern: web-facing code passes %Organization{} to context functions
+- [11-01]: search_vector is PostgreSQL GENERATED ALWAYS column, not tracked in Ecto schema
+- [11-01]: RRF hybrid search in single SQL function (k=50, equal weighting)
 
 ### Pending Todos
 
@@ -68,8 +71,8 @@ Pre-existing test failures (5) in web controller tests — carried forward from 
 
 ## Session Continuity
 
-Last session: 2026-01-26T05:05:57Z
-Stopped at: Completed 10-06-PLAN.md (Multi-Tenant Security Fix) - Phase 10 complete (gap closure done)
+Last session: 2026-01-26T08:28:39Z
+Stopped at: Completed 11-01-PLAN.md (Hybrid Search Database Infrastructure)
 Resume file: None
 
 ---
