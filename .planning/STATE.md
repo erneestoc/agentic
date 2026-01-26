@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 11 of 17 (Knowledge Workflow Integration)
-Plan: 1 of 5 in current phase
+Plan: 3 of 5 in current phase
 Status: In progress
-Last activity: 2026-01-26 — Completed 11-01-PLAN.md (Hybrid Search Database Infrastructure)
+Last activity: 2026-01-26 — Completed 11-03-PLAN.md (Agent-Knowledge Source Association)
 
-Progress: [███████░░░] ~20%
+Progress: [████████░░] ~26%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01)
+- Total plans completed: 8 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-03)
 - Average duration: 5 min
-- Total execution time: 0.5 hours
+- Total execution time: 0.6 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 10-knowledge-foundation | 6 | 37 min | 6 min |
-| 11-knowledge-workflow-integration | 1 | 2 min | 2 min |
+| 11-knowledge-workflow-integration | 2 | 5 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 3 min (10-03), 2 min (10-04), 20 min (10-05), 2 min (10-06), 2 min (11-01)
+- Last 5 plans: 2 min (10-04), 20 min (10-05), 2 min (10-06), 2 min (11-01), 3 min (11-03)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -60,6 +60,8 @@ Recent decisions affecting current work:
 - [10-06]: Org-scoped getters pattern: web-facing code passes %Organization{} to context functions
 - [11-01]: search_vector is PostgreSQL GENERATED ALWAYS column, not tracked in Ecto schema
 - [11-01]: RRF hybrid search in single SQL function (k=50, equal weighting)
+- [11-03]: Knowledge source attachment via join table functions, not Agent changeset
+- [11-03]: list_agent_knowledge_sources/1 filters to status=ready only
 
 ### Pending Todos
 
@@ -71,8 +73,8 @@ Pre-existing test failures (5) in web controller tests — carried forward from 
 
 ## Session Continuity
 
-Last session: 2026-01-26T08:28:39Z
-Stopped at: Completed 11-01-PLAN.md (Hybrid Search Database Infrastructure)
+Last session: 2026-01-26T08:34:22Z
+Stopped at: Completed 11-03-PLAN.md (Agent-Knowledge Source Association)
 Resume file: None
 
 ---
