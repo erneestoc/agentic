@@ -39,7 +39,7 @@ defmodule AgenticWeb.KnowledgeLive.Index do
 
   @impl true
   def handle_event("delete", %{"id" => id}, socket) do
-    source = Knowledge.get_knowledge_source!(id)
+    source = Knowledge.get_knowledge_source!(id, socket.assigns.organization)
 
     case Knowledge.delete_knowledge_source(source) do
       {:ok, _} ->
@@ -54,6 +54,9 @@ defmodule AgenticWeb.KnowledgeLive.Index do
       {:error, _changeset} ->
         {:noreply, put_flash(socket, :error, "Failed to delete knowledge source")}
     end
+  rescue
+    Ecto.NoResultsError ->
+      {:noreply, put_flash(socket, :error, "Knowledge source not found")}
   end
 
   @impl true

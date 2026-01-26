@@ -9,10 +9,12 @@ defmodule AgenticWeb.KnowledgeLive.Show do
   use AgenticWeb, :live_view
 
   alias Agentic.Knowledge
+  alias AgenticWeb.Live.Helpers
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
-    source = Knowledge.get_knowledge_source_with_chunks!(id)
+    org = Helpers.get_current_organization(socket)
+    source = Knowledge.get_knowledge_source_with_chunks!(id, org)
 
     # Subscribe to status updates
     Phoenix.PubSub.subscribe(Agentic.PubSub, "knowledge:#{source.id}")
@@ -20,19 +22,20 @@ defmodule AgenticWeb.KnowledgeLive.Show do
     {:ok,
      socket
      |> assign(:page_title, source.name || source.file_name)
+     |> assign(:organization, org)
      |> assign(:source, source)}
   end
 
   @impl true
   def handle_info({:status_changed, updated_source}, socket) do
-    # Reload to get updated chunks
-    source = Knowledge.get_knowledge_source_with_chunks!(updated_source.id)
+    # Reload to get updated chunks (org-scoped)
+    source = Knowledge.get_knowledge_source_with_chunks!(updated_source.id, socket.assigns.organization)
     {:noreply, assign(socket, :source, source)}
   end
 
   @impl true
   def handle_info({:processing_failed, source, _reason}, socket) do
-    source = Knowledge.get_knowledge_source_with_chunks!(source.id)
+    source = Knowledge.get_knowledge_source_with_chunks!(source.id, socket.assigns.organization)
     {:noreply, assign(socket, :source, source)}
   end
 
