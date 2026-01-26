@@ -491,6 +491,7 @@ defmodule Agentic.Workflows.Executor do
       "trigger_email" -> Agentic.Executions.NodeProcessors.TriggerEmail
       "trigger_whatsapp" -> Agentic.Executions.NodeProcessors.TriggerWhatsApp
       "trigger_schedule" -> Agentic.Executions.NodeProcessors.TriggerSchedule
+      "trigger_stripe" -> Agentic.Executions.NodeProcessors.TriggerWebhook
       "llm_chat" -> Agentic.Executions.NodeProcessors.LLMChat
       "ai_assistant" -> Agentic.Executions.NodeProcessors.AIAssistant
       "ai_prompt" -> Agentic.Executions.NodeProcessors.AIPrompt

@@ -146,6 +146,25 @@ defmodule Agentic.Workflows.NodeTypes do
         name: "Email Trigger"
       }
     },
+    "trigger_stripe" => %{
+      label: "Stripe Payment",
+      description: "Trigger when a Stripe checkout session completes. Receives payment details.",
+      category: :trigger,
+      inputs: [],
+      outputs: ["payment"],
+      config_schema: %{
+        credential_id: %{
+          type: :select,
+          label: "Stripe Credentials",
+          description: "Which Stripe account to listen for payments from",
+          dynamic: :stripe_credentials,
+          required: true
+        }
+      },
+      defaults: %{
+        name: "Stripe Payment Trigger"
+      }
+    },
 
     # ============================================
     # AI - Language models and assistants
