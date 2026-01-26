@@ -467,6 +467,50 @@ defmodule AgenticWeb.WebhookController do
     :ok
   end
 
+  @doc """
+  Handles Stripe webhook events.
+  Verifies the signature using the credential's webhook secret,
+  then dispatches to the WebhookHandler for processing.
+  """
+  def receive_stripe(conn, %{"credential_id" => credential_id}) do
+    raw_body = conn.assigns[:raw_body]
+
+    case Plug.Conn.get_req_header(conn, "stripe-signature") do
+      [signature] ->
+        try do
+          credential = Agentic.Credentials.get_credential!(credential_id)
+          {:ok, config} = Agentic.Credentials.get_config(credential)
+
+          webhook_secret = config["test_webhook_secret"] || config["live_webhook_secret"]
+
+          if is_nil(webhook_secret) do
+            Logger.warning("No webhook secret configured for Stripe credential #{credential_id}")
+            conn |> put_status(400) |> json(%{error: "No webhook secret configured"})
+          else
+            case Stripe.Webhook.construct_event(raw_body, signature, webhook_secret) do
+              {:ok, %Stripe.Event{} = event} ->
+                Agentic.Integrations.Stripe.WebhookHandler.handle_event(event, credential)
+                json(conn, %{received: true})
+
+              {:error, reason} ->
+                Logger.warning(
+                  "Stripe webhook verification failed for credential #{credential_id}: #{inspect(reason)}"
+                )
+
+                conn |> put_status(400) |> json(%{error: "Invalid signature"})
+            end
+          end
+        rescue
+          Ecto.NoResultsError ->
+            Logger.warning("Stripe webhook received for unknown credential: #{credential_id}")
+            conn |> put_status(404) |> json(%{error: "Credential not found"})
+        end
+
+      [] ->
+        conn |> put_status(400) |> json(%{error: "Missing Stripe-Signature header"})
+    end
+  end
+
   # Process incoming WhatsApp message
   defp process_whatsapp_message(integration, message_data) do
     Logger.info("Processing WhatsApp message from #{message_data.from}")
