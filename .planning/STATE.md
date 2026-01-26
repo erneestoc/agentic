@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 12 of 17 (Stripe Integration)
-Plan: 1 of 4 in current phase
+Plan: 2 of 4 in current phase
 Status: In progress
-Last activity: 2026-01-26 — Completed 12-01-PLAN.md (Stripe Foundation)
+Last activity: 2026-01-26 — Completed 12-02-PLAN.md (Payment Link Node)
 
-Progress: [████████░░] ~34%
+Progress: [████████░░] ~37%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 12 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01)
+- Total plans completed: 13 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02)
 - Average duration: 5 min
-- Total execution time: 0.8 hours
+- Total execution time: 0.9 hours
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [████████░░] ~34%
 |-------|-------|-------|----------|
 | 10-knowledge-foundation | 6 | 37 min | 6 min |
 | 11-knowledge-workflow-integration | 5 | 15 min | 3 min |
-| 12-stripe-integration | 1 | 2 min | 2 min |
+| 12-stripe-integration | 2 | 6 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 3 min (11-03), 2 min (11-04), 3 min (11-05), 2 min (12-01)
+- Last 5 plans: 2 min (11-04), 3 min (11-05), 2 min (12-01), 4 min (12-02)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -73,6 +73,9 @@ Recent decisions affecting current work:
 - [12-01]: Per-request API key injection for multi-tenant Stripe support (never global)
 - [12-01]: Zero-decimal currency list for correct amount conversion (JPY, KRW, etc.)
 - [12-01]: Stripe key validation via Balance.retrieve on credential save
+- [12-02]: Template resolution in line items using {{variable}} syntax matching HTTPRequest pattern
+- [12-02]: Stripe mode from context key __stripe_mode__ defaulting to test
+- [12-02]: Stripe tool registry supports action-based dispatch for future extensibility
 
 ### Pending Todos
 
@@ -84,8 +87,8 @@ Pre-existing test failures (5) in web controller tests — carried forward from 
 
 ## Session Continuity
 
-Last session: 2026-01-26T09:36:07Z
-Stopped at: Completed 12-01-PLAN.md (Stripe Foundation)
+Last session: 2026-01-26T09:44:41Z
+Stopped at: Completed 12-02-PLAN.md (Payment Link Node)
 Resume file: None
 
 ---
