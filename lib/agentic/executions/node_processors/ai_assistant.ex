@@ -40,17 +40,36 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistant do
 
     messages = [%{role: "user", content: full_message}]
 
-    # Get existing enabled tools
+    # Collect all tools: existing agent tools + dynamically injected tools
     existing_tools = agent.tools |> Enum.filter(& &1.enabled)
+    dynamic_tools = []
 
-    # Check for attached knowledge sources
+    # Collect knowledge tools
     knowledge_source_ids = Knowledge.list_agent_knowledge_source_ids(agent)
 
-    if Enum.empty?(knowledge_source_ids) do
-      # No knowledge sources -- use existing simple path
-      tools = Agents.tools_for_llm(agent)
+    dynamic_tools =
+      if Enum.any?(knowledge_source_ids) do
+        embedding_credential_id = get_embedding_credential_id(agent)
+        [build_knowledge_tool(knowledge_source_ids, embedding_credential_id) | dynamic_tools]
+      else
+        dynamic_tools
+      end
 
-      case LLM.chat(agent, messages, tools: tools) do
+    # Collect Stripe tools
+    stripe_credential_id = get_stripe_credential_id(agent)
+
+    dynamic_tools =
+      if stripe_credential_id do
+        build_stripe_tools(stripe_credential_id, agent) ++ dynamic_tools
+      else
+        dynamic_tools
+      end
+
+    # Single decision point: any tools -> AgentLoop, no tools -> simple LLM.chat
+    all_tools = Enum.map(existing_tools, &tool_to_map/1) ++ dynamic_tools
+
+    if Enum.empty?(all_tools) do
+      case LLM.chat(agent, messages) do
         {:ok, response} ->
           {:ok,
            %{
@@ -63,36 +82,10 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistant do
           {:error, reason}
       end
     else
-      # Has knowledge sources -- build knowledge tool and use AgentLoop
-      embedding_credential_id = get_embedding_credential_id(agent)
-
-      knowledge_tool = %{
-        name: "search_knowledge",
-        description:
-          "Search the attached knowledge bases for relevant information. Use this when you need to find specific facts, procedures, or details from the knowledge base documents.",
-        type: "knowledge",
-        enabled: true,
-        config: %{
-          "knowledge_source_ids" => knowledge_source_ids,
-          "embedding_credential_id" => embedding_credential_id
-        },
-        schema: %{
-          "parameters" => %{
-            "type" => "object",
-            "properties" => %{
-              "query" => %{
-                "type" => "string",
-                "description" => "The search query - be specific and include key terms"
-              }
-            },
-            "required" => ["query"]
-          }
-        }
-      }
-
-      all_tools = Enum.map(existing_tools, &tool_to_map/1) ++ [knowledge_tool]
-
-      case Agentic.Executions.AgentLoop.run(agent, messages, tools: all_tools, max_iterations: 5) do
+      case Agentic.Executions.AgentLoop.run(agent, messages,
+             tools: all_tools,
+             max_iterations: 5
+           ) do
         {:ok, result} ->
           {:ok,
            %{
@@ -107,6 +100,111 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistant do
         {:error, reason} ->
           {:error, reason}
       end
+    end
+  end
+
+  # Build the knowledge search tool definition
+  defp build_knowledge_tool(knowledge_source_ids, embedding_credential_id) do
+    %{
+      name: "search_knowledge",
+      description:
+        "Search the attached knowledge bases for relevant information. Use this when you need to find specific facts, procedures, or details from the knowledge base documents.",
+      type: "knowledge",
+      enabled: true,
+      config: %{
+        "knowledge_source_ids" => knowledge_source_ids,
+        "embedding_credential_id" => embedding_credential_id
+      },
+      schema: %{
+        "parameters" => %{
+          "type" => "object",
+          "properties" => %{
+            "query" => %{
+              "type" => "string",
+              "description" => "The search query - be specific and include key terms"
+            }
+          },
+          "required" => ["query"]
+        }
+      }
+    }
+  end
+
+  # Build Stripe commerce tool definitions (create_payment_link + check_order_status)
+  defp build_stripe_tools(credential_id, agent) do
+    mode =
+      case agent.settings do
+        %{"stripe_mode" => m} when is_binary(m) and m != "" -> m
+        _ -> "test"
+      end
+
+    [
+      %{
+        name: "create_payment_link",
+        description:
+          "Create a Stripe payment link for the customer. Use when the customer is ready to purchase. Always confirm with the customer before creating the link.",
+        type: "stripe",
+        enabled: true,
+        config: %{
+          "credential_id" => credential_id,
+          "mode" => mode
+        },
+        schema: %{
+          "parameters" => %{
+            "type" => "object",
+            "properties" => %{
+              "action" => %{"type" => "string", "enum" => ["create_payment_link"]},
+              "line_items" => %{
+                "type" => "array",
+                "items" => %{
+                  "type" => "object",
+                  "properties" => %{
+                    "name" => %{"type" => "string", "description" => "Product name"},
+                    "price" => %{"type" => "number", "description" => "Price in dollars"},
+                    "quantity" => %{"type" => "integer", "description" => "Quantity"}
+                  },
+                  "required" => ["name", "price", "quantity"]
+                },
+                "description" => "Products to include in the payment link"
+              },
+              "metadata" => %{"type" => "object", "description" => "Optional key-value metadata"}
+            },
+            "required" => ["action", "line_items"]
+          }
+        }
+      },
+      %{
+        name: "check_order_status",
+        description:
+          "Look up order/payment status by customer email. Use when a customer asks about their order, payment, or purchase status.",
+        type: "stripe",
+        enabled: true,
+        config: %{
+          "credential_id" => credential_id,
+          "mode" => mode
+        },
+        schema: %{
+          "parameters" => %{
+            "type" => "object",
+            "properties" => %{
+              "action" => %{"type" => "string", "enum" => ["check_order_status"]},
+              "email" => %{
+                "type" => "string",
+                "description" => "Customer email address to look up"
+              }
+            },
+            "required" => ["action", "email"]
+          }
+        }
+      }
+    ]
+  end
+
+  # Get Stripe credential from agent settings
+  defp get_stripe_credential_id(agent) do
+    case agent.settings do
+      %{"stripe_credential_id" => id} when is_binary(id) and id != "" -> id
+      _ -> nil
     end
   end
 
