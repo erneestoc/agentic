@@ -107,6 +107,17 @@ defmodule Agentic.Workflows.NodeConfigTemplates do
             ~s({"street": "string", "city": "string", "state": "string", "zip": "string", "country": "string"}),
           instructions: "Extract the mailing address from the text."
         }
+      },
+      %{
+        id: "bant_qualification",
+        name: "BANT Lead Qualification",
+        description: "Extract Budget, Authority, Need, Timeline from conversation",
+        config: %{
+          fields:
+            ~s({"budget": "string", "authority": "string", "need": "string", "timeline": "string", "qualified": "boolean"}),
+          instructions:
+            "Extract BANT (Budget, Authority, Need, Timeline) lead qualification data from the conversation text. Budget: the prospect's stated or implied budget range or willingness to pay. Authority: who makes the purchasing decision and the prospect's role in the decision. Need: the business problem, pain point, or need expressed. Timeline: when they need a solution implemented or their urgency level. Set qualified to true if at least 3 of 4 BANT criteria have clear, actionable information present in the text."
+        }
       }
     ],
     "http_request" => [
