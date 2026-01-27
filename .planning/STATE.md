@@ -10,16 +10,16 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 13 of 17 (Commerce Agents)
-Plan: 1 of 4 in current phase
+Plan: 2 of 4 in current phase
 Status: In progress
-Last activity: 2026-01-27 — Completed 13-01-PLAN.md (Stripe Order Status Lookup)
+Last activity: 2026-01-27 — Completed 13-02-PLAN.md (AI Extract Credential Config & BANT Template)
 
-Progress: [██████████░] ~47%
+Progress: [██████████░] ~50%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 16 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01)
+- Total plans completed: 17 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02)
 - Average duration: 5 min
 - Total execution time: 1.3 hours
 
@@ -30,10 +30,10 @@ Progress: [██████████░] ~47%
 | 10-knowledge-foundation | 6 | 37 min | 6 min |
 | 11-knowledge-workflow-integration | 5 | 15 min | 3 min |
 | 12-stripe-integration | 4 | 22 min | 6 min |
-| 13-commerce-agents | 1 | 1 min | 1 min |
+| 13-commerce-agents | 2 | 3 min | 2 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min (12-02), 13 min (12-03), 3 min (12-04), 1 min (13-01)
+- Last 5 plans: 4 min (12-02), 13 min (12-03), 3 min (12-04), 1 min (13-01), 2 min (13-02)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -84,6 +84,8 @@ Recent decisions affecting current work:
 - [12-04]: Public adapter helpers (build_stripe_line_items, build_stripe_params) for unit testability
 - [13-01]: Checkout.Session.list with customer_details.email filter for order lookup
 - [13-01]: Limit 5 sessions per lookup to balance completeness with performance
+- [13-02]: Use type :credential (not :select with dynamic) for ai_extract credential_id, matching extract_text pattern
+- [13-02]: BANT qualified field is boolean with 3-of-4 threshold logic in instructions
 
 ### Pending Todos
 
@@ -95,8 +97,8 @@ Pre-existing test failures (5) in web controller tests — carried forward from 
 
 ## Session Continuity
 
-Last session: 2026-01-27T07:09:12Z
-Stopped at: Completed 13-01-PLAN.md (Stripe Order Status Lookup)
+Last session: 2026-01-27T07:10:33Z
+Stopped at: Completed 13-02-PLAN.md (AI Extract Credential Config & BANT Template)
 Resume file: None
 
 ---
