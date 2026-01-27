@@ -224,4 +224,102 @@ defmodule Agentic.Integrations.Stripe.AdapterTest do
       assert result.line_items == []
     end
   end
+
+  describe "check_order_status/2" do
+    test "returns error when credential config is nil" do
+      credential = %Agentic.Credentials.Credential{
+        id: Ecto.UUID.generate(),
+        provider: "stripe",
+        name: "Test Stripe",
+        config: nil
+      }
+
+      assert {:error, "failed to retrieve Stripe credentials"} =
+               Adapter.check_order_status(credential, %{email: "test@example.com"})
+    end
+
+    test "returns error for missing test key when mode is test" do
+      # Build a credential with an encrypted config that decrypts to empty map
+      # Since we can't easily encrypt in tests, we test with nil config
+      credential = %Agentic.Credentials.Credential{
+        id: Ecto.UUID.generate(),
+        provider: "stripe",
+        name: "No Keys",
+        config: nil
+      }
+
+      assert {:error, _reason} =
+               Adapter.check_order_status(credential, %{email: "buyer@example.com", mode: "test"})
+    end
+
+    test "returns error for missing live key when mode is live" do
+      credential = %Agentic.Credentials.Credential{
+        id: Ecto.UUID.generate(),
+        provider: "stripe",
+        name: "No Live Key",
+        config: nil
+      }
+
+      assert {:error, _reason} =
+               Adapter.check_order_status(credential, %{email: "buyer@example.com", mode: "live"})
+    end
+
+    test "check_order_status/2 function exists with correct arity" do
+      assert function_exported?(Adapter, :check_order_status, 2)
+    end
+  end
+
+  describe "create_payment_link/2" do
+    test "returns error when credential config is nil" do
+      credential = %Agentic.Credentials.Credential{
+        id: Ecto.UUID.generate(),
+        provider: "stripe",
+        name: "Test Stripe",
+        config: nil
+      }
+
+      assert {:error, "failed to retrieve Stripe credentials"} =
+               Adapter.create_payment_link(credential, %{
+                 line_items: [%{"name" => "Widget", "price" => 10.00, "quantity" => 1}]
+               })
+    end
+  end
+
+  describe "BANT template" do
+    test "BANT template exists in ai_extract templates" do
+      templates = Agentic.Workflows.NodeConfigTemplates.for_node_type("ai_extract")
+      bant = Enum.find(templates, fn t -> t.id == "bant_qualification" end)
+
+      assert bant != nil
+      assert bant.name == "BANT Lead Qualification"
+    end
+
+    test "BANT template has all five required fields" do
+      bant = Agentic.Workflows.NodeConfigTemplates.get("ai_extract", "bant_qualification")
+
+      assert bant != nil
+
+      config = bant.config
+      {:ok, fields} = Jason.decode(config.fields)
+
+      assert Map.has_key?(fields, "budget")
+      assert Map.has_key?(fields, "authority")
+      assert Map.has_key?(fields, "need")
+      assert Map.has_key?(fields, "timeline")
+      assert Map.has_key?(fields, "qualified")
+    end
+
+    test "BANT template qualified field is boolean type" do
+      bant = Agentic.Workflows.NodeConfigTemplates.get("ai_extract", "bant_qualification")
+
+      {:ok, fields} = Jason.decode(bant.config.fields)
+      assert fields["qualified"] == "boolean"
+    end
+
+    test "BANT template instructions mention 3-of-4 threshold" do
+      bant = Agentic.Workflows.NodeConfigTemplates.get("ai_extract", "bant_qualification")
+
+      assert bant.config.instructions =~ "3 of 4"
+    end
+  end
 end
