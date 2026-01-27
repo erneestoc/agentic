@@ -67,6 +67,68 @@ defmodule Agentic.Integrations.Stripe.Adapter do
   end
 
   @doc """
+  Looks up Stripe checkout sessions by customer email.
+
+  ## Parameters
+
+    - `credential` - A `%Credential{}` struct with encrypted Stripe config
+    - `params` - Map with:
+      - `:email` (required) - Customer email to search for
+      - `:mode` - "test" or "live" (defaults to "test")
+      - `:status` - Optional status filter (e.g., "complete")
+
+  ## Returns
+
+    - `{:ok, %{orders: [...], count: n, email: email}}` on success
+    - `{:error, message}` on failure
+  """
+  def check_order_status(credential, params) do
+    mode = Map.get(params, :mode, "test")
+
+    with {:ok, config} <- Credentials.get_config(credential),
+         {:ok, api_key} <- get_active_key(config, mode) do
+      email = params[:email]
+
+      search_params =
+        %{customer_details: %{email: email}, limit: 5}
+        |> maybe_add_status(params[:status])
+
+      case Stripe.Checkout.Session.list(search_params, api_key: api_key) do
+        {:ok, %{data: sessions}} ->
+          results =
+            Enum.map(sessions, fn session ->
+              %{
+                session_id: session.id,
+                payment_status: session.payment_status,
+                amount_total: session.amount_total,
+                currency: session.currency,
+                status: session.status,
+                created: session.created,
+                customer_email: session.customer_email
+              }
+            end)
+
+          {:ok, %{orders: results, count: length(results), email: email}}
+
+        {:error, %Stripe.Error{message: message}} ->
+          Logger.warning("Stripe checkout session lookup failed: #{message}")
+          {:error, message}
+
+        {:error, error} ->
+          Logger.warning("Stripe checkout session lookup failed: #{inspect(error)}")
+          {:error, "unexpected error looking up order status"}
+      end
+    else
+      {:error, :no_key_for_mode} ->
+        {:error, "no #{mode} secret key configured"}
+
+      {:error, reason} ->
+        Logger.warning("Stripe adapter error: #{inspect(reason)}")
+        {:error, "failed to retrieve Stripe credentials"}
+    end
+  end
+
+  @doc """
   Validates a Stripe API key by calling the Balance API.
 
   Returns `:ok` if the key is valid, `{:error, message}` otherwise.
@@ -158,6 +220,9 @@ defmodule Agentic.Integrations.Stripe.Adapter do
   defp to_unit_amount(price, _currency) do
     round(price * 100)
   end
+
+  defp maybe_add_status(params, nil), do: params
+  defp maybe_add_status(params, status), do: Map.put(params, :status, status)
 
   defp maybe_add_metadata(params, nil), do: params
   defp maybe_add_metadata(params, metadata) when map_size(metadata) == 0, do: params
