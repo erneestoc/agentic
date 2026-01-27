@@ -2,6 +2,7 @@ defmodule AgenticWeb.AgentLive.Show do
   use AgenticWeb, :live_view
 
   alias Agentic.Agents
+  alias Agentic.Credentials
   alias Agentic.Knowledge
   alias AgenticWeb.Live.Helpers
 
@@ -14,12 +15,16 @@ defmodule AgenticWeb.AgentLive.Show do
     attached_ids = MapSet.new(agent.knowledge_sources, & &1.id)
     available = Enum.reject(all_ready_sources, fn s -> MapSet.member?(attached_ids, s.id) end)
 
+    stripe_credentials =
+      if org, do: Credentials.list_credentials_by_provider(org, "stripe"), else: []
+
     {:ok,
      socket
      |> assign(:page_title, agent.name)
      |> assign(:organization, org)
      |> assign(:agent, agent)
-     |> assign(:available_knowledge_sources, available)}
+     |> assign(:available_knowledge_sources, available)
+     |> assign(:stripe_credentials, stripe_credentials)}
   end
 
   @impl true
@@ -54,6 +59,29 @@ defmodule AgenticWeb.AgentLive.Show do
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, "Could not detach knowledge source")}
+    end
+  end
+
+  def handle_event("update-stripe-settings", params, socket) do
+    agent = socket.assigns.agent
+    credential_id = params["stripe_credential_id"]
+    mode = params["stripe_mode"] || "test"
+
+    new_settings =
+      Map.merge(agent.settings || %{}, %{
+        "stripe_credential_id" => if(credential_id == "", do: nil, else: credential_id),
+        "stripe_mode" => mode
+      })
+
+    case Agents.update_agent(agent, %{settings: new_settings}) do
+      {:ok, _updated} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Commerce settings updated")
+         |> reload_agent_and_sources()}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Failed to update commerce settings")}
     end
   end
 
@@ -156,6 +184,53 @@ defmodule AgenticWeb.AgentLive.Show do
 
         <div class="card bg-base-100 shadow-xl lg:col-span-2">
           <div class="card-body">
+            <h2 class="card-title">Commerce Settings</h2>
+            <p class="text-sm text-base-content/60">
+              Enable Stripe payment tools for this assistant's conversations
+            </p>
+
+            <form phx-submit="update-stripe-settings" class="mt-4 space-y-4">
+              <div>
+                <label class="label">
+                  <span class="label-text">Stripe Credential</span>
+                </label>
+                <%= if Enum.empty?(@stripe_credentials) do %>
+                  <p class="text-sm text-gray-500">
+                    No Stripe credentials configured. Add a Stripe credential to enable commerce features.
+                  </p>
+                <% else %>
+                  <select name="stripe_credential_id" class="select select-bordered w-full">
+                    <option value="">None (commerce disabled)</option>
+                    <%= for cred <- @stripe_credentials do %>
+                      <option value={cred.id} selected={cred.id == (@agent.settings || %{})["stripe_credential_id"]}>
+                        <%= cred.name %>
+                      </option>
+                    <% end %>
+                  </select>
+                <% end %>
+              </div>
+
+              <div>
+                <label class="label">
+                  <span class="label-text">Stripe Mode</span>
+                </label>
+                <select name="stripe_mode" class="select select-bordered w-full">
+                  <option value="test" selected={(@agent.settings || %{})["stripe_mode"] != "live"}>
+                    Test
+                  </option>
+                  <option value="live" selected={(@agent.settings || %{})["stripe_mode"] == "live"}>
+                    Live
+                  </option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-sm">Save Commerce Settings</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card bg-base-100 shadow-xl lg:col-span-2">
+          <div class="card-body">
             <h2 class="card-title">Knowledge Sources (<%= length(@agent.knowledge_sources) %>)</h2>
             <p class="text-sm text-base-content/60">
               Knowledge bases this assistant can search during conversations
@@ -219,8 +294,12 @@ defmodule AgenticWeb.AgentLive.Show do
     attached_ids = MapSet.new(agent.knowledge_sources, & &1.id)
     available = Enum.reject(all_ready_sources, fn s -> MapSet.member?(attached_ids, s.id) end)
 
+    stripe_credentials =
+      if org, do: Credentials.list_credentials_by_provider(org, "stripe"), else: []
+
     socket
     |> assign(:agent, agent)
     |> assign(:available_knowledge_sources, available)
+    |> assign(:stripe_credentials, stripe_credentials)
   end
 end
