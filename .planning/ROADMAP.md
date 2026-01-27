@@ -122,7 +122,13 @@ Plans:
 
 **Dependencies:** Phase 12
 
-**Plans:** TBD
+**Plans:** 4 plans
+
+Plans:
+- [ ] 13-01-PLAN.md — Order status backend (Stripe adapter + tool registry)
+- [ ] 13-02-PLAN.md — AI Extract credential config + BANT template
+- [ ] 13-03-PLAN.md — Stripe tool injection in AIAssistant + agent config UI
+- [ ] 13-04-PLAN.md — Commerce agent tests
 
 ---
 
@@ -217,7 +223,7 @@ Plans:
 | 10. Knowledge Foundation | 6/6 | Complete | 2026-01-25 |
 | 11. Knowledge Workflow Integration | 5/5 | Complete | 2026-01-26 |
 | 12. Stripe Integration | 4/4 | Complete | 2026-01-26 |
-| 13. Commerce Agents | 0/TBD | Not started | - |
+| 13. Commerce Agents | 0/4 | Planned | - |
 | 14. NL Builder Core | 0/TBD | Not started | - |
 | 15. NL Builder Intelligence | 0/TBD | Not started | - |
 | 16. NL Builder Polish | 0/TBD | Not started | - |
