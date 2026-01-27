@@ -248,6 +248,21 @@ defmodule Agentic.Workflows.NodeTypes do
       inputs: ["text"],
       outputs: ["data", "error"],
       config_schema: %{
+        credential_id: %{
+          type: :credential,
+          label: "LLM Credential",
+          description: "Select the AI provider for extraction (leave empty for default)",
+          required: false,
+          group: :basic
+        },
+        model: %{
+          type: :string,
+          label: "Model",
+          description: "Model name (e.g. gpt-4o-mini, claude-sonnet-4-20250514)",
+          default: "gpt-4o-mini",
+          required: false,
+          group: :basic
+        },
         fields: %{
           type: :json,
           label: "Fields to Extract",
