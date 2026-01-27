@@ -424,8 +424,21 @@ defmodule Agentic.Agents.ToolRegistry do
               success_url: arguments["success_url"]
             })
 
+          %{"action" => "check_order_status"} ->
+            email = arguments["email"]
+            mode = arguments["mode"] || tool_config["mode"] || "test"
+
+            if is_nil(email) || email == "" do
+              {:error, "Email is required to check order status"}
+            else
+              Agentic.Integrations.Stripe.Adapter.check_order_status(credential, %{
+                email: email,
+                mode: mode
+              })
+            end
+
           _ ->
-            {:error, "Unknown Stripe action. Supported: create_payment_link"}
+            {:error, "Unknown Stripe action. Supported: create_payment_link, check_order_status"}
         end
       rescue
         Ecto.NoResultsError ->
