@@ -5,7 +5,7 @@
 See: .planning/PROJECT.md (updated 2026-01-25)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 13 in progress (Commerce Agents)
+**Current focus:** Phase 13 complete (Commerce Agents) -- ready for Phase 14
 
 ## Current Position
 

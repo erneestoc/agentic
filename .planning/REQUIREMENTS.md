@@ -28,10 +28,10 @@ Requirements for v2.0 milestone: AI-Native Commerce & Knowledge. Each maps to ro
 - [x] **COMM-01**: User can store Stripe API credentials securely
 - [x] **COMM-02**: Workflow can create Stripe Payment Links with line items and metadata
 - [x] **COMM-03**: Webhook trigger fires when Stripe checkout.session.completed
-- [ ] **COMM-04**: AI agent can call create_payment_link tool during conversation
-- [ ] **COMM-05**: AI agent can check order status via API tools
-- [ ] **COMM-06**: User can create lead qualification workflows with BANT extraction
-- [ ] **COMM-07**: AI Extract node structures lead data from conversation history
+- [x] **COMM-04**: AI agent can call create_payment_link tool during conversation
+- [x] **COMM-05**: AI agent can check order status via API tools
+- [x] **COMM-06**: User can create lead qualification workflows with BANT extraction
+- [x] **COMM-07**: AI Extract node structures lead data from conversation history
 
 ### Natural Language Builder
 
@@ -119,10 +119,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | COMM-01 | Phase 12 | Complete |
 | COMM-02 | Phase 12 | Complete |
 | COMM-03 | Phase 12 | Complete |
-| COMM-04 | Phase 13 | Pending |
-| COMM-05 | Phase 13 | Pending |
-| COMM-06 | Phase 13 | Pending |
-| COMM-07 | Phase 13 | Pending |
+| COMM-04 | Phase 13 | Complete |
+| COMM-05 | Phase 13 | Complete |
+| COMM-06 | Phase 13 | Complete |
+| COMM-07 | Phase 13 | Complete |
 | NLBLD-01 | Phase 14 | Pending |
 | NLBLD-02 | Phase 14 | Pending |
 | NLBLD-03 | Phase 14 | Pending |
@@ -141,4 +141,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-25*
-*Last updated: 2026-01-26 after Phase 12 completion*
+*Last updated: 2026-01-27 after Phase 13 completion*
