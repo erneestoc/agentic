@@ -2,7 +2,7 @@
 
 **Milestone:** v2.0 AI-Native Commerce & Knowledge
 **Created:** 2026-01-25
-**Phases:** 10 (10-17, includes 13.1 and 13.2 insertions)
+**Phases:** 11 (10-17, includes 13.1, 13.2, and 13.3 insertions)
 
 ## Phase Overview
 
@@ -14,6 +14,7 @@
 | 13 | Commerce Agents | AI agents can conduct commerce conversations | COMM-04, COMM-05, COMM-06, COMM-07 | 4 criteria |
 | 13.1 | Verify Implementation & Test Coverage | All logic verified, UI wired, 80%+ coverage | VERIFY-01, VERIFY-02, VERIFY-03, VERIFY-04 | 4 criteria |
 | 13.2 | v1.0 Test Coverage | Test v1.0 modules to reach true 80%+ overall coverage | COVER-01, COVER-02 | 2 criteria |
+| 13.3 | Testability Architecture | DI patterns + mock infrastructure for 80%+ coverage | TESTARCH-01, TESTARCH-02, TESTARCH-03 | 4 criteria |
 | 14 | NL Builder Core | Users can create workflows by describing them | NLBLD-01, NLBLD-02, NLBLD-03 | 3 criteria |
 | 15 | NL Builder Intelligence | Builder guides users through ambiguous decisions | NLBLD-04, NLBLD-05, NLBLD-06 | 3 criteria |
 | 16 | NL Builder Polish | Builder produces production-ready workflows | NLBLD-07, NLBLD-08, NLBLD-09, NLBLD-10 | 4 criteria |
@@ -191,10 +192,38 @@ Plans:
 - [x] 13.2-06-PLAN.md — LiveView mount tests (Conversation, Execution, Integration, Resources, Templates)
 - [x] 13.2-07-PLAN.md — Infrastructure tests (WorkflowExecutor, webhooks, plugs, adapters, Anthropic)
 - [x] 13.2-08-PLAN.md — Coverage verification + coveralls.json cleanup
-- [ ] 13.2-09-PLAN.md — Gap closure: LLM mock injection for AI processors
-- [ ] 13.2-10-PLAN.md — Gap closure: LiveComponent test harness
-- [ ] 13.2-11-PLAN.md — Gap closure: MCP and external service mocks
-- [ ] 13.2-12-PLAN.md — Gap closure: Final verification + 80% target
+- [x] 13.2-09-PLAN.md — Gap closure: LLM mock injection for AI processors
+- [x] 13.2-10-PLAN.md — Gap closure: LiveComponent test harness
+- [x] 13.2-11-PLAN.md — Gap closure: MCP and external service mocks
+- [x] 13.2-12-PLAN.md — Gap closure: Final verification + 80% target
+
+---
+
+### Phase 13.3: Testability Architecture (INSERTED)
+
+**Goal:** Implement architectural changes (dependency injection, adapter patterns, mock infrastructure) to enable comprehensive testing of external-dependency modules, then achieve 80%+ coverage.
+
+**Requirements:**
+- TESTARCH-01: All LLM-dependent modules use injectable adapters for testing
+- TESTARCH-02: MCP, messaging, and external API integrations have mock implementations
+- TESTARCH-03: Overall `mix coveralls` reaches 80%+ with comprehensive integration tests
+
+**Success Criteria:**
+1. LLM modules (AIPrompt, AIClassify, AIAssistant, AIExtract) can be tested with mocked responses via DI
+2. External services (Twilio, Slack, MCP servers) have test adapters that don't require live connections
+3. `mix coveralls` reports 80%+ line coverage with only test/ and deps/ excluded
+4. All integration test paths exercise real module logic with mocked external dependencies
+
+**Dependencies:** Phase 13.2
+
+**Plans:** 5 plans
+
+Plans:
+- [ ] 13.3-01-PLAN.md — MemorySearch DI + tests with mocked embeddings
+- [ ] 13.3-02-PLAN.md — Messaging adapter base_url config + Bypass tests
+- [ ] 13.3-03-PLAN.md — MCP ConnectionManager expanded tests
+- [ ] 13.3-04-PLAN.md — Messaging processor integration tests
+- [ ] 13.3-05-PLAN.md — Final coverage verification
 
 ---
 
@@ -291,7 +320,8 @@ Plans:
 | 12. Stripe Integration | 4/4 | Complete | 2026-01-26 |
 | 13. Commerce Agents | 4/4 | Complete | 2026-01-27 |
 | 13.1. Verify Implementation & Test Coverage | 8/8 | Complete | 2026-01-28 |
-| 13.2. v1.0 Test Coverage | 8/12 | Gap closure | - |
+| 13.2. v1.0 Test Coverage | 12/12 | Complete | 2026-01-28 |
+| 13.3. Testability Architecture | 0/5 | Planning | - |
 | 14. NL Builder Core | 0/TBD | Not started | - |
 | 15. NL Builder Intelligence | 0/TBD | Not started | - |
 | 16. NL Builder Polish | 0/TBD | Not started | - |
