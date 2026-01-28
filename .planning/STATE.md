@@ -10,16 +10,16 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 13.1 of 17 (Verify Implementation & Test Coverage)
-Plan: 3 of 8 in current phase
+Plan: 4 of 8 in current phase
 Status: In progress
-Last activity: 2026-01-28 — Completed 13.1-07-PLAN.md (Knowledge LiveView & Stripe Webhook Tests)
+Last activity: 2026-01-28 — Completed 13.1-03-PLAN.md (OpenAI Embeddings & DocumentProcessor Worker Tests)
 
-Progress: [██████████████░] ~66%
+Progress: [██████████████░] ~67%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 21 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-06)
+- Total plans completed: 23 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-03, 13.1-06, 13.1-07)
 - Average duration: 5 min
 - Total execution time: 1.5 hours
 
@@ -31,10 +31,10 @@ Progress: [██████████████░] ~66%
 | 11-knowledge-workflow-integration | 5 | 15 min | 3 min |
 | 12-stripe-integration | 4 | 22 min | 6 min |
 | 13-commerce-agents | 4 | 6 min | 2 min |
-| 13.1-verify-implementation-and-test-coverage | 2 | 5 min | 3 min |
+| 13.1-verify-implementation-and-test-coverage | 4 | 11 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 2 min (13-02), 2 min (13-03), 1 min (13-04), 3 min (13.1-01), 2 min (13.1-06)
+- Last 5 plans: 1 min (13-04), 3 min (13.1-01), 3 min (13.1-03), 2 min (13.1-06), 3 min (13.1-07)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -97,6 +97,8 @@ Recent decisions affecting current work:
 - [13.1-01]: Exclude infrastructure files (telemetry, gettext, application, repo, mailer) from coverage
 - [13.1-06]: Test ToolRegistry error paths without DB via missing config patterns (empty source_ids, nil credential_id)
 - [13.1-06]: Test NodeTypes as pure functions with async: true (no DB needed)
+- [13.1-03]: Made OpenAI base_url configurable via Application env for Bypass test isolation
+- [13.1-03]: Used Oban.Testing perform_job/2 with inline mode for worker testing
 
 ### Roadmap Evolution
 
@@ -112,8 +114,8 @@ None. Pre-existing test failures (5) resolved in 13.1-01. Coverage at 18.1% -- r
 
 ## Session Continuity
 
-Last session: 2026-01-28T05:10:57Z
-Stopped at: Completed 13.1-06-PLAN.md (ToolRegistry & NodeTypes Tests)
+Last session: 2026-01-28T05:11:25Z
+Stopped at: Completed 13.1-03-PLAN.md (OpenAI Embeddings & DocumentProcessor Worker Tests)
 Resume file: None
 
 ---
