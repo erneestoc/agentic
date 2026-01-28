@@ -19,7 +19,7 @@ Progress: [██████████████░] ~72%
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 25 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-05, 13.1-06, 13.1-07)
+- Total plans completed: 26 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07)
 - Average duration: 5 min
 - Total execution time: 1.5 hours
 
@@ -103,6 +103,9 @@ Recent decisions affecting current work:
 - [13.1-02]: Add knowledge_chunk factory for reuse across test files
 - [13.1-07]: Create org in setup block for LiveView tests (user_fixture has no org, LiveView auto-creates on mount)
 - [13.1-07]: Test Stripe webhook error paths only (missing sig, unknown cred, no secret, invalid sig)
+- [13.1-04]: Use Bypass to simulate Stripe API for success path tests (avoids real API calls)
+- [13.1-04]: Changed adapter tests to async: false for safe global api_base_url modification
+- [13.1-04]: Replicate encrypt_config helper in test files for creating credentials with encrypted config
 - [13.1-05]: Test private functions indirectly through execute/2 (all helpers are defp in both processors)
 - [13.1-05]: Use Ecto.UUID.dump!/1 for raw insert_all with binary_id columns
 - [13.1-05]: Use AgentKnowledgeSource schema for join table inserts (handles UUID encoding automatically)
@@ -121,8 +124,8 @@ None. Pre-existing test failures (5) resolved in 13.1-01. Coverage at 18.1% -- r
 
 ## Session Continuity
 
-Last session: 2026-01-28T05:13:01Z
-Stopped at: Completed 13.1-05-PLAN.md (AIExtract & AIAssistant Processor Tests)
+Last session: 2026-01-28T05:13:38Z
+Stopped at: Completed 13.1-04-PLAN.md (Stripe Adapter & CreatePaymentLink Processor Tests)
 Resume file: None
 
 ---
