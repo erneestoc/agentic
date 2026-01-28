@@ -1,0 +1,13 @@
+{
+  "skip_files": [
+    "lib/agentic_web/telemetry.ex",
+    "lib/agentic_web/gettext.ex",
+    "lib/agentic/application.ex",
+    "lib/agentic/repo.ex",
+    "lib/agentic/mailer.ex",
+    "test/"
+  ],
+  "coverage_options": {
+    "minimum_coverage": 80
+  }
+}
