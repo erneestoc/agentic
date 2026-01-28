@@ -1,10 +1,11 @@
 defmodule Agentic.Executions.NodeProcessors.AIAssistantTest do
-  use Agentic.DataCase, async: true
+  use Agentic.DataCase, async: false
 
   import Mox
 
   alias Agentic.Executions.NodeProcessors.AIAssistant
   alias Agentic.Workflows.NodeTypes
+  alias Agentic.LLM.MockAdapter
 
   setup :verify_on_exit!
 
@@ -399,6 +400,231 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistantTest do
 
       refute Map.has_key?(agent_settings, "stripe_credential_id")
       refute Map.has_key?(agent_settings, "stripe_mode")
+    end
+  end
+
+  describe "execute/2 with mocked LLM (success paths)" do
+    test "executes with agent and returns response on success" do
+      org = insert(:organization)
+      agent = insert_agent(org, settings: %{})
+
+      expect(MockAdapter, :chat, fn _config, messages, _opts ->
+        # Should have system prompt and user message
+        assert length(messages) >= 1
+        user_msg = List.last(messages)
+        assert String.contains?(user_msg.content, "Hello assistant")
+
+        {:ok, %{
+          content: "Hello! I'm here to help.",
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 30, completion_tokens: 8, total_tokens: 38}
+        }}
+      end)
+
+      node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
+
+      assert {:ok, result} = AIAssistant.execute(node, %{"message" => "Hello assistant"})
+      assert result.response == "Hello! I'm here to help."
+      assert result.assistant_id == agent.id
+      assert result.tool_calls == []
+    end
+
+    test "prepends additional context to message" do
+      org = insert(:organization)
+      agent = insert_agent(org, settings: %{})
+
+      expect(MockAdapter, :chat, fn _config, messages, _opts ->
+        user_msg = List.last(messages)
+        # Should have additional context prepended
+        assert String.contains?(user_msg.content, "Be helpful")
+        assert String.contains?(user_msg.content, "User question")
+
+        {:ok, %{
+          content: "I'll be helpful!",
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 40, completion_tokens: 5, total_tokens: 45}
+        }}
+      end)
+
+      node = build_node(agent.id, %{
+        "context" => "Be helpful",
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, result} = AIAssistant.execute(node, %{"message" => "User question"})
+      assert result.response == "I'll be helpful!"
+    end
+
+    test "handles LLM error in no-tools path" do
+      org = insert(:organization)
+      agent = insert_agent(org, settings: %{})
+
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:error, {:api_error, 503, "Service unavailable"}}
+      end)
+
+      node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
+
+      assert {:error, {:api_error, 503, "Service unavailable"}} =
+               AIAssistant.execute(node, %{"message" => "test"})
+    end
+
+    test "formats structured context data when no message key present" do
+      org = insert(:organization)
+      agent = insert_agent(org, settings: %{})
+
+      expect(MockAdapter, :chat, fn _config, messages, _opts ->
+        user_msg = List.last(messages)
+        # Should contain structured data fields
+        assert String.contains?(user_msg.content, "name:")
+        assert String.contains?(user_msg.content, "John")
+
+        {:ok, %{
+          content: "Processing lead data...",
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 35, completion_tokens: 6, total_tokens: 41}
+        }}
+      end)
+
+      node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
+
+      assert {:ok, result} = AIAssistant.execute(node, %{
+        "name" => "John",
+        "email" => "john@test.com"
+      })
+      assert result.response == "Processing lead data..."
+    end
+
+    test "returns response with tool_calls nil when using AgentLoop (with Stripe tools)" do
+      org = insert(:organization)
+      stripe_cred_id = Ecto.UUID.generate()
+
+      agent = insert_agent(org, settings: %{
+        "stripe_credential_id" => stripe_cred_id,
+        "stripe_mode" => "test"
+      })
+
+      # AgentLoop will call LLM - first call returns content with no tool calls (completes loop)
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:ok, %{
+          content: "I can help you with payments!",
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 60, completion_tokens: 10, total_tokens: 70}
+        }}
+      end)
+
+      node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
+
+      assert {:ok, result} = AIAssistant.execute(node, %{"message" => "Help me pay"})
+      assert result.response == "I can help you with payments!"
+      assert result.tool_calls == nil
+      assert result.assistant_id == agent.id
+      assert result.iterations == 1
+    end
+
+    test "handles tool calls from LLM in AgentLoop" do
+      org = insert(:organization)
+      stripe_cred_id = Ecto.UUID.generate()
+
+      agent = insert_agent(org, settings: %{
+        "stripe_credential_id" => stripe_cred_id,
+        "stripe_mode" => "test"
+      })
+
+      # First call: LLM wants to call a tool
+      # Second call: LLM provides final response
+      expect(MockAdapter, :chat, 2, fn _config, messages, _opts ->
+        if length(messages) == 2 do
+          # First call - request tool
+          {:ok, %{
+            content: nil,
+            tool_calls: [
+              %{
+                "id" => "call_123",
+                "type" => "function",
+                "function" => %{
+                  "name" => "create_payment_link",
+                  "arguments" => ~s|{"action": "create_payment_link", "line_items": [{"name": "Widget", "price": 10.0, "quantity": 1}]}|
+                }
+              }
+            ],
+            model: "gpt-4o-mini",
+            usage: %{prompt_tokens: 80, completion_tokens: 50, total_tokens: 130}
+          }}
+        else
+          # After tool result - final response
+          {:ok, %{
+            content: "Payment link created!",
+            tool_calls: [],
+            model: "gpt-4o-mini",
+            usage: %{prompt_tokens: 100, completion_tokens: 5, total_tokens: 105}
+          }}
+        end
+      end)
+
+      node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
+
+      # Tool execution will fail (no real Stripe credential), but loop should handle it
+      result = AIAssistant.execute(node, %{"message" => "Create a $10 payment link"})
+
+      # May succeed with error message from tool, or final response
+      case result do
+        {:ok, r} ->
+          assert r.assistant_id == agent.id
+          assert r.iterations >= 1
+
+        {:error, _} ->
+          # Tool execution error is acceptable
+          assert true
+      end
+    end
+
+    test "uses input key from context when message absent" do
+      org = insert(:organization)
+      agent = insert_agent(org, settings: %{})
+
+      expect(MockAdapter, :chat, fn _config, messages, _opts ->
+        user_msg = List.last(messages)
+        assert String.contains?(user_msg.content, "Input text here")
+
+        {:ok, %{
+          content: "Processing input...",
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 25, completion_tokens: 4, total_tokens: 29}
+        }}
+      end)
+
+      node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
+
+      assert {:ok, result} = AIAssistant.execute(node, %{"input" => "Input text here"})
+      assert result.response == "Processing input..."
+    end
+
+    test "uses text key from context" do
+      org = insert(:organization)
+      agent = insert_agent(org, settings: %{})
+
+      expect(MockAdapter, :chat, fn _config, messages, _opts ->
+        user_msg = List.last(messages)
+        assert String.contains?(user_msg.content, "Text content")
+
+        {:ok, %{
+          content: "Processing text...",
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 25, completion_tokens: 4, total_tokens: 29}
+        }}
+      end)
+
+      node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
+
+      assert {:ok, result} = AIAssistant.execute(node, %{"text" => "Text content"})
+      assert result.response == "Processing text..."
     end
   end
 end

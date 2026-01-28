@@ -1,7 +1,12 @@
 defmodule Agentic.Executions.NodeProcessors.AIClassifyTest do
-  use Agentic.DataCase, async: true
+  use Agentic.DataCase, async: false
+
+  import Mox
 
   alias Agentic.Executions.NodeProcessors.AIClassify
+  alias Agentic.LLM.MockAdapter
+
+  setup :verify_on_exit!
 
   # Helper to build a Node struct with given config
   defp build_node(config \\ %{}) do
@@ -233,6 +238,157 @@ defmodule Agentic.Executions.NodeProcessors.AIClassifyTest do
         {:error, :no_input_text} -> flunk("Should have input text")
         _ -> assert true
       end
+    end
+  end
+
+  describe "execute/2 with mocked LLM (success paths)" do
+    test "returns classification label on success" do
+      expect(MockAdapter, :chat, fn _config, messages, _opts ->
+        # Should have system and user messages
+        assert length(messages) == 2
+        assert hd(messages).role == "system"
+        assert List.last(messages).role == "user"
+
+        {:ok, %{
+          content: ~s|{"category": "positive", "confidence": 0.92}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 50, completion_tokens: 10, total_tokens: 60}
+        }}
+      end)
+
+      node = build_node(%{
+        "categories" => ["positive", "negative", "neutral"],
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, result} = AIClassify.execute(node, %{"text" => "I love this product!"})
+      assert result.category == "positive"
+      assert result.confidence == 0.92
+    end
+
+    test "validates response matches allowed labels" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:ok, %{
+          content: ~s|{"category": "support", "confidence": 0.85}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 50, completion_tokens: 10, total_tokens: 60}
+        }}
+      end)
+
+      node = build_node(%{
+        "categories" => ["support", "sales", "billing"],
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, result} = AIClassify.execute(node, %{"text" => "I need help with my account"})
+      assert result.category == "support"
+    end
+
+    test "returns unknown for invalid classification category" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        # LLM returns a category not in the allowed list
+        {:ok, %{
+          content: ~s|{"category": "angry", "confidence": 0.75}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 50, completion_tokens: 10, total_tokens: 60}
+        }}
+      end)
+
+      node = build_node(%{
+        "categories" => ["positive", "negative", "neutral"],
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, result} = AIClassify.execute(node, %{"text" => "I am so angry!"})
+      assert result.category == "unknown"
+      assert result.confidence == 0.75
+    end
+
+    test "handles multi-label classification" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:ok, %{
+          content: ~s|{"classifications": [{"category": "tech", "confidence": 0.9}, {"category": "news", "confidence": 0.7}]}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 50, completion_tokens: 20, total_tokens: 70}
+        }}
+      end)
+
+      node = build_node(%{
+        "categories" => ["tech", "news", "sports", "entertainment"],
+        "credential_id" => nil,
+        "multi_label" => true,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, result} = AIClassify.execute(node, %{"text" => "New AI chip announced at tech conference"})
+      assert is_list(result.classifications)
+      assert length(result.classifications) == 2
+      assert Enum.any?(result.classifications, fn c -> c.category == "tech" end)
+      assert Enum.any?(result.classifications, fn c -> c.category == "news" end)
+    end
+
+    test "returns LLM error on failure" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:error, {:api_error, 500, "Server error"}}
+      end)
+
+      node = build_node(%{
+        "categories" => ["a", "b"],
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:error, {:llm_error, {:api_error, 500, "Server error"}}} =
+               AIClassify.execute(node, %{"text" => "test"})
+    end
+
+    test "returns parse error on invalid JSON response" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:ok, %{
+          content: "I think it's positive",
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 50, completion_tokens: 5, total_tokens: 55}
+        }}
+      end)
+
+      node = build_node(%{
+        "categories" => ["positive", "negative"],
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:error, {:parse_error, _msg}} = AIClassify.execute(node, %{"text" => "test"})
+    end
+
+    test "includes instructions in system prompt when provided" do
+      expect(MockAdapter, :chat, fn _config, messages, _opts ->
+        system_msg = hd(messages)
+        assert String.contains?(system_msg.content, "Focus on sentiment, not topic")
+
+        {:ok, %{
+          content: ~s|{"category": "positive", "confidence": 0.88}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 60, completion_tokens: 10, total_tokens: 70}
+        }}
+      end)
+
+      node = build_node(%{
+        "categories" => ["positive", "negative"],
+        "credential_id" => nil,
+        "instructions" => "Focus on sentiment, not topic",
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, _result} = AIClassify.execute(node, %{"text" => "test"})
     end
   end
 end

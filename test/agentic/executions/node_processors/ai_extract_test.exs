@@ -1,7 +1,12 @@
 defmodule Agentic.Executions.NodeProcessors.AIExtractTest do
-  use Agentic.DataCase, async: true
+  use Agentic.DataCase, async: false
+
+  import Mox
 
   alias Agentic.Executions.NodeProcessors.AIExtract
+  alias Agentic.LLM.MockAdapter
+
+  setup :verify_on_exit!
 
   # Helper to build a Node struct with given config
   defp build_node(config \\ %{}) do
@@ -294,6 +299,184 @@ defmodule Agentic.Executions.NodeProcessors.AIExtractTest do
         {:error, {:invalid_fields, _}} -> flunk("Default fields should be valid")
         _ -> assert true
       end
+    end
+  end
+
+  describe "execute/2 with mocked LLM (success paths)" do
+    test "extracts JSON schema fields from text" do
+      expect(MockAdapter, :chat, fn _config, messages, _opts ->
+        # Should have system and user messages
+        assert length(messages) == 2
+        assert hd(messages).role == "system"
+        assert List.last(messages).role == "user"
+        assert String.contains?(List.last(messages).content, "John Doe")
+
+        {:ok, %{
+          content: ~s|{"name": "John Doe", "email": "john@example.com"}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 100, completion_tokens: 20, total_tokens: 120}
+        }}
+      end)
+
+      node = build_node(%{
+        "fields" => Jason.encode!(%{"name" => "string", "email" => "string"}),
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, result} = AIExtract.execute(node, %{"text" => "Contact John Doe at john@example.com"})
+      assert result.data["name"] == "John Doe"
+      assert result.data["email"] == "john@example.com"
+    end
+
+    test "extracts fields with type coercion" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:ok, %{
+          content: ~s|{"name": "Alice", "age": "30", "verified": "true"}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 100, completion_tokens: 25, total_tokens: 125}
+        }}
+      end)
+
+      node = build_node(%{
+        "fields" => Jason.encode!(%{"name" => "string", "age" => "integer", "verified" => "boolean"}),
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, result} = AIExtract.execute(node, %{"text" => "Alice is 30 and verified"})
+      assert result.data["name"] == "Alice"
+      assert result.data["age"] == 30
+      assert result.data["verified"] == true
+    end
+
+    test "returns error on malformed LLM response" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:ok, %{
+          content: "I found name John and email john@test.com",
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 100, completion_tokens: 15, total_tokens: 115}
+        }}
+      end)
+
+      node = build_node(%{
+        "fields" => Jason.encode!(%{"name" => "string", "email" => "string"}),
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:error, {:extraction_failed, _msg}} = AIExtract.execute(node, %{"text" => "some text"})
+    end
+
+    test "handles missing fields gracefully with coerced default values" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        # LLM only returns some fields
+        {:ok, %{
+          content: ~s|{"name": "Bob"}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 100, completion_tokens: 10, total_tokens: 110}
+        }}
+      end)
+
+      node = build_node(%{
+        "fields" => Jason.encode!(%{"name" => "string", "email" => "string", "phone" => "string"}),
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, result} = AIExtract.execute(node, %{"text" => "Bob mentioned his name"})
+      assert result.data["name"] == "Bob"
+      # Missing string fields are coerced to empty string from nil
+      assert result.data["email"] == ""
+      assert result.data["phone"] == ""
+    end
+
+    test "extracts nested object fields" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:ok, %{
+          content: ~s|{"person": {"name": "Jane", "age": 28}, "company": "Acme"}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 120, completion_tokens: 30, total_tokens: 150}
+        }}
+      end)
+
+      node = build_node(%{
+        "fields" => Jason.encode!(%{
+          "person" => %{"name" => "string", "age" => "integer"},
+          "company" => "string"
+        }),
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, result} = AIExtract.execute(node, %{"text" => "Jane, 28, works at Acme"})
+      assert result.data["person"]["name"] == "Jane"
+      assert result.data["person"]["age"] == 28
+      assert result.data["company"] == "Acme"
+    end
+
+    test "includes instructions in extraction prompt" do
+      expect(MockAdapter, :chat, fn _config, messages, _opts ->
+        system_msg = hd(messages)
+        assert String.contains?(system_msg.content, "Extract US phone format")
+
+        {:ok, %{
+          content: ~s|{"phone": "555-123-4567"}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 110, completion_tokens: 15, total_tokens: 125}
+        }}
+      end)
+
+      node = build_node(%{
+        "fields" => Jason.encode!(%{"phone" => "string"}),
+        "instructions" => "Extract US phone format",
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, _result} = AIExtract.execute(node, %{"text" => "Call 555-123-4567"})
+    end
+
+    test "returns error from LLM failure" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:error, {:api_error, 429, "Rate limit exceeded"}}
+      end)
+
+      node = build_node(%{
+        "fields" => Jason.encode!(%{"name" => "string"}),
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:error, {:api_error, 429, "Rate limit exceeded"}} =
+               AIExtract.execute(node, %{"text" => "test"})
+    end
+
+    test "coerces number type from string" do
+      expect(MockAdapter, :chat, fn _config, _messages, _opts ->
+        {:ok, %{
+          content: ~s|{"price": "19.99", "quantity": "3"}|,
+          tool_calls: [],
+          model: "gpt-4o-mini",
+          usage: %{prompt_tokens: 80, completion_tokens: 15, total_tokens: 95}
+        }}
+      end)
+
+      node = build_node(%{
+        "fields" => Jason.encode!(%{"price" => "number", "quantity" => "integer"}),
+        "credential_id" => nil,
+        "llm_adapter" => MockAdapter
+      })
+
+      assert {:ok, result} = AIExtract.execute(node, %{"text" => "Price is $19.99 for qty 3"})
+      assert result.data["price"] == 19.99
+      assert result.data["quantity"] == 3
     end
   end
 end
