@@ -11,9 +11,9 @@ defmodule Agentic.Conversations.MemorySearch do
 
   alias Agentic.Repo
   alias Agentic.Conversations.Message
-  alias Agentic.Embeddings
 
   @default_limit 5
+  @default_embeddings_module Agentic.Embeddings.OpenAI
   # Cosine similarity threshold (1.0 = identical)
   @default_threshold 0.8
 
@@ -48,7 +48,9 @@ defmodule Agentic.Conversations.MemorySearch do
       )
   """
   def search(query_text, opts \\ []) do
-    with {:ok, query_embedding} <- generate_query_embedding(query_text, opts) do
+    embeddings_module = Keyword.get(opts, :embeddings_module, @default_embeddings_module)
+
+    with {:ok, query_embedding} <- generate_query_embedding(query_text, opts, embeddings_module) do
       search_by_embedding(query_embedding, opts)
     end
   end
@@ -100,9 +102,10 @@ defmodule Agentic.Conversations.MemorySearch do
   """
   def embed_message(%Message{} = message, opts \\ []) do
     credential_id = Keyword.fetch!(opts, :credential_id)
+    embeddings_module = Keyword.get(opts, :embeddings_module, @default_embeddings_module)
     content_to_embed = build_embed_content(message)
 
-    case Embeddings.OpenAI.embed(content_to_embed, credential_id: credential_id) do
+    case embeddings_module.embed(content_to_embed, credential_id: credential_id) do
       {:ok, embedding} ->
         message
         |> Message.changeset(%{
@@ -127,10 +130,11 @@ defmodule Agentic.Conversations.MemorySearch do
   """
   def embed_messages_batch(messages, opts \\ []) when is_list(messages) do
     credential_id = Keyword.fetch!(opts, :credential_id)
+    embeddings_module = Keyword.get(opts, :embeddings_module, @default_embeddings_module)
 
     texts = Enum.map(messages, &build_embed_content/1)
 
-    case Embeddings.OpenAI.embed_batch(texts, credential_id: credential_id) do
+    case embeddings_module.embed_batch(texts, credential_id: credential_id) do
       {:ok, embeddings} ->
         results =
           Enum.zip(messages, embeddings)
@@ -156,9 +160,9 @@ defmodule Agentic.Conversations.MemorySearch do
 
   # Private functions
 
-  defp generate_query_embedding(query_text, opts) do
+  defp generate_query_embedding(query_text, opts, embeddings_module) do
     credential_id = Keyword.fetch!(opts, :credential_id)
-    Embeddings.OpenAI.embed(query_text, credential_id: credential_id)
+    embeddings_module.embed(query_text, credential_id: credential_id)
   end
 
   defp apply_scope_filters(query, opts) do
