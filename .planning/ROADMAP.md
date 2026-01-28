@@ -180,17 +180,21 @@ Plans:
 
 **Dependencies:** Phase 13.1
 
-**Plans:** 8 plans
+**Plans:** 12 plans (8 initial + 4 gap closure)
 
 Plans:
-- [ ] 13.2-01-PLAN.md — Factories + context tests (Workflows, Agents, Conversations)
-- [ ] 13.2-02-PLAN.md — Context tests (Credentials, Integrations, Executions, MCP)
-- [ ] 13.2-03-PLAN.md — Pure-function node processor tests (Condition, Switch, ParseJson, TransformData, triggers)
-- [ ] 13.2-04-PLAN.md — External-dep node processor tests (AIPrompt, AIClassify, Agent, HTTPRequest, messaging)
-- [ ] 13.2-05-PLAN.md — LiveView mount tests (Workflow, Agent, Dashboard)
-- [ ] 13.2-06-PLAN.md — LiveView mount tests (Conversation, Execution, Integration, Resources, Templates)
-- [ ] 13.2-07-PLAN.md — Infrastructure tests (WorkflowExecutor, webhooks, plugs, adapters, Anthropic)
-- [ ] 13.2-08-PLAN.md — Coverage verification + coveralls.json cleanup
+- [x] 13.2-01-PLAN.md — Factories + context tests (Workflows, Agents, Conversations)
+- [x] 13.2-02-PLAN.md — Context tests (Credentials, Integrations, Executions, MCP)
+- [x] 13.2-03-PLAN.md — Pure-function node processor tests (Condition, Switch, ParseJson, TransformData, triggers)
+- [x] 13.2-04-PLAN.md — External-dep node processor tests (AIPrompt, AIClassify, Agent, HTTPRequest, messaging)
+- [x] 13.2-05-PLAN.md — LiveView mount tests (Workflow, Agent, Dashboard)
+- [x] 13.2-06-PLAN.md — LiveView mount tests (Conversation, Execution, Integration, Resources, Templates)
+- [x] 13.2-07-PLAN.md — Infrastructure tests (WorkflowExecutor, webhooks, plugs, adapters, Anthropic)
+- [x] 13.2-08-PLAN.md — Coverage verification + coveralls.json cleanup
+- [ ] 13.2-09-PLAN.md — Gap closure: LLM mock injection for AI processors
+- [ ] 13.2-10-PLAN.md — Gap closure: LiveComponent test harness
+- [ ] 13.2-11-PLAN.md — Gap closure: MCP and external service mocks
+- [ ] 13.2-12-PLAN.md — Gap closure: Final verification + 80% target
 
 ---
 
@@ -287,7 +291,7 @@ Plans:
 | 12. Stripe Integration | 4/4 | Complete | 2026-01-26 |
 | 13. Commerce Agents | 4/4 | Complete | 2026-01-27 |
 | 13.1. Verify Implementation & Test Coverage | 8/8 | Complete | 2026-01-28 |
-| 13.2. v1.0 Test Coverage | 0/TBD | Not started | - |
+| 13.2. v1.0 Test Coverage | 8/12 | Gap closure | - |
 | 14. NL Builder Core | 0/TBD | Not started | - |
 | 15. NL Builder Intelligence | 0/TBD | Not started | - |
 | 16. NL Builder Polish | 0/TBD | Not started | - |
