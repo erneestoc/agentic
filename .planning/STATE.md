@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 13.2 of 17 (v1.0 Test Coverage)
-Plan: 6 of 8 in current phase
+Plan: 7 of 8 in current phase
 Status: In progress
-Last activity: 2026-01-28 — Completed 13.2-06-PLAN.md (LiveView Index Mount Tests)
+Last activity: 2026-01-28 — Completed 13.2-07-PLAN.md (Infrastructure & Adapter Tests)
 
-Progress: [█████████████████░] ~83%
+Progress: [█████████████████░] ~85%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 33 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06)
+- Total plans completed: 34 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07)
 - Average duration: 4 min
-- Total execution time: 2.24 hours
+- Total execution time: 2.34 hours
 
 **By Phase:**
 
@@ -32,10 +32,10 @@ Progress: [█████████████████░] ~83%
 | 12-stripe-integration | 4 | 22 min | 6 min |
 | 13-commerce-agents | 4 | 6 min | 2 min |
 | 13.1-verify-implementation-and-test-coverage | 8 | 33 min | 4 min |
-| 13.2-v1-test-coverage | 6 | 32 min | 5 min |
+| 13.2-v1-test-coverage | 7 | 38 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 6 min (13.2-03), 6 min (13.2-04), 4 min (13.2-05), 5 min (13.2-06)
+- Last 5 plans: 6 min (13.2-04), 4 min (13.2-05), 5 min (13.2-06), 6 min (13.2-07)
 - Trend: Steady execution pace for test coverage work
 
 *Updated after each plan completion*
@@ -128,6 +128,10 @@ Recent decisions affecting current work:
 - [13.2-05]: Assert on rendered text content rather than component IDs for LiveView toggle event tests
 - [13.2-06]: Use render_click (not follow_redirect) for LiveView patch navigation in integration modal test
 - [13.2-06]: Use valid atom categories from WorkflowTemplates for filter tests (marketing, not customer_service)
+- [13.2-07]: Make Anthropic base_url configurable via config map for Bypass testing (matching OpenAI pattern)
+- [13.2-07]: Add webhook_token to integration and trigger factories (ExMachina bypasses changeset auto-generation)
+- [13.2-07]: Test WorkflowExecutor with trigger+transform_data workflow to avoid external service calls
+- [13.2-07]: Test Slack OAuth error paths only (actual token exchange needs real Slack API)
 
 ### Roadmap Evolution
 
@@ -147,8 +151,8 @@ Real code coverage is 28.9% (not 81.1%). Phase 13.1 inflated the number by exclu
 
 ## Session Continuity
 
-Last session: 2026-01-28T06:25:05Z
-Stopped at: Completed 13.2-06-PLAN.md (LiveView Index Mount Tests)
+Last session: 2026-01-28T06:26:14Z
+Stopped at: Completed 13.2-07-PLAN.md (Infrastructure & Adapter Tests)
 Resume file: None
 
 ---
