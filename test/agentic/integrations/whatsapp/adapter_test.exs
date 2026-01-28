@@ -1,5 +1,6 @@
 defmodule Agentic.Integrations.WhatsApp.AdapterTest do
-  use ExUnit.Case, async: true
+  # async: false because Bypass tests modify global :agentic config
+  use ExUnit.Case, async: false
 
   alias Agentic.Integrations.WhatsApp.Adapter
 
@@ -292,6 +293,232 @@ defmodule Agentic.Integrations.WhatsApp.AdapterTest do
       assert {:ok, message} = Adapter.parse_webhook(payload)
       assert message.content.type == :audio
       assert message.content.media_id == "audio_media_id"
+    end
+  end
+
+  # Bypass tests for HTTP functions
+  describe "send_text_message/3 with Bypass" do
+    setup do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:agentic, :whatsapp_api_url)
+      Application.put_env(:agentic, :whatsapp_api_url, "http://localhost:#{bypass.port}")
+
+      on_exit(fn ->
+        if original_url do
+          Application.put_env(:agentic, :whatsapp_api_url, original_url)
+        else
+          Application.delete_env(:agentic, :whatsapp_api_url)
+        end
+      end)
+
+      config = %{
+        "phone_number_id" => "123456789",
+        "access_token" => "test_access_token"
+      }
+
+      {:ok, bypass: bypass, config: config}
+    end
+
+    test "sends message successfully", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "POST", "/123456789/messages", fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        decoded = Jason.decode!(body)
+
+        assert decoded["messaging_product"] == "whatsapp"
+        assert decoded["to"] == "+14155551234"
+        assert decoded["text"]["body"] == "Hello, World!"
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{"messages" => [%{"id" => "wamid.123"}]}))
+      end)
+
+      assert {:ok, %{"messages" => [%{"id" => "wamid.123"}]}} =
+               Adapter.send_text_message(config, "+14155551234", "Hello, World!")
+    end
+
+    test "returns error on API failure", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "POST", "/123456789/messages", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(400, Jason.encode!(%{"error" => %{"message" => "Invalid recipient"}}))
+      end)
+
+      assert {:error, {:api_error, 400, _}} =
+               Adapter.send_text_message(config, "invalid", "Hello")
+    end
+  end
+
+  describe "send_template_message/5 with Bypass" do
+    setup do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:agentic, :whatsapp_api_url)
+      Application.put_env(:agentic, :whatsapp_api_url, "http://localhost:#{bypass.port}")
+
+      on_exit(fn ->
+        if original_url do
+          Application.put_env(:agentic, :whatsapp_api_url, original_url)
+        else
+          Application.delete_env(:agentic, :whatsapp_api_url)
+        end
+      end)
+
+      config = %{
+        "phone_number_id" => "123456789",
+        "access_token" => "test_access_token"
+      }
+
+      {:ok, bypass: bypass, config: config}
+    end
+
+    test "sends template message successfully", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "POST", "/123456789/messages", fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        decoded = Jason.decode!(body)
+
+        assert decoded["type"] == "template"
+        assert decoded["template"]["name"] == "welcome"
+        assert decoded["template"]["language"]["code"] == "en"
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{"messages" => [%{"id" => "wamid.456"}]}))
+      end)
+
+      assert {:ok, _} = Adapter.send_template_message(config, "+14155551234", "welcome", "en", [])
+    end
+  end
+
+  describe "send_button_message/4 with Bypass" do
+    setup do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:agentic, :whatsapp_api_url)
+      Application.put_env(:agentic, :whatsapp_api_url, "http://localhost:#{bypass.port}")
+
+      on_exit(fn ->
+        if original_url do
+          Application.put_env(:agentic, :whatsapp_api_url, original_url)
+        else
+          Application.delete_env(:agentic, :whatsapp_api_url)
+        end
+      end)
+
+      config = %{
+        "phone_number_id" => "123456789",
+        "access_token" => "test_access_token"
+      }
+
+      {:ok, bypass: bypass, config: config}
+    end
+
+    test "sends button message with formatted buttons", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "POST", "/123456789/messages", fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        decoded = Jason.decode!(body)
+
+        assert decoded["type"] == "interactive"
+        assert decoded["interactive"]["type"] == "button"
+        assert length(decoded["interactive"]["action"]["buttons"]) == 2
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{"messages" => [%{"id" => "wamid.789"}]}))
+      end)
+
+      buttons = [{"yes", "Yes"}, {"no", "No"}]
+      assert {:ok, _} = Adapter.send_button_message(config, "+14155551234", "Choose one", buttons)
+    end
+  end
+
+  describe "mark_as_read/2 with Bypass" do
+    setup do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:agentic, :whatsapp_api_url)
+      Application.put_env(:agentic, :whatsapp_api_url, "http://localhost:#{bypass.port}")
+
+      on_exit(fn ->
+        if original_url do
+          Application.put_env(:agentic, :whatsapp_api_url, original_url)
+        else
+          Application.delete_env(:agentic, :whatsapp_api_url)
+        end
+      end)
+
+      config = %{
+        "phone_number_id" => "123456789",
+        "access_token" => "test_access_token"
+      }
+
+      {:ok, bypass: bypass, config: config}
+    end
+
+    test "marks message as read", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "POST", "/123456789/messages", fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        decoded = Jason.decode!(body)
+
+        assert decoded["status"] == "read"
+        assert decoded["message_id"] == "wamid.123"
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{"success" => true}))
+      end)
+
+      assert {:ok, _} = Adapter.mark_as_read(config, "wamid.123")
+    end
+  end
+
+  describe "download_media/2 with Bypass" do
+    setup do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:agentic, :whatsapp_api_url)
+      Application.put_env(:agentic, :whatsapp_api_url, "http://localhost:#{bypass.port}")
+
+      on_exit(fn ->
+        if original_url do
+          Application.put_env(:agentic, :whatsapp_api_url, original_url)
+        else
+          Application.delete_env(:agentic, :whatsapp_api_url)
+        end
+      end)
+
+      config = %{
+        "access_token" => "test_access_token"
+      }
+
+      {:ok, bypass: bypass, config: config}
+    end
+
+    test "downloads media successfully", %{bypass: bypass, config: config} do
+      # First request gets media URL
+      Bypass.expect_once(bypass, "GET", "/media_id_123", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{"url" => "http://localhost:#{bypass.port}/download/media"})
+        )
+      end)
+
+      # Second request downloads actual media
+      Bypass.expect_once(bypass, "GET", "/download/media", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("image/jpeg")
+        |> Plug.Conn.resp(200, "fake_image_binary_data")
+      end)
+
+      assert {:ok, "fake_image_binary_data"} = Adapter.download_media(config, "media_id_123")
+    end
+
+    test "returns error when media URL fetch fails", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "GET", "/media_id_404", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(404, Jason.encode!(%{"error" => "Media not found"}))
+      end)
+
+      assert {:error, {:api_error, 404, _}} = Adapter.download_media(config, "media_id_404")
     end
   end
 end

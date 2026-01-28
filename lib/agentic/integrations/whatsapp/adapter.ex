@@ -5,8 +5,6 @@ defmodule Agentic.Integrations.WhatsApp.Adapter do
 
   require Logger
 
-  @base_url "https://graph.facebook.com/v18.0"
-
   @doc """
   Sends a text message to a WhatsApp number.
   """
@@ -14,7 +12,7 @@ defmodule Agentic.Integrations.WhatsApp.Adapter do
     phone_number_id = config["phone_number_id"] || config[:phone_number_id]
     access_token = config["access_token"] || config[:access_token]
 
-    url = "#{@base_url}/#{phone_number_id}/messages"
+    url = "#{base_url()}/#{phone_number_id}/messages"
 
     body = %{
       messaging_product: "whatsapp",
@@ -35,7 +33,7 @@ defmodule Agentic.Integrations.WhatsApp.Adapter do
     phone_number_id = config["phone_number_id"] || config[:phone_number_id]
     access_token = config["access_token"] || config[:access_token]
 
-    url = "#{@base_url}/#{phone_number_id}/messages"
+    url = "#{base_url()}/#{phone_number_id}/messages"
 
     body = %{
       messaging_product: "whatsapp",
@@ -59,7 +57,7 @@ defmodule Agentic.Integrations.WhatsApp.Adapter do
     phone_number_id = config["phone_number_id"] || config[:phone_number_id]
     access_token = config["access_token"] || config[:access_token]
 
-    url = "#{@base_url}/#{phone_number_id}/messages"
+    url = "#{base_url()}/#{phone_number_id}/messages"
 
     formatted_buttons =
       buttons
@@ -90,7 +88,7 @@ defmodule Agentic.Integrations.WhatsApp.Adapter do
     access_token = config["access_token"] || config[:access_token]
 
     # First get the media URL
-    url = "#{@base_url}/#{media_id}"
+    url = "#{base_url()}/#{media_id}"
     headers = [{"authorization", "Bearer #{access_token}"}]
 
     with {:ok, %{status: 200, body: %{"url" => media_url}}} <- Req.get(url, headers: headers),
@@ -113,7 +111,7 @@ defmodule Agentic.Integrations.WhatsApp.Adapter do
     phone_number_id = config["phone_number_id"] || config[:phone_number_id]
     access_token = config["access_token"] || config[:access_token]
 
-    url = "#{@base_url}/#{phone_number_id}/messages"
+    url = "#{base_url()}/#{phone_number_id}/messages"
 
     body = %{
       messaging_product: "whatsapp",
@@ -204,11 +202,21 @@ defmodule Agentic.Integrations.WhatsApp.Adapter do
   end
 
   defp extract_message_content(%{"type" => "image", "image" => image}) do
-    %{type: :image, media_id: image["id"], mime_type: image["mime_type"], caption: image["caption"]}
+    %{
+      type: :image,
+      media_id: image["id"],
+      mime_type: image["mime_type"],
+      caption: image["caption"]
+    }
   end
 
   defp extract_message_content(%{"type" => "document", "document" => doc}) do
-    %{type: :document, media_id: doc["id"], mime_type: doc["mime_type"], filename: doc["filename"]}
+    %{
+      type: :document,
+      media_id: doc["id"],
+      mime_type: doc["mime_type"],
+      filename: doc["filename"]
+    }
   end
 
   defp extract_message_content(%{"type" => "audio", "audio" => audio}) do
@@ -217,6 +225,10 @@ defmodule Agentic.Integrations.WhatsApp.Adapter do
 
   defp extract_message_content(%{"type" => type}) do
     %{type: String.to_atom(type)}
+  end
+
+  defp base_url do
+    Application.get_env(:agentic, :whatsapp_api_url, "https://graph.facebook.com/v18.0")
   end
 
   defp request(url, access_token, body) do
