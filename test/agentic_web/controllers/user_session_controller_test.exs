@@ -85,9 +85,9 @@ defmodule AgenticWeb.UserSessionControllerTest do
       assert get_session(conn, :user_token)
       assert redirected_to(conn) == ~p"/"
 
-      # Now do a logged in request - / redirects to /studio for authenticated users
+      # Now do a logged in request - / redirects to /workflows for authenticated users
       conn = get(conn, ~p"/")
-      assert redirected_to(conn) == ~p"/studio"
+      assert redirected_to(conn) == ~p"/workflows"
     end
 
     test "logs the user in with remember me", %{conn: conn, user: user} do
@@ -157,9 +157,9 @@ defmodule AgenticWeb.UserSessionControllerTest do
       assert get_session(conn, :user_token)
       assert redirected_to(conn) == ~p"/"
 
-      # Now do a logged in request - / redirects to /studio for authenticated users
+      # Now do a logged in request - / redirects to /workflows for authenticated users
       conn = get(conn, ~p"/")
-      assert redirected_to(conn) == ~p"/studio"
+      assert redirected_to(conn) == ~p"/workflows"
     end
 
     test "confirms unconfirmed user", %{conn: conn, unconfirmed_user: user} do
@@ -178,9 +178,9 @@ defmodule AgenticWeb.UserSessionControllerTest do
 
       assert Accounts.get_user!(user.id).confirmed_at
 
-      # Now do a logged in request - / redirects to /studio for authenticated users
+      # Now do a logged in request - / redirects to /workflows for authenticated users
       conn = get(conn, ~p"/")
-      assert redirected_to(conn) == ~p"/studio"
+      assert redirected_to(conn) == ~p"/workflows"
     end
 
     test "emits error message when magic link is invalid", %{conn: conn} do
