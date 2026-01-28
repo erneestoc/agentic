@@ -40,6 +40,11 @@ defmodule Agentic.Integrations.SMS.Adapter do
         Logger.info("SMS sent successfully: sid=#{message.sid}")
         {:ok, %{sid: message.sid, status: message.status}}
 
+      # ExTwilio returns 3-tuple with status code for API errors
+      {:error, %{"message" => msg}, _status} ->
+        Logger.error("SMS send failed: #{msg}")
+        {:error, msg}
+
       {:error, %{message: msg}} ->
         Logger.error("SMS send failed: #{msg}")
         {:error, msg}
