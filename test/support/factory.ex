@@ -5,11 +5,14 @@ defmodule Agentic.Factory do
   use ExMachina.Ecto, repo: Agentic.Repo
 
   alias Agentic.Accounts.{Organization, User, OrganizationMembership}
-  alias Agentic.Workflows.{Workflow, Node, Edge}
+  alias Agentic.Workflows.{Workflow, Node, Edge, Trigger}
   alias Agentic.Agents.Agent
   alias Agentic.Credentials.Credential
   alias Agentic.Conversations.{Conversation, Message}
   alias Agentic.Knowledge.KnowledgeSource
+  alias Agentic.Integrations.Integration
+  alias Agentic.Executions.{WorkflowExecution, NodeExecution}
+  alias Agentic.MCP.ServerConfig
 
   # Organizations
 
@@ -291,6 +294,68 @@ defmodule Agentic.Factory do
       chunk_index: sequence(:chunk_index, & &1),
       metadata: %{},
       knowledge_source: build(:knowledge_source)
+    }
+  end
+
+  # Triggers
+
+  def trigger_factory do
+    %Trigger{
+      type: "webhook",
+      config: %{},
+      enabled: true,
+      workflow: build(:workflow)
+    }
+  end
+
+  # Integrations
+
+  def integration_factory do
+    %Integration{
+      name: sequence(:name, &"Test Integration #{&1}"),
+      type: "whatsapp",
+      status: "active",
+      config: %{},
+      organization: build(:organization)
+    }
+  end
+
+  # Workflow Executions
+
+  def workflow_execution_factory do
+    %WorkflowExecution{
+      status: "pending",
+      trigger_data: %{},
+      context: %{},
+      result: nil,
+      error: nil,
+      workflow: build(:workflow),
+      organization: build(:organization)
+    }
+  end
+
+  # Node Executions
+
+  def node_execution_factory do
+    %NodeExecution{
+      status: "pending",
+      input: %{},
+      output: nil,
+      error: nil,
+      node: build(:node),
+      execution: build(:workflow_execution)
+    }
+  end
+
+  # MCP Server Configs
+
+  def mcp_server_config_factory do
+    %ServerConfig{
+      name: sequence(:name, &"MCP Server #{&1}"),
+      transport_type: "stdio",
+      config: %{"command" => "npx", "args" => ["@modelcontextprotocol/server-everything"]},
+      status: "inactive",
+      organization: build(:organization)
     }
   end
 
