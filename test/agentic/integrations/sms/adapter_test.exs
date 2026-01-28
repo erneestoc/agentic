@@ -41,7 +41,7 @@ defmodule Agentic.Integrations.SMS.AdapterTest do
     end
 
     test "rejects integer" do
-      assert {:error, :invalid_e164} = Adapter.validate_e164(14155551234)
+      assert {:error, :invalid_e164} = Adapter.validate_e164(14_155_551_234)
     end
 
     test "rejects number with letters" do
@@ -126,6 +126,63 @@ defmodule Agentic.Integrations.SMS.AdapterTest do
       }
 
       assert {:error, :invalid_payload} = Adapter.parse_webhook(params)
+    end
+  end
+
+  describe "send_message/3" do
+    test "returns error for invalid phone number format without plus" do
+      config = %{
+        "account_sid" => "test_sid",
+        "auth_token" => "test_token",
+        "from_number" => "+15005550006"
+      }
+
+      assert {:error, "Invalid phone number format. Must be E.164 (+1234567890)"} =
+               Adapter.send_message(config, "4155551234", "Hello")
+    end
+
+    test "returns error for invalid phone number format with dashes" do
+      config = %{
+        "account_sid" => "test_sid",
+        "auth_token" => "test_token",
+        "from_number" => "+15005550006"
+      }
+
+      assert {:error, "Invalid phone number format. Must be E.164 (+1234567890)"} =
+               Adapter.send_message(config, "+1-415-555-1234", "Hello")
+    end
+
+    test "returns error for invalid phone number format with spaces" do
+      config = %{
+        "account_sid" => "test_sid",
+        "auth_token" => "test_token",
+        "from_number" => "+15005550006"
+      }
+
+      assert {:error, "Invalid phone number format. Must be E.164 (+1234567890)"} =
+               Adapter.send_message(config, "+1 415 555 1234", "Hello")
+    end
+
+    test "returns error for invalid phone number format with parentheses" do
+      config = %{
+        "account_sid" => "test_sid",
+        "auth_token" => "test_token",
+        "from_number" => "+15005550006"
+      }
+
+      assert {:error, "Invalid phone number format. Must be E.164 (+1234567890)"} =
+               Adapter.send_message(config, "+1(415)5551234", "Hello")
+    end
+
+    test "returns error for phone number that is too long" do
+      config = %{
+        "account_sid" => "test_sid",
+        "auth_token" => "test_token",
+        "from_number" => "+15005550006"
+      }
+
+      assert {:error, "Invalid phone number format. Must be E.164 (+1234567890)"} =
+               Adapter.send_message(config, "+1234567890123456", "Hello")
     end
   end
 end
