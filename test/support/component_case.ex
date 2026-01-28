@@ -32,6 +32,8 @@ defmodule Agentic.ComponentCase do
 
   use ExUnit.CaseTemplate
 
+  alias Phoenix.LiveView.Socket
+
   using do
     quote do
       import Agentic.ComponentCase
@@ -61,7 +63,7 @@ defmodule Agentic.ComponentCase do
       assigns: Map.merge(%{__changed__: %{}, flash: %{}}, assigns),
       endpoint: AgenticWeb.Endpoint,
       view: AgenticWeb.TestLive,
-      private: %{lifecycle: %{handle_event: []}}
+      private: %{lifecycle: %{handle_event: []}, live_temp: %{}}
     }
   end
 
