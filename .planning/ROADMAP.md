@@ -2,7 +2,7 @@
 
 **Milestone:** v2.0 AI-Native Commerce & Knowledge
 **Created:** 2026-01-25
-**Phases:** 8 (10-17)
+**Phases:** 9 (10-17, includes 13.1 insertion)
 
 ## Phase Overview
 
@@ -12,6 +12,7 @@
 | 11 | Knowledge Workflow Integration | Workflows can query knowledge with intelligent search | KNOW-05, KNOW-06, KNOW-07 | 3 criteria |
 | 12 | Stripe Integration | Users can accept payments through workflows | COMM-01, COMM-02, COMM-03 | 3 criteria |
 | 13 | Commerce Agents | AI agents can conduct commerce conversations | COMM-04, COMM-05, COMM-06, COMM-07 | 4 criteria |
+| 13.1 | Verify Implementation & Test Coverage | All logic verified, UI wired, 80%+ coverage | VERIFY-01, VERIFY-02, VERIFY-03, VERIFY-04 | 4 criteria |
 | 14 | NL Builder Core | Users can create workflows by describing them | NLBLD-01, NLBLD-02, NLBLD-03 | 3 criteria |
 | 15 | NL Builder Intelligence | Builder guides users through ambiguous decisions | NLBLD-04, NLBLD-05, NLBLD-06 | 3 criteria |
 | 16 | NL Builder Polish | Builder produces production-ready workflows | NLBLD-07, NLBLD-08, NLBLD-09, NLBLD-10 | 4 criteria |
@@ -132,6 +133,38 @@ Plans:
 
 ---
 
+### Phase 13.1: Verify Implementation & Test Coverage (INSERTED)
+
+**Goal:** Verify all logic created in Phases 10-13 is correctly implemented, plugged into the UI, and has comprehensive unit tests. Achieve 80%+ code coverage trending to 90%, with all critical paths covered.
+
+**Requirements:**
+- VERIFY-01: All modules from Phases 10-13 have unit tests covering critical paths
+- VERIFY-02: Code coverage (excoveralls) reaches 80%+ overall, 90%+ on new modules
+- VERIFY-03: All UI components are correctly wired to their backend logic
+- VERIFY-04: mix test passes with zero failures (fix pre-existing failures)
+
+**Success Criteria:**
+1. `mix test` passes with zero failures across the entire test suite
+2. `mix coveralls` reports 80%+ line coverage, with Phase 10-13 modules at 90%+
+3. All knowledge, commerce, and Stripe features are exercised end-to-end by tests
+4. Pre-existing test failures (5 web controller tests) are resolved
+
+**Dependencies:** Phase 13
+
+**Plans:** 8 plans
+
+Plans:
+- [ ] 13.1-01-PLAN.md — Install excoveralls + fix 5 pre-existing test failures
+- [ ] 13.1-02-PLAN.md — Knowledge context expanded tests + schema module tests
+- [ ] 13.1-03-PLAN.md — OpenAI embeddings provider + DocumentProcessor worker tests
+- [ ] 13.1-04-PLAN.md — Stripe adapter success paths + CreatePaymentLink processor tests
+- [ ] 13.1-05-PLAN.md — AIExtract processor + AIAssistant tool building tests
+- [ ] 13.1-06-PLAN.md — ToolRegistry execution + NodeTypes Phase 12-13 tests
+- [ ] 13.1-07-PLAN.md — Knowledge LiveView + WebhookController tests
+- [ ] 13.1-08-PLAN.md — Coverage audit + final verification
+
+---
+
 ### Phase 14: NL Builder Core
 
 **Goal:** Users can create workflows by describing them in natural language and see the result in the visual editor.
@@ -224,6 +257,7 @@ Plans:
 | 11. Knowledge Workflow Integration | 5/5 | Complete | 2026-01-26 |
 | 12. Stripe Integration | 4/4 | Complete | 2026-01-26 |
 | 13. Commerce Agents | 4/4 | Complete | 2026-01-27 |
+| 13.1. Verify Implementation & Test Coverage | 0/8 | Planned | - |
 | 14. NL Builder Core | 0/TBD | Not started | - |
 | 15. NL Builder Intelligence | 0/TBD | Not started | - |
 | 16. NL Builder Polish | 0/TBD | Not started | - |
