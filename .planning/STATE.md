@@ -5,21 +5,21 @@
 See: .planning/PROJECT.md (updated 2026-01-25)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 13.2 in progress (v1.0 Test Coverage)
+**Current focus:** Phase 13.3 in progress (Testability Architecture)
 
 ## Current Position
 
-Phase: 13.2 of 17 (v1.0 Test Coverage)
-Plan: 12 of 12 in current phase (PHASE COMPLETE)
-Status: Phase complete
-Last activity: 2026-01-28 — Completed 13.2-12-PLAN.md (Coverage Verification)
+Phase: 13.3 of 17 (Testability Architecture)
+Plan: 2 of 5 in current phase
+Status: In progress
+Last activity: 2026-01-28 — Completed 13.3-02-PLAN.md (Messaging Adapter Bypass Tests)
 
-Progress: [██████████████████] ~90%
+Progress: [██████████████████░░] ~92%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 39 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12)
+- Total plans completed: 40 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01)
 - Average duration: 4 min
 - Total execution time: 2.34 hours
 
@@ -33,10 +33,11 @@ Progress: [██████████████████] ~90%
 | 13-commerce-agents | 4 | 6 min | 2 min |
 | 13.1-verify-implementation-and-test-coverage | 8 | 33 min | 4 min |
 | 13.2-v1-test-coverage | 12 | 95 min | 8 min |
+| 13.3-testability-architecture | 1 | 3 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 35 min (13.2-08), 8 min (13.2-09), 7 min (13.2-10), 4 min (13.2-11), 3 min (13.2-12)
-- Trend: Gap closure plans efficient due to pre-existing test foundations
+- Last 5 plans: 8 min (13.2-09), 7 min (13.2-10), 4 min (13.2-11), 3 min (13.2-12), 3 min (13.3-01)
+- Trend: DI refactoring plans efficient with established patterns
 
 *Updated after each plan completion*
 
@@ -141,6 +142,7 @@ Recent decisions affecting current work:
 - [13.2-09]: Use config-based adapter injection (llm_adapter option) for LLM testing DI
 - [13.2-09]: LLM.chat/3 now accepts :adapter option matching chat_with_config pattern
 - [13.2-12]: Accept 73.9% coverage as phase completion (6.1% gap is external-dependency modules)
+- [13.3-01]: Follow Knowledge.Search @default_embeddings_module pattern for MemorySearch DI
 
 ### Roadmap Evolution
 
@@ -151,6 +153,10 @@ Recent decisions affecting current work:
 - Phase 13.2 inserted after Phase 13.1: v1.0 Test Coverage -- COMPLETE
   - Final: 1430 tests, 0 failures, 73.9% coverage (up from 28.9%)
   - Gap of 6.1% documented as external-dependency modules requiring DI refactoring
+- Phase 13.3 inserted after Phase 13.2: Testability Architecture (URGENT)
+  - Implement DI patterns for LLM, MCP, and messaging modules
+  - Add mock infrastructure for external service testing
+  - Target: Close 6.1% gap to reach 80%+ coverage
 
 ### Pending Todos
 
@@ -158,12 +164,12 @@ None yet.
 
 ### Blockers/Concerns
 
-Phase 13.2 complete: Final coverage 73.9% with 1430 tests, 0 failures. Gap of 6.1% documented as external-dependency modules (LLM APIs, MCP, messaging adapters). Ready for Phase 14.
+Phase 13.3 inserted to close 6.1% coverage gap before proceeding to Phase 14. Requires DI refactoring for LLM APIs, MCP, and messaging adapters.
 
 ## Session Continuity
 
-Last session: 2026-01-28T21:49:58Z
-Stopped at: Completed 13.2-12-PLAN.md (Coverage Verification) - Phase 13.2 complete
+Last session: 2026-01-28T22:31:50Z
+Stopped at: Completed 13.3-02-PLAN.md (Messaging Adapter Bypass Tests)
 Resume file: None
 
 ---
