@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-25)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 13 complete (Commerce Agents) -- ready for Phase 14
+**Current focus:** Phase 13.1 in progress (Verify Implementation & Test Coverage)
 
 ## Current Position
 
-Phase: 13 of 17 (Commerce Agents)
-Plan: 4 of 4 in current phase
-Status: Phase complete
-Last activity: 2026-01-27 — Completed 13-04-PLAN.md (Commerce Agent Tests)
+Phase: 13.1 of 17 (Verify Implementation & Test Coverage)
+Plan: 1 of 8 in current phase
+Status: In progress
+Last activity: 2026-01-28 — Completed 13.1-01-PLAN.md (Test Infrastructure & Failure Fixes)
 
-Progress: [████████████░] ~59%
+Progress: [█████████████░] ~61%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 19 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04)
+- Total plans completed: 20 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01)
 - Average duration: 5 min
-- Total execution time: 1.4 hours
+- Total execution time: 1.5 hours
 
 **By Phase:**
 
@@ -31,9 +31,10 @@ Progress: [████████████░] ~59%
 | 11-knowledge-workflow-integration | 5 | 15 min | 3 min |
 | 12-stripe-integration | 4 | 22 min | 6 min |
 | 13-commerce-agents | 4 | 6 min | 2 min |
+| 13.1-verify-implementation-and-test-coverage | 1 | 3 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 3 min (12-04), 1 min (13-01), 2 min (13-02), 2 min (13-03), 1 min (13-04)
+- Last 5 plans: 1 min (13-01), 2 min (13-02), 2 min (13-03), 1 min (13-04), 3 min (13.1-01)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -92,6 +93,12 @@ Recent decisions affecting current work:
 - [13-04]: Test error paths via nil config Credential structs (no DB or mocking needed)
 - [13-04]: Test BANT template via NodeConfigTemplates.get/2 with Jason.decode on fields
 - [13-04]: Test ai_extract schema via NodeTypes.get/1 module attribute access
+- [13.1-01]: Set minimum_coverage threshold to 80% in coveralls.json
+- [13.1-01]: Exclude infrastructure files (telemetry, gettext, application, repo, mailer) from coverage
+
+### Roadmap Evolution
+
+- Phase 13.1 inserted after Phase 13: Verify Implementation & Test Coverage (URGENT) — Comprehensive verification of Phases 10-13 logic, UI wiring, and unit test coverage (80%+ with excoveralls, trending to 90%)
 
 ### Pending Todos
 
@@ -99,12 +106,12 @@ None yet.
 
 ### Blockers/Concerns
 
-Pre-existing test failures (5) in web controller tests — carried forward from v1.0.
+None. Pre-existing test failures (5) resolved in 13.1-01. Coverage at 18.1% -- remaining 13.1 plans will raise to 80%+.
 
 ## Session Continuity
 
-Last session: 2026-01-27T07:19:50Z
-Stopped at: Completed 13-04-PLAN.md (Commerce Agent Tests) - Phase 13 complete
+Last session: 2026-01-28T05:04:38Z
+Stopped at: Completed 13.1-01-PLAN.md (Test Infrastructure & Failure Fixes)
 Resume file: None
 
 ---
