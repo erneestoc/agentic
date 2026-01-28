@@ -10,16 +10,16 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 13.3 of 17 (Testability Architecture)
-Plan: 3 of 5 in current phase
+Plan: 4 of 5 in current phase
 Status: In progress
-Last activity: 2026-01-28 — Completed 13.3-03-PLAN.md (MCP ConnectionManager Tests)
+Last activity: 2026-01-28 — Completed 13.3-04-PLAN.md (Messaging Processor Integration Tests)
 
-Progress: [██████████████████░░] ~92%
+Progress: [██████████████████░░] ~93%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 42 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01, 13.3-02, 13.3-03)
+- Total plans completed: 43 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01, 13.3-02, 13.3-03, 13.3-04)
 - Average duration: 4 min
 - Total execution time: 2.34 hours
 
@@ -33,11 +33,11 @@ Progress: [██████████████████░░] ~92%
 | 13-commerce-agents | 4 | 6 min | 2 min |
 | 13.1-verify-implementation-and-test-coverage | 8 | 33 min | 4 min |
 | 13.2-v1-test-coverage | 12 | 95 min | 8 min |
-| 13.3-testability-architecture | 3 | 8 min | 3 min |
+| 13.3-testability-architecture | 4 | 12 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min (13.2-11), 3 min (13.2-12), 3 min (13.3-01), 3 min (13.3-02), 2 min (13.3-03)
-- Trend: DI refactoring and test expansion plans efficient with established patterns
+- Last 5 plans: 3 min (13.2-12), 3 min (13.3-01), 3 min (13.3-02), 2 min (13.3-03), 4 min (13.3-04)
+- Trend: Messaging processor integration tests completed efficiently
 
 *Updated after each plan completion*
 
@@ -147,6 +147,9 @@ Recent decisions affecting current work:
 - [13.3-02]: Test SMS send_message via error paths only (ExTwilio requires global Application.put_env)
 - [13.3-03]: Use Process.flag(:trap_exit, true) with try/catch for Hermes.Client errors (supervisor crashes, not direct raise)
 - [13.3-03]: Use Code.ensure_loaded/1 + __info__(:functions) instead of function_exported?/3 for async test reliability
+- [13.3-04]: Test processors end-to-end with Bypass-mocked HTTP adapters for full execution path coverage
+- [13.3-04]: Focus SMS tests on E.164 validation and error paths (ExTwilio uses global Application.put_env)
+- [13.3-04]: Fixed SMS adapter to handle ExTwilio 3-tuple error format {:error, %{...}, status}
 
 ### Roadmap Evolution
 
@@ -172,8 +175,8 @@ Phase 13.3 inserted to close 6.1% coverage gap before proceeding to Phase 14. Re
 
 ## Session Continuity
 
-Last session: 2026-01-28T22:31:08Z
-Stopped at: Completed 13.3-03-PLAN.md (MCP ConnectionManager Tests)
+Last session: 2026-01-28T22:39:39Z
+Stopped at: Completed 13.3-04-PLAN.md (Messaging Processor Integration Tests)
 Resume file: None
 
 ---
