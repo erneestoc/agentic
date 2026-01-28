@@ -1,7 +1,34 @@
 defmodule Agentic.Integrations.Stripe.AdapterTest do
-  use ExUnit.Case, async: true
+  # async: false because Bypass tests modify global :stripity_stripe config
+  use ExUnit.Case, async: false
 
   alias Agentic.Integrations.Stripe.Adapter
+
+  # Helper to encrypt credential config the same way the application does
+  defp encrypt_config(config) do
+    key = get_encryption_key()
+    plaintext = Jason.encode!(config)
+    iv = :crypto.strong_rand_bytes(16)
+    {ciphertext, tag} = :crypto.crypto_one_time_aead(:aes_256_gcm, key, iv, plaintext, "", true)
+    iv <> tag <> ciphertext
+  end
+
+  defp get_encryption_key do
+    Application.get_env(:agentic, :encryption_key, default_key())
+  end
+
+  defp default_key do
+    :crypto.hash(:sha256, "agentic_development_key_change_in_production")
+  end
+
+  defp build_stripe_credential(config_map) do
+    %Agentic.Credentials.Credential{
+      id: Ecto.UUID.generate(),
+      provider: "stripe",
+      name: "Test Stripe Credential",
+      config: encrypt_config(config_map)
+    }
+  end
 
   describe "build_stripe_line_items/2" do
     test "converts line items to Stripe format with price_data" do
@@ -282,6 +309,204 @@ defmodule Agentic.Integrations.Stripe.AdapterTest do
                Adapter.create_payment_link(credential, %{
                  line_items: [%{"name" => "Widget", "price" => 10.00, "quantity" => 1}]
                })
+    end
+  end
+
+  describe "validate_key/1" do
+    test "raises FunctionClauseError for nil (guard requires binary)" do
+      assert_raise FunctionClauseError, fn ->
+        Adapter.validate_key(nil)
+      end
+    end
+
+    test "returns :ok for valid key via Bypass" do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:stripity_stripe, :api_base_url)
+      Application.put_env(:stripity_stripe, :api_base_url, "http://localhost:#{bypass.port}")
+
+      Bypass.expect_once(bypass, "GET", "/v1/balance", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{
+          "object" => "balance",
+          "available" => [%{"amount" => 1000, "currency" => "usd"}],
+          "pending" => [%{"amount" => 0, "currency" => "usd"}],
+          "livemode" => false
+        }))
+      end)
+
+      assert :ok = Adapter.validate_key("sk_test_fake_key_12345")
+
+      # Restore original config
+      if original_url, do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
+        else: Application.delete_env(:stripity_stripe, :api_base_url)
+    end
+
+    test "returns error tuple for invalid key via Bypass" do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:stripity_stripe, :api_base_url)
+      Application.put_env(:stripity_stripe, :api_base_url, "http://localhost:#{bypass.port}")
+
+      Bypass.expect_once(bypass, "GET", "/v1/balance", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(401, Jason.encode!(%{
+          "error" => %{
+            "type" => "invalid_request_error",
+            "message" => "Invalid API Key provided: sk_test_****"
+          }
+        }))
+      end)
+
+      assert {:error, message} = Adapter.validate_key("sk_test_bad_key")
+      assert message =~ "Invalid API Key"
+
+      if original_url, do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
+        else: Application.delete_env(:stripity_stripe, :api_base_url)
+    end
+  end
+
+  describe "create_payment_link/2 with encrypted credential" do
+    test "returns error for missing test key when config has no test_secret_key" do
+      credential = build_stripe_credential(%{"live_secret_key" => "sk_live_abc"})
+
+      assert {:error, "no test secret key configured"} =
+               Adapter.create_payment_link(credential, %{
+                 line_items: [%{"name" => "Widget", "price" => 10.00, "quantity" => 1}],
+                 mode: "test"
+               })
+    end
+
+    test "returns error for missing live key when config has no live_secret_key" do
+      credential = build_stripe_credential(%{"test_secret_key" => "sk_test_abc"})
+
+      assert {:error, "no live secret key configured"} =
+               Adapter.create_payment_link(credential, %{
+                 line_items: [%{"name" => "Widget", "price" => 10.00, "quantity" => 1}],
+                 mode: "live"
+               })
+    end
+
+    test "success path returns url and id via Bypass" do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:stripity_stripe, :api_base_url)
+      Application.put_env(:stripity_stripe, :api_base_url, "http://localhost:#{bypass.port}")
+
+      credential = build_stripe_credential(%{
+        "test_secret_key" => "sk_test_bypass_key_123"
+      })
+
+      Bypass.expect_once(bypass, "POST", "/v1/payment_links", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{
+          "id" => "plink_test_abc123",
+          "object" => "payment_link",
+          "url" => "https://buy.stripe.com/test_abc123",
+          "active" => true,
+          "livemode" => false
+        }))
+      end)
+
+      assert {:ok, result} = Adapter.create_payment_link(credential, %{
+        line_items: [%{"name" => "Widget", "price" => 10.00, "quantity" => 1}],
+        mode: "test"
+      })
+
+      assert result.url == "https://buy.stripe.com/test_abc123"
+      assert result.id == "plink_test_abc123"
+
+      if original_url, do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
+        else: Application.delete_env(:stripity_stripe, :api_base_url)
+    end
+  end
+
+  describe "check_order_status/2 with encrypted credential" do
+    test "returns error for missing test key when config has no test_secret_key" do
+      credential = build_stripe_credential(%{"live_secret_key" => "sk_live_abc"})
+
+      assert {:error, "no test secret key configured"} =
+               Adapter.check_order_status(credential, %{email: "buyer@example.com", mode: "test"})
+    end
+
+    test "success path returns order list via Bypass" do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:stripity_stripe, :api_base_url)
+      Application.put_env(:stripity_stripe, :api_base_url, "http://localhost:#{bypass.port}")
+
+      credential = build_stripe_credential(%{
+        "test_secret_key" => "sk_test_bypass_key_123"
+      })
+
+      Bypass.expect_once(bypass, "GET", "/v1/checkout/sessions", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{
+          "object" => "list",
+          "data" => [
+            %{
+              "id" => "cs_test_session_1",
+              "object" => "checkout.session",
+              "payment_status" => "paid",
+              "amount_total" => 2999,
+              "currency" => "usd",
+              "status" => "complete",
+              "created" => 1700000000,
+              "customer_email" => "buyer@example.com"
+            }
+          ],
+          "has_more" => false,
+          "url" => "/v1/checkout/sessions"
+        }))
+      end)
+
+      assert {:ok, result} = Adapter.check_order_status(credential, %{
+        email: "buyer@example.com",
+        mode: "test"
+      })
+
+      assert result.email == "buyer@example.com"
+      assert result.count == 1
+      assert [order] = result.orders
+      assert order.session_id == "cs_test_session_1"
+      assert order.payment_status == "paid"
+      assert order.amount_total == 2999
+
+      if original_url, do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
+        else: Application.delete_env(:stripity_stripe, :api_base_url)
+    end
+
+    test "success path with empty results returns zero count" do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:stripity_stripe, :api_base_url)
+      Application.put_env(:stripity_stripe, :api_base_url, "http://localhost:#{bypass.port}")
+
+      credential = build_stripe_credential(%{
+        "test_secret_key" => "sk_test_bypass_key_123"
+      })
+
+      Bypass.expect_once(bypass, "GET", "/v1/checkout/sessions", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{
+          "object" => "list",
+          "data" => [],
+          "has_more" => false,
+          "url" => "/v1/checkout/sessions"
+        }))
+      end)
+
+      assert {:ok, result} = Adapter.check_order_status(credential, %{
+        email: "nobody@example.com",
+        mode: "test"
+      })
+
+      assert result.count == 0
+      assert result.orders == []
+      assert result.email == "nobody@example.com"
+
+      if original_url, do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
+        else: Application.delete_env(:stripity_stripe, :api_base_url)
     end
   end
 
