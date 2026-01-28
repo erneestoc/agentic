@@ -406,5 +406,148 @@ defmodule Agentic.Workflows.ExecutorTest do
       assert whatsapp_output.simulated == true
       assert whatsapp_output.would_send_to == "+1234567890"
     end
+
+    test "dry_run simulates email send", %{org: org} do
+      workflow = insert(:workflow, organization: org)
+      trigger = insert(:trigger_node, workflow: workflow)
+
+      email_node =
+        insert(:node,
+          workflow: workflow,
+          name: "Send Email",
+          type: "send_email",
+          config: %{"to" => "user@example.com", "subject" => "Test Subject"}
+        )
+
+      insert(:edge, workflow: workflow, source_node: trigger, target_node: email_node)
+      workflow = Agentic.Repo.preload(workflow, [:nodes, :edges])
+
+      result = Executor.execute(workflow, %{input: %{}, dry_run: true})
+
+      assert {:ok, context} = result
+      email_output = context[email_node.id]
+      assert email_output.simulated == true
+      assert email_output.would_email == "user@example.com"
+      assert email_output.subject == "Test Subject"
+    end
+
+    test "dry_run simulates payment link creation", %{org: org} do
+      workflow = insert(:workflow, organization: org)
+      trigger = insert(:trigger_node, workflow: workflow)
+
+      payment_node =
+        insert(:node,
+          workflow: workflow,
+          name: "Payment Link",
+          type: "create_payment_link",
+          config: %{"amount" => "1000"}
+        )
+
+      insert(:edge, workflow: workflow, source_node: trigger, target_node: payment_node)
+      workflow = Agentic.Repo.preload(workflow, [:nodes, :edges])
+
+      result = Executor.execute(workflow, %{input: %{}, dry_run: true})
+
+      assert {:ok, context} = result
+      payment_output = context[payment_node.id]
+      assert payment_output.simulated == true
+      assert payment_output.would_create == "Stripe Payment Link"
+    end
+
+    test "dry_run with template rendering", %{org: org} do
+      workflow = insert(:workflow, organization: org)
+      trigger = insert(:trigger_node, workflow: workflow)
+
+      http_node =
+        insert(:node,
+          workflow: workflow,
+          name: "HTTP",
+          type: "http_request",
+          config: %{"url" => "https://api.example.com/users/{{user_id}}", "method" => "GET"}
+        )
+
+      insert(:edge, workflow: workflow, source_node: trigger, target_node: http_node)
+      workflow = Agentic.Repo.preload(workflow, [:nodes, :edges])
+
+      result = Executor.execute(workflow, %{input: %{"user_id" => "42"}, dry_run: true})
+
+      assert {:ok, context} = result
+      http_output = context[http_node.id]
+      assert http_output.would_call =~ "42"
+    end
+
+    test "merge with trace mode captures all branches", %{org: org} do
+      {:ok, workflow} = WorkflowsFixtures.workflow_with_merge(org)
+
+      result = Executor.execute(workflow, %{input: %{"x" => 1, "y" => 2}, trace: true})
+
+      assert {:ok, %{result: _context, trace: trace}} = result
+      assert is_list(trace)
+      # Should have trace entries for trigger, both branches, and merge
+      assert length(trace) >= 4
+    end
+
+    test "loop with trace mode captures iteration traces", %{org: org} do
+      {:ok, workflow} = WorkflowsFixtures.workflow_with_loop(org)
+
+      items = [%{"name" => "a"}, %{"name" => "b"}]
+      result = Executor.execute(workflow, %{input: %{"items" => items}, trace: true})
+
+      assert {:ok, %{result: _context, trace: trace}} = result
+      assert is_list(trace)
+      # Should have trace entries for trigger, loop, and iteration bodies
+      assert length(trace) >= 3
+    end
+
+    test "switch node routes to matching branch", %{org: org} do
+      workflow = insert(:workflow, organization: org)
+      trigger = insert(:trigger_node, workflow: workflow)
+
+      switch_node =
+        insert(:node,
+          workflow: workflow,
+          name: "Switch",
+          type: "switch",
+          config: %{
+            "field" => "category",
+            "cases" => [
+              %{"value" => "urgent", "operator" => "==", "branch" => "urgent_branch"},
+              %{"value" => "normal", "operator" => "==", "branch" => "normal_branch"}
+            ],
+            "multi_match" => false
+          }
+        )
+
+      insert(:edge, workflow: workflow, source_node: trigger, target_node: switch_node)
+      workflow = Agentic.Repo.preload(workflow, [:nodes, :edges])
+
+      {:ok, context} = Executor.execute(workflow, %{input: %{"category" => "urgent"}})
+      switch_output = context[switch_node.id]
+      assert "urgent_branch" in switch_output.matched_branches
+    end
+
+    test "handles parse_json node", %{org: org} do
+      workflow = insert(:workflow, organization: org)
+      trigger = insert(:trigger_node, workflow: workflow)
+
+      parse_node =
+        insert(:node,
+          workflow: workflow,
+          name: "Parse",
+          type: "parse_json",
+          config: %{"json_path" => "$.name", "source_field" => "data"}
+        )
+
+      insert(:edge, workflow: workflow, source_node: trigger, target_node: parse_node)
+      workflow = Agentic.Repo.preload(workflow, [:nodes, :edges])
+
+      {:ok, context} =
+        Executor.execute(workflow, %{
+          input: %{"data" => %{"name" => "John", "age" => 30}}
+        })
+
+      parse_output = context[parse_node.id]
+      assert parse_output.result == "John"
+    end
   end
 end

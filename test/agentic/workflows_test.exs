@@ -617,6 +617,111 @@ defmodule Agentic.WorkflowsTest do
     end
   end
 
+  ## Version Comparison and Restore
+
+  describe "compare_versions/2" do
+    test "compares two version snapshots" do
+      workflow = insert(:workflow)
+      insert(:node, workflow: workflow, name: "Node A", type: "transform_data")
+      {:ok, v1} = Workflows.create_version_snapshot(workflow, summary: "v1")
+
+      # Add another node
+      insert(:node, workflow: workflow, name: "Node B", type: "condition")
+      {:ok, v2} = Workflows.create_version_snapshot(workflow, summary: "v2")
+
+      diff = Workflows.compare_versions(v1.id, v2.id)
+      assert is_map(diff)
+    end
+  end
+
+  describe "diff_from_current/2" do
+    test "diffs current workflow state from a version" do
+      workflow = insert(:workflow)
+      insert(:node, workflow: workflow, name: "Node A", type: "transform_data")
+      {:ok, version} = Workflows.create_version_snapshot(workflow, summary: "snapshot")
+
+      diff = Workflows.diff_from_current(workflow, version.id)
+      assert is_map(diff)
+    end
+  end
+
+  describe "restore_version/2" do
+    test "restores workflow to a previous version" do
+      org = insert(:organization)
+      workflow = insert(:workflow, organization: org, name: "Original")
+
+      node1 = insert(:node, workflow: workflow, name: "Original Node", type: "transform_data")
+
+      # Create a version snapshot
+      {:ok, version} = Workflows.create_version_snapshot(workflow, summary: "v1 snapshot")
+
+      # Modify the workflow (add another node)
+      insert(:node, workflow: workflow, name: "New Node", type: "condition")
+
+      # Restore to version
+      result = Workflows.restore_version(workflow, version.id)
+      assert {:ok, restored_workflow} = result
+      assert restored_workflow.name == "Original"
+    end
+  end
+
+  describe "save_workflow_graph/3" do
+    test "saves nodes and edges from raw data" do
+      workflow = insert(:workflow)
+
+      node_a_id = Ecto.UUID.generate()
+      node_b_id = Ecto.UUID.generate()
+
+      nodes_data = [
+        %{"id" => node_a_id, "type" => "trigger_webhook", "name" => "Trigger",
+          "position_x" => 0, "position_y" => 0, "config" => %{}},
+        %{"id" => node_b_id, "type" => "transform_data", "name" => "Transform",
+          "position_x" => 200, "position_y" => 100, "config" => %{}}
+      ]
+
+      edges_data = [
+        %{"source" => node_a_id, "target" => node_b_id,
+          "source_handle" => "output", "target_handle" => "input"}
+      ]
+
+      assert {:ok, saved} = Workflows.save_workflow_graph(workflow, nodes_data, edges_data)
+      assert length(saved.nodes) == 2
+      assert length(saved.edges) == 1
+    end
+  end
+
+  describe "list_triggers_by_integration/1" do
+    test "returns triggers associated with a specific integration" do
+      org = insert(:organization)
+      workflow = insert(:workflow, organization: org)
+      integration = insert(:integration, organization: org)
+
+      trigger = insert(:trigger,
+        workflow: workflow,
+        type: "webhook",
+        config: %{"integration_id" => integration.id}
+      )
+
+      result = Workflows.list_triggers_by_integration(integration.id)
+      # The trigger should be in the result set
+      ids = Enum.map(result, & &1.id)
+      assert trigger.id in ids
+    end
+  end
+
+  describe "get_trigger_by_email_address/1" do
+    test "returns nil when no trigger matches" do
+      assert is_nil(Workflows.get_trigger_by_email_address("nobody@example.com"))
+    end
+  end
+
+  describe "subscribe/1" do
+    test "subscribes to workflow PubSub topic" do
+      workflow = insert(:workflow)
+      assert :ok = Workflows.subscribe(workflow.id)
+    end
+  end
+
   ## Clone Workflow
 
   describe "clone_workflow/3" do

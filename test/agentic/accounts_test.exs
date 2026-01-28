@@ -394,4 +394,215 @@ defmodule Agentic.AccountsTest do
       refute inspect(%User{password: "123456"}) =~ "password: \"123456\""
     end
   end
+
+  ## Organization Tests
+
+  describe "create_organization/2" do
+    test "creates organization and membership for user" do
+      user = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "Test Org"})
+
+      assert org.name == "Test Org"
+      assert org.slug != nil
+
+      # User should be owner
+      membership = Accounts.get_membership(org, user)
+      assert membership != nil
+      assert membership.role == "owner"
+    end
+
+    test "returns error with invalid attributes" do
+      user = user_fixture()
+      {:error, _changeset} = Accounts.create_organization(user, %{name: ""})
+    end
+  end
+
+  describe "get_organization!/1" do
+    test "returns organization by id" do
+      user = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "Fetch Org"})
+      fetched = Accounts.get_organization!(org.id)
+      assert fetched.id == org.id
+      assert fetched.name == "Fetch Org"
+    end
+
+    test "raises for non-existent id" do
+      assert_raise Ecto.NoResultsError, fn ->
+        Accounts.get_organization!("11111111-1111-1111-1111-111111111111")
+      end
+    end
+  end
+
+  describe "get_organization_by_slug/1" do
+    test "returns organization by slug" do
+      user = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "Slug Org"})
+      assert Accounts.get_organization_by_slug(org.slug).id == org.id
+    end
+
+    test "returns nil for non-existent slug" do
+      assert Accounts.get_organization_by_slug("no-such-slug") == nil
+    end
+  end
+
+  describe "update_organization/2" do
+    test "updates organization attributes" do
+      user = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "Old Name"})
+      {:ok, updated} = Accounts.update_organization(org, %{name: "New Name"})
+      assert updated.name == "New Name"
+    end
+  end
+
+  describe "delete_organization/1" do
+    test "deletes the organization" do
+      user = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "Delete Me"})
+      {:ok, _} = Accounts.delete_organization(org)
+
+      assert_raise Ecto.NoResultsError, fn ->
+        Accounts.get_organization!(org.id)
+      end
+    end
+  end
+
+  describe "change_organization/2" do
+    test "returns changeset for tracking changes" do
+      user = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "Change Org"})
+      changeset = Accounts.change_organization(org, %{name: "New"})
+      assert %Ecto.Changeset{} = changeset
+    end
+  end
+
+  describe "list_user_organizations/1" do
+    test "lists all organizations for user" do
+      user = user_fixture()
+      {:ok, _org1} = Accounts.create_organization(user, %{name: "Org 1"})
+      {:ok, _org2} = Accounts.create_organization(user, %{name: "Org 2"})
+
+      orgs = Accounts.list_user_organizations(user)
+      assert length(orgs) == 2
+      names = Enum.map(orgs, & &1.name)
+      assert "Org 1" in names
+      assert "Org 2" in names
+    end
+
+    test "returns empty list for user with no orgs" do
+      user = user_fixture()
+      assert [] = Accounts.list_user_organizations(user)
+    end
+  end
+
+  describe "create_membership/3" do
+    test "creates membership with specified role" do
+      owner = user_fixture()
+      member = user_fixture()
+      {:ok, org} = Accounts.create_organization(owner, %{name: "Mem Org"})
+
+      {:ok, membership} = Accounts.create_membership(org, member, "member")
+      assert membership.role == "member"
+      assert membership.user_id == member.id
+      assert membership.organization_id == org.id
+    end
+  end
+
+  describe "get_membership/2" do
+    test "returns nil when no membership exists" do
+      user = user_fixture()
+      other = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "Get Mem Org"})
+      assert nil == Accounts.get_membership(org, other)
+    end
+  end
+
+  describe "update_membership/2" do
+    test "updates membership role" do
+      owner = user_fixture()
+      member = user_fixture()
+      {:ok, org} = Accounts.create_organization(owner, %{name: "Role Org"})
+      {:ok, membership} = Accounts.create_membership(org, member, "member")
+
+      {:ok, updated} = Accounts.update_membership(membership, %{role: "admin"})
+      assert updated.role == "admin"
+    end
+  end
+
+  describe "delete_membership/1" do
+    test "deletes a membership" do
+      owner = user_fixture()
+      member = user_fixture()
+      {:ok, org} = Accounts.create_organization(owner, %{name: "Del Mem Org"})
+      {:ok, membership} = Accounts.create_membership(org, member, "member")
+
+      {:ok, _} = Accounts.delete_membership(membership)
+      assert nil == Accounts.get_membership(org, member)
+    end
+  end
+
+  describe "list_organization_members/1" do
+    test "lists all members of an organization" do
+      owner = user_fixture()
+      member = user_fixture()
+      {:ok, org} = Accounts.create_organization(owner, %{name: "List Mem Org"})
+      {:ok, _} = Accounts.create_membership(org, member, "member")
+
+      members = Accounts.list_organization_members(org)
+      assert length(members) == 2
+    end
+  end
+
+  describe "set_current_organization/2" do
+    test "sets current org for user" do
+      user = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "Current Org"})
+
+      {:ok, updated_user} = Accounts.set_current_organization(user, org)
+      assert updated_user.current_organization_id == org.id
+    end
+  end
+
+  describe "user_has_access?/2" do
+    test "returns true for member" do
+      user = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "Access Org"})
+      assert Accounts.user_has_access?(user, org)
+    end
+
+    test "returns false for non-member" do
+      user = user_fixture()
+      other = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "No Access Org"})
+      refute Accounts.user_has_access?(other, org)
+    end
+  end
+
+  describe "user_has_role?/3" do
+    test "owner has all roles" do
+      user = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "Role Check Org"})
+
+      assert Accounts.user_has_role?(user, org, "owner")
+      assert Accounts.user_has_role?(user, org, "admin")
+      assert Accounts.user_has_role?(user, org, "member")
+    end
+
+    test "member does not have admin or owner role" do
+      owner = user_fixture()
+      member = user_fixture()
+      {:ok, org} = Accounts.create_organization(owner, %{name: "Role Deny Org"})
+      {:ok, _} = Accounts.create_membership(org, member, "member")
+
+      assert Accounts.user_has_role?(member, org, "member")
+      refute Accounts.user_has_role?(member, org, "admin")
+      refute Accounts.user_has_role?(member, org, "owner")
+    end
+
+    test "returns false for non-member" do
+      user = user_fixture()
+      other = user_fixture()
+      {:ok, org} = Accounts.create_organization(user, %{name: "No Role Org"})
+      refute Accounts.user_has_role?(other, org, "member")
+    end
+  end
 end

@@ -82,4 +82,51 @@ defmodule AgenticWeb.WorkflowLive.IndexTest do
       refute html =~ "Delete Me"
     end
   end
+
+  describe "New workflow form" do
+    test "renders new workflow form", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/workflows/new")
+
+      assert html =~ "New Automation"
+      assert html =~ "Name"
+      assert html =~ "Description"
+      assert html =~ "Status"
+      assert html =~ "Save Workflow"
+    end
+
+    test "validates workflow form on change", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/workflows/new")
+
+      view
+      |> form("#workflow-form", workflow: %{name: ""})
+      |> render_change()
+
+      # Form should still be rendered (validates but allows empty during change)
+      assert render(view) =~ "Save Workflow"
+    end
+
+    test "creates workflow via form submit", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/workflows/new")
+
+      view
+      |> form("#workflow-form", workflow: %{name: "Brand New Flow", description: "Testing creation"})
+      |> render_submit()
+
+      # After creation, navigates away to the builder
+      {path, _flash} = assert_redirect(view)
+      assert path =~ "/workflows/"
+      assert path =~ "/builder"
+    end
+  end
+
+  describe "Edit workflow form" do
+    test "renders edit workflow form", %{conn: conn, org: org} do
+      workflow = insert(:workflow, name: "Edit Me", organization: org)
+
+      {:ok, _view, html} = live(conn, ~p"/workflows/#{workflow}/edit")
+
+      assert html =~ "Edit Automation"
+      assert html =~ "Edit Me"
+    end
+  end
 end

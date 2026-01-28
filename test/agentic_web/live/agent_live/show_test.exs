@@ -102,5 +102,77 @@ defmodule AgenticWeb.AgentLive.ShowTest do
 
       assert html =~ "Disabled"
     end
+
+    test "submits stripe settings form", %{conn: conn, org: org} do
+      # Create a stripe credential so the select renders
+      {:ok, cred} =
+        Agentic.Repo.insert(%Agentic.Credentials.Credential{
+          id: Ecto.UUID.generate(),
+          name: "Stripe Test",
+          provider: "stripe",
+          config: "dummy",
+          organization_id: org.id
+        })
+
+      agent = insert(:agent, organization: org)
+      {:ok, view, _html} = live(conn, ~p"/agents/#{agent.id}")
+
+      view
+      |> form("form[phx-submit='update-stripe-settings']",
+        stripe_credential_id: cred.id,
+        stripe_mode: "test"
+      )
+      |> render_submit()
+
+      html = render(view)
+      assert html =~ "Commerce settings updated"
+    end
+
+    test "submits empty knowledge source attachment", %{conn: conn, agent: agent} do
+      {:ok, view, _html} = live(conn, ~p"/agents/#{agent.id}")
+
+      # Submit attach form with empty value - should be handled gracefully
+      view
+      |> render_hook("attach-knowledge-source", %{"knowledge_source_id" => ""})
+
+      # Should not crash
+      assert render(view) =~ agent.name
+    end
+
+    test "shows tools when agent has tools configured", %{conn: conn, org: org} do
+      agent =
+        insert(:agent,
+          name: "Tooled Agent",
+          organization: org,
+          tools: [
+            %Agentic.Agents.Tool{
+              name: "search_web",
+              type: "http",
+              description: "Search the web",
+              enabled: true,
+              schema: %{}
+            }
+          ]
+        )
+
+      {:ok, _view, html} = live(conn, ~p"/agents/#{agent.id}")
+
+      assert html =~ "search_web"
+      assert html =~ "http"
+    end
+
+    test "shows Edit Agent link", %{conn: conn, agent: agent} do
+      {:ok, _view, html} = live(conn, ~p"/agents/#{agent.id}")
+
+      assert html =~ "Edit Agent"
+    end
+
+    test "renders max tokens as Default when nil", %{conn: conn, org: org} do
+      agent = insert(:agent, max_tokens: nil, organization: org)
+
+      {:ok, _view, html} = live(conn, ~p"/agents/#{agent.id}")
+
+      assert html =~ "Default"
+    end
   end
 end

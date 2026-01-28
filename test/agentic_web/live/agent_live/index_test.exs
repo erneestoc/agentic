@@ -97,4 +97,58 @@ defmodule AgenticWeb.AgentLive.IndexTest do
       refute html =~ "Delete Me"
     end
   end
+
+  describe "New agent form" do
+    test "renders new agent form", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/agents/new")
+
+      assert html =~ "New Assistant"
+      assert html =~ "Name"
+      assert html =~ "Description"
+      assert html =~ "Model Provider"
+      assert html =~ "Model Name"
+      assert html =~ "System Prompt"
+      assert html =~ "Save Agent"
+    end
+
+    test "validates agent form on change", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/agents/new")
+
+      view
+      |> form("#agent-form", agent: %{name: ""})
+      |> render_change()
+
+      # Form should still be rendered
+      assert render(view) =~ "Save Agent"
+    end
+
+    test "creates agent via form submit", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/agents/new")
+
+      view
+      |> form("#agent-form",
+        agent: %{
+          name: "New Test Agent",
+          description: "Test description",
+          model_provider: "openai_compatible",
+          model_name: "gpt-4o"
+        }
+      )
+      |> render_submit()
+
+      # Should patch back to agents index
+      assert_patch(view, "/agents")
+    end
+  end
+
+  describe "Edit agent form" do
+    test "renders edit agent form", %{conn: conn, org: org} do
+      agent = insert(:agent, name: "Edit Me", organization: org)
+
+      {:ok, _view, html} = live(conn, ~p"/agents/#{agent}/edit")
+
+      assert html =~ "Edit Assistant"
+      assert html =~ "Edit Me"
+    end
+  end
 end

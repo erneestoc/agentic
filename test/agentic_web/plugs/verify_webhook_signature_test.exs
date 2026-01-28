@@ -215,5 +215,131 @@ defmodule AgenticWeb.Plugs.VerifyWebhookSignatureTest do
       assert result.halted
       assert result.status == 403
     end
+
+    test "passes through with valid Twilio signature", %{conn: conn} do
+      auth_token = "test_twilio_auth_token"
+      Application.put_env(:ex_twilio, :auth_token, auth_token)
+      on_exit(fn -> Application.delete_env(:ex_twilio, :auth_token) end)
+
+      # Build a connection with known properties
+      conn =
+        conn
+        |> Map.put(:scheme, :https)
+        |> Map.put(:host, "example.com")
+        |> Map.put(:port, 443)
+        |> Map.put(:request_path, "/api/webhooks/sms/token123")
+        |> Map.put(:body_params, %{"Body" => "Hello", "From" => "+1234"})
+
+      url = "https://example.com/api/webhooks/sms/token123"
+      params = %{"Body" => "Hello", "From" => "+1234"}
+
+      data =
+        params
+        |> Enum.sort_by(fn {key, _} -> key end)
+        |> Enum.reduce(url, fn {key, value}, acc -> acc <> key <> to_string(value) end)
+
+      expected =
+        :crypto.mac(:hmac, :sha, auth_token, data)
+        |> Base.encode64()
+
+      conn = put_req_header(conn, "x-twilio-signature", expected)
+
+      opts = VerifyWebhookSignature.init(provider: :twilio)
+      result = VerifyWebhookSignature.call(conn, opts)
+
+      refute result.halted
+    end
+
+    test "returns 403 with wrong Twilio signature", %{conn: conn} do
+      auth_token = "test_twilio_auth_token"
+      Application.put_env(:ex_twilio, :auth_token, auth_token)
+      on_exit(fn -> Application.delete_env(:ex_twilio, :auth_token) end)
+
+      conn =
+        conn
+        |> Map.put(:scheme, :https)
+        |> Map.put(:host, "example.com")
+        |> Map.put(:port, 443)
+        |> Map.put(:request_path, "/api/webhooks/sms/token123")
+        |> Map.put(:body_params, %{})
+        |> put_req_header("x-twilio-signature", "wrong_signature")
+
+      opts = VerifyWebhookSignature.init(provider: :twilio)
+      result = VerifyWebhookSignature.call(conn, opts)
+
+      assert result.halted
+      assert result.status == 403
+    end
+  end
+
+  describe "call/2 - SendGrid with valid token" do
+    test "passes through with valid query param token", %{conn: conn} do
+      Application.put_env(:agentic, :sendgrid_webhook_token, "valid-token")
+      on_exit(fn -> Application.delete_env(:agentic, :sendgrid_webhook_token) end)
+
+      conn = %{conn | query_params: %{"token" => "valid-token"}}
+
+      opts = VerifyWebhookSignature.init(provider: :sendgrid)
+      result = VerifyWebhookSignature.call(conn, opts)
+
+      refute result.halted
+    end
+
+    test "passes through with valid header token", %{conn: conn} do
+      Application.put_env(:agentic, :sendgrid_webhook_token, "header-token")
+      on_exit(fn -> Application.delete_env(:agentic, :sendgrid_webhook_token) end)
+
+      conn =
+        conn
+        |> put_req_header("x-sendgrid-token", "header-token")
+        |> Map.put(:query_params, %{})
+
+      opts = VerifyWebhookSignature.init(provider: :sendgrid)
+      result = VerifyWebhookSignature.call(conn, opts)
+
+      refute result.halted
+    end
+
+    test "returns 403 when no token provided but expected", %{conn: conn} do
+      Application.put_env(:agentic, :sendgrid_webhook_token, "expected-token")
+      on_exit(fn -> Application.delete_env(:agentic, :sendgrid_webhook_token) end)
+
+      conn = %{conn | query_params: %{}}
+
+      opts = VerifyWebhookSignature.init(provider: :sendgrid)
+      result = VerifyWebhookSignature.call(conn, opts)
+
+      assert result.halted
+      assert result.status == 403
+    end
+  end
+
+  describe "verify_signature/2 - Slack raw body handling" do
+    test "returns error when raw body is nil", %{conn: conn} do
+      Application.put_env(:slack, :signing_secret, "test_secret")
+      on_exit(fn -> Application.delete_env(:slack, :signing_secret) end)
+
+      timestamp = Integer.to_string(System.system_time(:second))
+
+      conn =
+        conn
+        |> put_req_header("x-slack-signature", "v0=something")
+        |> put_req_header("x-slack-request-timestamp", timestamp)
+
+      # raw_body not set in assigns
+      result = VerifyWebhookSignature.verify_signature(conn, :slack)
+      assert result == :error
+    end
+  end
+
+  describe "verify_signature/2 - Internal without config" do
+    test "returns error when no webhook_secret configured", %{conn: conn} do
+      Application.delete_env(:agentic, :webhook_secret)
+
+      conn = put_req_header(conn, "x-webhook-secret", "any-secret")
+
+      result = VerifyWebhookSignature.verify_signature(conn, :internal)
+      assert result == :error
+    end
   end
 end
