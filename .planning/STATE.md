@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 13.1 of 17 (Verify Implementation & Test Coverage)
-Plan: 4 of 8 in current phase
+Plan: 5 of 8 in current phase
 Status: In progress
-Last activity: 2026-01-28 — Completed 13.1-03-PLAN.md (OpenAI Embeddings & DocumentProcessor Worker Tests)
+Last activity: 2026-01-28 — Completed 13.1-02-PLAN.md (Knowledge Context & Schema Tests)
 
-Progress: [██████████████░] ~67%
+Progress: [██████████████░] ~69%
 
 ## Performance Metrics
 
@@ -99,6 +99,8 @@ Recent decisions affecting current work:
 - [13.1-06]: Test NodeTypes as pure functions with async: true (no DB needed)
 - [13.1-03]: Made OpenAI base_url configurable via Application env for Bypass test isolation
 - [13.1-03]: Used Oban.Testing perform_job/2 with inline mode for worker testing
+- [13.1-07]: Create org in setup block for LiveView tests (user_fixture has no org, LiveView auto-creates on mount)
+- [13.1-07]: Test Stripe webhook error paths only (missing sig, unknown cred, no secret, invalid sig)
 
 ### Roadmap Evolution
 
@@ -114,8 +116,8 @@ None. Pre-existing test failures (5) resolved in 13.1-01. Coverage at 18.1% -- r
 
 ## Session Continuity
 
-Last session: 2026-01-28T05:11:25Z
-Stopped at: Completed 13.1-03-PLAN.md (OpenAI Embeddings & DocumentProcessor Worker Tests)
+Last session: 2026-01-28T05:12:00Z
+Stopped at: Completed 13.1-07-PLAN.md (Knowledge LiveView & Stripe Webhook Tests)
 Resume file: None
 
 ---
