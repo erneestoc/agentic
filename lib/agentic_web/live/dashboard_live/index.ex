@@ -59,7 +59,7 @@ defmodule AgenticWeb.DashboardLive.Index do
               <.icon name="hero-bolt" class="w-8 h-8" />
             </div>
             <div class="stat-title">Automations</div>
-            <div class="stat-value text-primary"><%= @stats.workflows %></div>
+            <div class="stat-value text-primary">{@stats.workflows}</div>
           </div>
 
           <div class="stat bg-base-100 rounded-lg shadow">
@@ -67,7 +67,7 @@ defmodule AgenticWeb.DashboardLive.Index do
               <.icon name="hero-sparkles" class="w-8 h-8" />
             </div>
             <div class="stat-title">Assistants</div>
-            <div class="stat-value text-secondary"><%= @stats.agents %></div>
+            <div class="stat-value text-secondary">{@stats.agents}</div>
           </div>
 
           <div class="stat bg-base-100 rounded-lg shadow">
@@ -75,7 +75,7 @@ defmodule AgenticWeb.DashboardLive.Index do
               <.icon name="hero-chat-bubble-left-right" class="w-8 h-8" />
             </div>
             <div class="stat-title">Conversations</div>
-            <div class="stat-value text-accent"><%= @stats.conversations %></div>
+            <div class="stat-value text-accent">{@stats.conversations}</div>
           </div>
 
           <div class="stat bg-base-100 rounded-lg shadow">
@@ -83,10 +83,10 @@ defmodule AgenticWeb.DashboardLive.Index do
               <.icon name="hero-play" class="w-8 h-8" />
             </div>
             <div class="stat-title">Executions (7d)</div>
-            <div class="stat-value text-info"><%= @stats.executions.total %></div>
+            <div class="stat-value text-info">{@stats.executions.total}</div>
             <div class="stat-desc">
-              <span class="text-success"><%= @stats.executions.completed %> completed</span> •
-              <span class="text-error"><%= @stats.executions.failed %> failed</span>
+              <span class="text-success">{@stats.executions.completed} completed</span>
+              • <span class="text-error">{@stats.executions.failed} failed</span>
             </div>
           </div>
         </div>
@@ -112,8 +112,8 @@ defmodule AgenticWeb.DashboardLive.Index do
           <div class="card bg-base-100 shadow-xl">
             <div class="card-body">
               <h2 class="card-title">Organization</h2>
-              <p class="text-lg font-semibold"><%= @organization.name %></p>
-              <p class="text-sm text-gray-500">Slug: <%= @organization.slug %></p>
+              <p class="text-lg font-semibold">{@organization.name}</p>
+              <p class="text-sm text-gray-500">Slug: {@organization.slug}</p>
             </div>
           </div>
         </div>

@@ -129,12 +129,12 @@ defmodule Agentic.Integrations.Stripe.AdapterTest do
     end
 
     test "VND does not multiply by 100" do
-      items = [%{"name" => "Vietnamese Item", "price" => 250000, "currency" => "vnd"}]
+      items = [%{"name" => "Vietnamese Item", "price" => 250_000, "currency" => "vnd"}]
 
       result = Adapter.build_stripe_line_items(items)
 
       assert [line_item] = result
-      assert line_item.price_data.unit_amount == 250000
+      assert line_item.price_data.unit_amount == 250_000
     end
 
     test "case-insensitive zero-decimal currency detection" do
@@ -327,18 +327,22 @@ defmodule Agentic.Integrations.Stripe.AdapterTest do
       Bypass.expect_once(bypass, "GET", "/v1/balance", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "object" => "balance",
-          "available" => [%{"amount" => 1000, "currency" => "usd"}],
-          "pending" => [%{"amount" => 0, "currency" => "usd"}],
-          "livemode" => false
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "object" => "balance",
+            "available" => [%{"amount" => 1000, "currency" => "usd"}],
+            "pending" => [%{"amount" => 0, "currency" => "usd"}],
+            "livemode" => false
+          })
+        )
       end)
 
       assert :ok = Adapter.validate_key("sk_test_fake_key_12345")
 
       # Restore original config
-      if original_url, do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
+      if original_url,
+        do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
         else: Application.delete_env(:stripity_stripe, :api_base_url)
     end
 
@@ -350,18 +354,22 @@ defmodule Agentic.Integrations.Stripe.AdapterTest do
       Bypass.expect_once(bypass, "GET", "/v1/balance", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(401, Jason.encode!(%{
-          "error" => %{
-            "type" => "invalid_request_error",
-            "message" => "Invalid API Key provided: sk_test_****"
-          }
-        }))
+        |> Plug.Conn.resp(
+          401,
+          Jason.encode!(%{
+            "error" => %{
+              "type" => "invalid_request_error",
+              "message" => "Invalid API Key provided: sk_test_****"
+            }
+          })
+        )
       end)
 
       assert {:error, message} = Adapter.validate_key("sk_test_bad_key")
       assert message =~ "Invalid API Key"
 
-      if original_url, do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
+      if original_url,
+        do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
         else: Application.delete_env(:stripity_stripe, :api_base_url)
     end
   end
@@ -392,31 +400,37 @@ defmodule Agentic.Integrations.Stripe.AdapterTest do
       original_url = Application.get_env(:stripity_stripe, :api_base_url)
       Application.put_env(:stripity_stripe, :api_base_url, "http://localhost:#{bypass.port}")
 
-      credential = build_stripe_credential(%{
-        "test_secret_key" => "sk_test_bypass_key_123"
-      })
+      credential =
+        build_stripe_credential(%{
+          "test_secret_key" => "sk_test_bypass_key_123"
+        })
 
       Bypass.expect_once(bypass, "POST", "/v1/payment_links", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "id" => "plink_test_abc123",
-          "object" => "payment_link",
-          "url" => "https://buy.stripe.com/test_abc123",
-          "active" => true,
-          "livemode" => false
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "id" => "plink_test_abc123",
+            "object" => "payment_link",
+            "url" => "https://buy.stripe.com/test_abc123",
+            "active" => true,
+            "livemode" => false
+          })
+        )
       end)
 
-      assert {:ok, result} = Adapter.create_payment_link(credential, %{
-        line_items: [%{"name" => "Widget", "price" => 10.00, "quantity" => 1}],
-        mode: "test"
-      })
+      assert {:ok, result} =
+               Adapter.create_payment_link(credential, %{
+                 line_items: [%{"name" => "Widget", "price" => 10.00, "quantity" => 1}],
+                 mode: "test"
+               })
 
       assert result.url == "https://buy.stripe.com/test_abc123"
       assert result.id == "plink_test_abc123"
 
-      if original_url, do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
+      if original_url,
+        do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
         else: Application.delete_env(:stripity_stripe, :api_base_url)
     end
   end
@@ -434,36 +448,41 @@ defmodule Agentic.Integrations.Stripe.AdapterTest do
       original_url = Application.get_env(:stripity_stripe, :api_base_url)
       Application.put_env(:stripity_stripe, :api_base_url, "http://localhost:#{bypass.port}")
 
-      credential = build_stripe_credential(%{
-        "test_secret_key" => "sk_test_bypass_key_123"
-      })
+      credential =
+        build_stripe_credential(%{
+          "test_secret_key" => "sk_test_bypass_key_123"
+        })
 
       Bypass.expect_once(bypass, "GET", "/v1/checkout/sessions", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "object" => "list",
-          "data" => [
-            %{
-              "id" => "cs_test_session_1",
-              "object" => "checkout.session",
-              "payment_status" => "paid",
-              "amount_total" => 2999,
-              "currency" => "usd",
-              "status" => "complete",
-              "created" => 1700000000,
-              "customer_email" => "buyer@example.com"
-            }
-          ],
-          "has_more" => false,
-          "url" => "/v1/checkout/sessions"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "object" => "list",
+            "data" => [
+              %{
+                "id" => "cs_test_session_1",
+                "object" => "checkout.session",
+                "payment_status" => "paid",
+                "amount_total" => 2999,
+                "currency" => "usd",
+                "status" => "complete",
+                "created" => 1_700_000_000,
+                "customer_email" => "buyer@example.com"
+              }
+            ],
+            "has_more" => false,
+            "url" => "/v1/checkout/sessions"
+          })
+        )
       end)
 
-      assert {:ok, result} = Adapter.check_order_status(credential, %{
-        email: "buyer@example.com",
-        mode: "test"
-      })
+      assert {:ok, result} =
+               Adapter.check_order_status(credential, %{
+                 email: "buyer@example.com",
+                 mode: "test"
+               })
 
       assert result.email == "buyer@example.com"
       assert result.count == 1
@@ -472,7 +491,8 @@ defmodule Agentic.Integrations.Stripe.AdapterTest do
       assert order.payment_status == "paid"
       assert order.amount_total == 2999
 
-      if original_url, do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
+      if original_url,
+        do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
         else: Application.delete_env(:stripity_stripe, :api_base_url)
     end
 
@@ -481,31 +501,37 @@ defmodule Agentic.Integrations.Stripe.AdapterTest do
       original_url = Application.get_env(:stripity_stripe, :api_base_url)
       Application.put_env(:stripity_stripe, :api_base_url, "http://localhost:#{bypass.port}")
 
-      credential = build_stripe_credential(%{
-        "test_secret_key" => "sk_test_bypass_key_123"
-      })
+      credential =
+        build_stripe_credential(%{
+          "test_secret_key" => "sk_test_bypass_key_123"
+        })
 
       Bypass.expect_once(bypass, "GET", "/v1/checkout/sessions", fn conn ->
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
-        |> Plug.Conn.resp(200, Jason.encode!(%{
-          "object" => "list",
-          "data" => [],
-          "has_more" => false,
-          "url" => "/v1/checkout/sessions"
-        }))
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{
+            "object" => "list",
+            "data" => [],
+            "has_more" => false,
+            "url" => "/v1/checkout/sessions"
+          })
+        )
       end)
 
-      assert {:ok, result} = Adapter.check_order_status(credential, %{
-        email: "nobody@example.com",
-        mode: "test"
-      })
+      assert {:ok, result} =
+               Adapter.check_order_status(credential, %{
+                 email: "nobody@example.com",
+                 mode: "test"
+               })
 
       assert result.count == 0
       assert result.orders == []
       assert result.email == "nobody@example.com"
 
-      if original_url, do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
+      if original_url,
+        do: Application.put_env(:stripity_stripe, :api_base_url, original_url),
         else: Application.delete_env(:stripity_stripe, :api_base_url)
     end
   end

@@ -44,8 +44,19 @@ defmodule AgenticWeb.KnowledgeLive.UploadComponent do
           phx-drop-target={@uploads.documents.ref}
         >
           <div class="flex flex-col items-center gap-3">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-12 w-12 text-base-content/40"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+              />
             </svg>
             <div>
               <label for={@uploads.documents.ref} class="text-primary cursor-pointer hover:underline">
@@ -58,15 +69,18 @@ defmodule AgenticWeb.KnowledgeLive.UploadComponent do
           </div>
         </div>
       </form>
-
-      <!-- Upload entries with progress -->
+      
+    <!-- Upload entries with progress -->
       <div :if={@uploads.documents.entries != []} class="mt-4 space-y-3">
-        <div :for={entry <- @uploads.documents.entries} class="flex items-center gap-3 p-3 bg-base-200 rounded-lg">
+        <div
+          :for={entry <- @uploads.documents.entries}
+          class="flex items-center gap-3 p-3 bg-base-200 rounded-lg"
+        >
           <div class="flex-shrink-0">
-            <%= file_icon(entry.client_name) %>
+            {file_icon(entry.client_name)}
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-sm font-medium truncate"><%= entry.client_name %></p>
+            <p class="text-sm font-medium truncate">{entry.client_name}</p>
             <div class="w-full bg-base-300 rounded-full h-2 mt-1">
               <div
                 class="bg-primary h-2 rounded-full transition-all duration-300"
@@ -75,7 +89,7 @@ defmodule AgenticWeb.KnowledgeLive.UploadComponent do
               </div>
             </div>
             <p :if={entry.progress < 100} class="text-xs text-base-content/60 mt-1">
-              Uploading... <%= entry.progress %>%
+              Uploading... {entry.progress}%
             </p>
             <p :if={entry.progress == 100} class="text-xs text-success mt-1">
               Processing...
@@ -89,28 +103,59 @@ defmodule AgenticWeb.KnowledgeLive.UploadComponent do
             class="btn btn-ghost btn-xs btn-circle"
             aria-label="Cancel upload"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
       </div>
-
-      <!-- Upload errors -->
+      
+    <!-- Upload errors -->
       <div :for={err <- upload_errors(@uploads.documents)} class="mt-3 alert alert-error">
-        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="stroke-current shrink-0 h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
         </svg>
-        <span><%= error_to_string(err) %></span>
+        <span>{error_to_string(err)}</span>
       </div>
-
-      <!-- Entry-specific errors -->
+      
+    <!-- Entry-specific errors -->
       <div :for={entry <- @uploads.documents.entries} :if={entry.errors != []} class="mt-3">
         <div :for={err <- entry.errors} class="alert alert-error">
-          <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="stroke-current shrink-0 h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
-          <span><%= entry.client_name %>: <%= error_to_string(err) %></span>
+          <span>{entry.client_name}: {error_to_string(err)}</span>
         </div>
       </div>
     </div>
@@ -223,8 +268,19 @@ defmodule AgenticWeb.KnowledgeLive.UploadComponent do
         assigns = %{class: icon_class}
 
         ~H"""
-        <svg xmlns="http://www.w3.org/2000/svg" class={@class} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class={@class}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+          />
         </svg>
         """
 
@@ -232,8 +288,19 @@ defmodule AgenticWeb.KnowledgeLive.UploadComponent do
         assigns = %{class: icon_class}
 
         ~H"""
-        <svg xmlns="http://www.w3.org/2000/svg" class={@class} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class={@class}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          />
         </svg>
         """
     end

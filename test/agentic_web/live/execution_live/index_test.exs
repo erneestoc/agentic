@@ -22,7 +22,7 @@ defmodule AgenticWeb.ExecutionLive.IndexTest do
       {:ok, _view, html} = live(conn, ~p"/executions")
 
       assert html =~ "No executions yet"
-      assert html =~ "Trigger a workflow to see executions here"
+      assert html =~ "Trigger a workflow to see execution history here"
     end
 
     test "lists executions for the organization", %{conn: conn, org: org} do

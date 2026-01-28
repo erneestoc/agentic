@@ -15,7 +15,8 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
   @impl true
   def update(assigns, socket) do
     # First time mount or workflow changed - set up defaults
-    socket = socket
+    socket =
+      socket
       |> assign(:workflow, assigns.workflow)
       |> assign_new(:test_cases, fn -> Workflows.list_test_cases(assigns.workflow) end)
       |> assign_new(:selected_test_case, fn -> nil end)
@@ -28,18 +29,20 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
       |> assign_new(:new_test_name, fn -> "" end)
 
     # Handle results pushed from parent via send_update
-    socket = if Map.has_key?(assigns, :results) do
-      assign(socket, results: assigns.results, running: false, error: nil)
-    else
-      socket
-    end
+    socket =
+      if Map.has_key?(assigns, :results) do
+        assign(socket, results: assigns.results, running: false, error: nil)
+      else
+        socket
+      end
 
     # Handle errors pushed from parent via send_update
-    socket = if Map.has_key?(assigns, :error) do
-      assign(socket, error: assigns.error, running: false, results: nil)
-    else
-      socket
-    end
+    socket =
+      if Map.has_key?(assigns, :error) do
+        assign(socket, error: assigns.error, running: false, results: nil)
+      else
+        socket
+      end
 
     {:ok, socket}
   end
@@ -93,11 +96,12 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
     case Jason.decode(socket.assigns.test_input) do
       {:ok, input_data} ->
         case Workflows.create_test_case(socket.assigns.workflow, %{
-          name: name,
-          input_data: input_data
-        }) do
+               name: name,
+               input_data: input_data
+             }) do
           {:ok, test_case} ->
             test_cases = [test_case | socket.assigns.test_cases]
+
             {:noreply,
              socket
              |> assign(:test_cases, test_cases)
@@ -134,16 +138,21 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
         <%= if @test_cases != [] do %>
           <div>
             <label class="label"><span class="label-text">Saved Test Cases</span></label>
-            <select class="select select-bordered select-sm w-full" phx-change="load_test_case" phx-target={@myself} name="id">
+            <select
+              class="select select-bordered select-sm w-full"
+              phx-change="load_test_case"
+              phx-target={@myself}
+              name="id"
+            >
               <option value="">Select a test case...</option>
               <%= for tc <- @test_cases do %>
-                <option value={tc.id}><%= tc.name %></option>
+                <option value={tc.id}>{tc.name}</option>
               <% end %>
             </select>
           </div>
         <% end %>
-
-        <!-- Test Input -->
+        
+    <!-- Test Input -->
         <div>
           <label class="label"><span class="label-text">Test Input (JSON)</span></label>
           <textarea
@@ -155,8 +164,8 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
             phx-debounce="300"
           ><%= @test_input %></textarea>
         </div>
-
-        <!-- Dry Run Toggle -->
+        
+    <!-- Dry Run Toggle -->
         <div class="form-control">
           <label class="label cursor-pointer justify-start gap-3">
             <input
@@ -169,8 +178,8 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
             <span class="label-text">Dry Run (simulate external calls)</span>
           </label>
         </div>
-
-        <!-- Actions -->
+        
+    <!-- Actions -->
         <div class="flex gap-2">
           <button
             phx-click="run_test"
@@ -179,8 +188,7 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
             disabled={@running}
           >
             <%= if @running do %>
-              <span class="loading loading-spinner loading-sm"></span>
-              Running...
+              <span class="loading loading-spinner loading-sm"></span> Running...
             <% else %>
               <.icon name="hero-play" class="w-4 h-4" /> Run Test
             <% end %>
@@ -194,16 +202,16 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
             <.icon name="hero-bookmark" class="w-4 h-4" />
           </button>
         </div>
-
-        <!-- Error -->
+        
+    <!-- Error -->
         <%= if @error do %>
           <div class="alert alert-error">
             <.icon name="hero-exclamation-circle" class="w-5 h-5" />
-            <span><%= @error %></span>
+            <span>{@error}</span>
           </div>
         <% end %>
-
-        <!-- Results -->
+        
+    <!-- Results -->
         <%= if @results do %>
           <div class="divider">Results</div>
 
@@ -218,7 +226,7 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
                     <% else %>
                       <span class="badge badge-error badge-xs"></span>
                     <% end %>
-                    <span class="font-medium text-sm"><%= node_name %></span>
+                    <span class="font-medium text-sm">{node_name}</span>
                     <%= if output[:simulated] do %>
                       <span class="badge badge-warning badge-xs">simulated</span>
                     <% end %>
@@ -239,8 +247,8 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
           <% end %>
         <% end %>
       </div>
-
-      <!-- Save Modal -->
+      
+    <!-- Save Modal -->
       <%= if @show_save_modal do %>
         <div class="modal modal-open">
           <div class="modal-box">
@@ -256,7 +264,14 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponent do
                 />
               </div>
               <div class="modal-action">
-                <button type="button" class="btn btn-ghost" phx-click="hide_save_modal" phx-target={@myself}>Cancel</button>
+                <button
+                  type="button"
+                  class="btn btn-ghost"
+                  phx-click="hide_save_modal"
+                  phx-target={@myself}
+                >
+                  Cancel
+                </button>
                 <button type="submit" class="btn btn-primary">Save</button>
               </div>
             </form>

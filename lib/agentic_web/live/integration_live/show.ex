@@ -22,10 +22,10 @@ defmodule AgenticWeb.IntegrationLive.Show do
           <.link navigate={~p"/integrations"} class="btn btn-ghost btn-sm mb-2">
             <.icon name="hero-arrow-left" class="w-4 h-4" /> Back
           </.link>
-          <h1 class="text-3xl font-bold"><%= @integration.name %></h1>
+          <h1 class="text-3xl font-bold">{@integration.name}</h1>
         </div>
         <span class={"badge badge-lg #{status_badge_class(@integration.status)}"}>
-          <%= @integration.status %>
+          {@integration.status}
         </span>
       </div>
 
@@ -36,17 +36,17 @@ defmodule AgenticWeb.IntegrationLive.Show do
             <div class="space-y-4">
               <div>
                 <label class="text-sm font-medium text-gray-500">Type</label>
-                <p><%= @integration.type %></p>
+                <p>{@integration.type}</p>
               </div>
               <div>
                 <label class="text-sm font-medium text-gray-500">Webhook URL</label>
                 <code class="block bg-base-200 p-2 rounded text-sm">
-                  <%= webhook_url(@integration) %>
+                  {webhook_url(@integration)}
                 </code>
               </div>
               <div>
                 <label class="text-sm font-medium text-gray-500">Last Synced</label>
-                <p><%= format_datetime(@integration.last_synced_at) %></p>
+                <p>{format_datetime(@integration.last_synced_at)}</p>
               </div>
             </div>
           </div>

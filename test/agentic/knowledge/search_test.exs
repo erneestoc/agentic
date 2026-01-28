@@ -16,7 +16,8 @@ defmodule Agentic.Knowledge.SearchTest do
   end
 
   defp insert_source_with_chunks(org, opts) do
-    source = insert(:knowledge_source, organization: org, name: Keyword.get(opts, :name, "Test KB"))
+    source =
+      insert(:knowledge_source, organization: org, name: Keyword.get(opts, :name, "Test KB"))
 
     chunks = Keyword.get(opts, :chunks, [])
 
@@ -49,9 +50,12 @@ defmodule Agentic.Knowledge.SearchTest do
         insert_source_with_chunks(org,
           name: "Machine Learning Guide",
           chunks: [
-            {"Machine learning is a subset of artificial intelligence that focuses on building systems that learn from data.", v1, 0},
-            {"Deep learning uses neural networks with many layers to model complex patterns in data.", v2, 1},
-            {"The weather forecast for tomorrow predicts sunny skies with a high of 72 degrees.", v3, 2}
+            {"Machine learning is a subset of artificial intelligence that focuses on building systems that learn from data.",
+             v1, 0},
+            {"Deep learning uses neural networks with many layers to model complex patterns in data.",
+             v2, 1},
+            {"The weather forecast for tomorrow predicts sunny skies with a high of 72 degrees.",
+             v3, 2}
           ]
         )
 
@@ -217,7 +221,9 @@ defmodule Agentic.Knowledge.SearchTest do
                  embeddings_module: Agentic.Embeddings.MockProvider
                )
 
-      expected_keys = ~w(chunk_id content chunk_index knowledge_source_id semantic_rank keyword_rank rrf_score source_name)
+      expected_keys =
+        ~w(chunk_id content chunk_index knowledge_source_id semantic_rank keyword_rank rrf_score source_name)
+
       Enum.each(expected_keys, fn key ->
         assert Map.has_key?(result, key), "Expected result to have key #{inspect(key)}"
       end)

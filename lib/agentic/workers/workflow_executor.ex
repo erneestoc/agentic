@@ -77,7 +77,13 @@ defmodule Agentic.Workers.WorkflowExecutor do
     {final_context, _merge_state} =
       Enum.reduce(start_nodes, {initial_context, merge_state}, fn node, {context, mstate} ->
         execute_node_and_successors_with_merge(
-          execution, node, adjacency, incoming, workflow, context, mstate
+          execution,
+          node,
+          adjacency,
+          incoming,
+          workflow,
+          context,
+          mstate
         )
       end)
 
@@ -96,6 +102,7 @@ defmodule Agentic.Workers.WorkflowExecutor do
     |> Enum.filter(fn node -> node.type == "merge" end)
     |> Enum.reduce(%{}, fn node, acc ->
       incoming_count = length(Map.get(incoming, node.id, []))
+
       Map.put(acc, node.id, %{
         expected: incoming_count,
         received: MapSet.new(),
@@ -111,7 +118,15 @@ defmodule Agentic.Workers.WorkflowExecutor do
   end
 
   # Merge-aware node execution - tracks merge synchronization state
-  defp execute_node_and_successors_with_merge(execution, node, adjacency, incoming, workflow, context, merge_state) do
+  defp execute_node_and_successors_with_merge(
+         execution,
+         node,
+         adjacency,
+         incoming,
+         workflow,
+         context,
+         merge_state
+       ) do
     # Create and execute node
     {:ok, node_execution} = Executions.create_node_execution(execution, node.id, context)
     {:ok, node_execution} = Executions.start_node_execution(node_execution)
@@ -119,7 +134,17 @@ defmodule Agentic.Workers.WorkflowExecutor do
     case execute_node(node, context) do
       {:ok, %{__loop__: true} = loop_output} ->
         # Handle loop iteration (loops don't interact with merge state for now)
-        result_context = handle_loop_iteration(execution, node, node_execution, adjacency, workflow, context, loop_output)
+        result_context =
+          handle_loop_iteration(
+            execution,
+            node,
+            node_execution,
+            adjacency,
+            workflow,
+            context,
+            loop_output
+          )
+
         {result_context, merge_state}
 
       {:ok, output} ->
@@ -135,13 +160,26 @@ defmodule Agentic.Workers.WorkflowExecutor do
           if successor_node.type == "merge" do
             # Don't execute merge yet - register this branch's arrival
             handle_merge_arrival(
-              execution, successor_node, node.id, output,
-              adjacency, incoming, workflow, ctx, mstate
+              execution,
+              successor_node,
+              node.id,
+              output,
+              adjacency,
+              incoming,
+              workflow,
+              ctx,
+              mstate
             )
           else
             # Normal node execution
             execute_node_and_successors_with_merge(
-              execution, successor_node, adjacency, incoming, workflow, ctx, mstate
+              execution,
+              successor_node,
+              adjacency,
+              incoming,
+              workflow,
+              ctx,
+              mstate
             )
           end
         end)
@@ -156,14 +194,25 @@ defmodule Agentic.Workers.WorkflowExecutor do
     end
   end
 
-  defp handle_merge_arrival(execution, merge_node, source_node_id, branch_output, adjacency, incoming, workflow, context, merge_state) do
+  defp handle_merge_arrival(
+         execution,
+         merge_node,
+         source_node_id,
+         branch_output,
+         adjacency,
+         incoming,
+         workflow,
+         context,
+         merge_state
+       ) do
     node_id = merge_node.id
     state = Map.get(merge_state, node_id)
 
     # Register this branch's arrival
-    new_state = %{state |
-      received: MapSet.put(state.received, source_node_id),
-      outputs: state.outputs ++ [{source_node_id, branch_output}]
+    new_state = %{
+      state
+      | received: MapSet.put(state.received, source_node_id),
+        outputs: state.outputs ++ [{source_node_id, branch_output}]
     }
 
     new_merge_state = Map.put(merge_state, node_id, new_state)
@@ -171,9 +220,12 @@ defmodule Agentic.Workers.WorkflowExecutor do
     # Check if all EXECUTED branches have arrived
     # Compare against incoming edges where the source node exists in context (was executed)
     edges = Map.get(incoming, node_id, [])
-    executed_branches = Enum.filter(edges, fn edge ->
-      Map.has_key?(context, edge.source_node_id)
-    end)
+
+    executed_branches =
+      Enum.filter(edges, fn edge ->
+        Map.has_key?(context, edge.source_node_id)
+      end)
+
     expected_count = max(length(executed_branches), 1)
 
     if MapSet.size(new_state.received) >= expected_count do
@@ -184,7 +236,13 @@ defmodule Agentic.Workers.WorkflowExecutor do
 
       # Execute merge node and continue
       execute_node_and_successors_with_merge(
-        execution, merge_node, adjacency, incoming, workflow, merge_context, new_merge_state
+        execution,
+        merge_node,
+        adjacency,
+        incoming,
+        workflow,
+        merge_context,
+        new_merge_state
       )
     else
       # Still waiting for other branches
@@ -212,7 +270,15 @@ defmodule Agentic.Workers.WorkflowExecutor do
     case execute_node(node, context) do
       {:ok, %{__loop__: true} = loop_output} ->
         # Handle loop iteration
-        handle_loop_iteration(execution, node, node_execution, adjacency, workflow, context, loop_output)
+        handle_loop_iteration(
+          execution,
+          node,
+          node_execution,
+          adjacency,
+          workflow,
+          context,
+          loop_output
+        )
 
       {:ok, output} ->
         {:ok, _} = Executions.complete_node_execution(node_execution, output)
@@ -296,13 +362,22 @@ defmodule Agentic.Workers.WorkflowExecutor do
       end
     end)
   rescue
-    ArgumentError -> nil  # String.to_existing_atom fails if atom doesn't exist
+    # String.to_existing_atom fails if atom doesn't exist
+    ArgumentError -> nil
   end
 
   defp get_nested_value(_, _), do: nil
 
   # Loop iteration handling
-  defp handle_loop_iteration(execution, node, node_execution, adjacency, workflow, context, loop_output) do
+  defp handle_loop_iteration(
+         execution,
+         node,
+         node_execution,
+         adjacency,
+         workflow,
+         context,
+         loop_output
+       ) do
     items = loop_output.items
     item_var = loop_output.item_variable
     index_var = loop_output.index_variable
@@ -315,7 +390,8 @@ defmodule Agentic.Workers.WorkflowExecutor do
     result =
       items
       |> Enum.with_index()
-      |> Enum.reduce_while({:ok, [], context}, fn {item, index}, {:ok, acc_results, acc_context} ->
+      |> Enum.reduce_while({:ok, [], context}, fn {item, index},
+                                                  {:ok, acc_results, acc_context} ->
         # Inject magic variables into iteration context
         iter_context =
           acc_context
@@ -323,7 +399,13 @@ defmodule Agentic.Workers.WorkflowExecutor do
           |> inject_loop_variable(index_var, index)
 
         # Execute all successors for this iteration
-        case execute_iteration_successors(execution, successors, adjacency, workflow, iter_context) do
+        case execute_iteration_successors(
+               execution,
+               successors,
+               adjacency,
+               workflow,
+               iter_context
+             ) do
           {:ok, iteration_output, new_context} ->
             {:cont, {:ok, [iteration_output | acc_results], new_context}}
 

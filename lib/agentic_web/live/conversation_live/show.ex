@@ -35,12 +35,11 @@ defmodule AgenticWeb.ConversationLive.Show do
           </.link>
           <h1 class="text-3xl font-bold">Conversation</h1>
           <p class="text-gray-500">
-            <%= @conversation.channel %> •
-            <%= @conversation.external_id || "No external ID" %>
+            {@conversation.channel} • {@conversation.external_id || "No external ID"}
           </p>
         </div>
         <span class={"badge #{status_badge_class(@conversation.status)}"}>
-          <%= @conversation.status %>
+          {@conversation.status}
         </span>
       </div>
 
@@ -51,13 +50,13 @@ defmodule AgenticWeb.ConversationLive.Show do
             <%= for message <- @messages do %>
               <div class={"chat #{if message.role == "user", do: "chat-end", else: "chat-start"}"}>
                 <div class="chat-header">
-                  <%= String.capitalize(message.role) %>
+                  {String.capitalize(message.role)}
                 </div>
                 <div class={"chat-bubble #{role_bubble_class(message.role)}"}>
-                  <%= message.content || "[No content]" %>
+                  {message.content || "[No content]"}
                 </div>
                 <div class="chat-footer opacity-50 text-xs">
-                  <%= format_datetime(message.inserted_at) %>
+                  {format_datetime(message.inserted_at)}
                 </div>
               </div>
             <% end %>

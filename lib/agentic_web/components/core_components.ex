@@ -473,7 +473,7 @@ defmodule AgenticWeb.CoreComponents do
       phx-remove={hide_modal(@id)}
       data-cancel={JS.exec(@on_cancel, "phx-remove")}
     >
-      <div class="modal-box">
+      <div class="modal-box modal-box-animated">
         <form method="dialog">
           <button
             phx-click={JS.exec("data-cancel", to: "##{@id}")}

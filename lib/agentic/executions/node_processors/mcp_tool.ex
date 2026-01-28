@@ -30,12 +30,13 @@ defmodule Agentic.Executions.NodeProcessors.MCPTool do
       # Execute tool call
       case MCP.call_tool(server, tool_name, arguments, timeout: timeout) do
         {:ok, result} ->
-          {:ok, %{
-            result: result.content,
-            raw: result.raw,
-            tool: tool_name,
-            server: server.name
-          }}
+          {:ok,
+           %{
+             result: result.content,
+             raw: result.raw,
+             tool: tool_name,
+             server: server.name
+           }}
 
         {:error, reason} ->
           handle_error(reason, on_error, tool_name)
@@ -104,11 +105,13 @@ defmodule Agentic.Executions.NodeProcessors.MCPTool do
 
   defp handle_error(reason, "continue", tool_name) do
     Logger.warning("MCP tool #{tool_name} failed (continuing): #{inspect(reason)}")
-    {:ok, %{
-      error: format_error(reason),
-      tool: tool_name,
-      skipped: true
-    }}
+
+    {:ok,
+     %{
+       error: format_error(reason),
+       tool: tool_name,
+       skipped: true
+     }}
   end
 
   defp handle_error(reason, _fail, tool_name) do

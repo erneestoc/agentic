@@ -4,6 +4,7 @@ defmodule Agentic.IntegrationsTest do
   import Agentic.Factory
 
   alias Agentic.Integrations
+
   setup do
     org = insert(:organization)
     %{org: org}
@@ -99,7 +100,11 @@ defmodule Agentic.IntegrationsTest do
 
   describe "create_integration/2" do
     test "creates integration with valid attrs", %{org: org} do
-      attrs = %{type: "http", name: "New HTTP Integration", config: %{"url" => "https://example.com"}}
+      attrs = %{
+        type: "http",
+        name: "New HTTP Integration",
+        config: %{"url" => "https://example.com"}
+      }
 
       assert {:ok, integration} = Integrations.create_integration(org, attrs)
 
@@ -117,13 +122,15 @@ defmodule Agentic.IntegrationsTest do
     end
 
     test "returns error with invalid type", %{org: org} do
-      assert {:error, changeset} = Integrations.create_integration(org, %{type: "invalid", name: "Bad"})
+      assert {:error, changeset} =
+               Integrations.create_integration(org, %{type: "invalid", name: "Bad"})
 
       assert %{type: ["is invalid"]} = errors_on(changeset)
     end
 
     test "auto-generates webhook token", %{org: org} do
-      {:ok, integration} = Integrations.create_integration(org, %{type: "http", name: "Webhook Test"})
+      {:ok, integration} =
+        Integrations.create_integration(org, %{type: "http", name: "Webhook Test"})
 
       assert is_binary(integration.webhook_token)
       assert String.length(integration.webhook_token) > 10
@@ -142,9 +149,10 @@ defmodule Agentic.IntegrationsTest do
     test "updates integration config", %{org: org} do
       integration = create_integration(org)
 
-      assert {:ok, updated} = Integrations.update_integration(integration, %{
-        config: %{"url" => "https://new.example.com"}
-      })
+      assert {:ok, updated} =
+               Integrations.update_integration(integration, %{
+                 config: %{"url" => "https://new.example.com"}
+               })
 
       assert updated.config == %{"url" => "https://new.example.com"}
     end
@@ -253,8 +261,11 @@ defmodule Agentic.IntegrationsTest do
     end
 
     test "list_email_inboxes/1 returns inboxes for integration", %{integration: integration} do
-      {:ok, _inbox} = Integrations.create_email_inbox(integration, %{email_address: "a@example.com"})
-      {:ok, _inbox2} = Integrations.create_email_inbox(integration, %{email_address: "b@example.com"})
+      {:ok, _inbox} =
+        Integrations.create_email_inbox(integration, %{email_address: "a@example.com"})
+
+      {:ok, _inbox2} =
+        Integrations.create_email_inbox(integration, %{email_address: "b@example.com"})
 
       result = Integrations.list_email_inboxes(integration)
 
@@ -262,7 +273,8 @@ defmodule Agentic.IntegrationsTest do
     end
 
     test "get_email_inbox!/1 returns inbox by id", %{integration: integration} do
-      {:ok, inbox} = Integrations.create_email_inbox(integration, %{email_address: "get@example.com"})
+      {:ok, inbox} =
+        Integrations.create_email_inbox(integration, %{email_address: "get@example.com"})
 
       result = Integrations.get_email_inbox!(inbox.id)
 
@@ -270,7 +282,8 @@ defmodule Agentic.IntegrationsTest do
     end
 
     test "get_email_inbox_by_address/1 returns inbox by email", %{integration: integration} do
-      {:ok, inbox} = Integrations.create_email_inbox(integration, %{email_address: "find@example.com"})
+      {:ok, inbox} =
+        Integrations.create_email_inbox(integration, %{email_address: "find@example.com"})
 
       result = Integrations.get_email_inbox_by_address("find@example.com")
 
@@ -282,7 +295,8 @@ defmodule Agentic.IntegrationsTest do
     end
 
     test "update_email_inbox/2 updates inbox", %{integration: integration} do
-      {:ok, inbox} = Integrations.create_email_inbox(integration, %{email_address: "update@example.com"})
+      {:ok, inbox} =
+        Integrations.create_email_inbox(integration, %{email_address: "update@example.com"})
 
       assert {:ok, updated} = Integrations.update_email_inbox(inbox, %{imap_host: "new.imap.com"})
 
@@ -290,7 +304,8 @@ defmodule Agentic.IntegrationsTest do
     end
 
     test "update_email_inbox_password/2 updates password", %{integration: integration} do
-      {:ok, inbox} = Integrations.create_email_inbox(integration, %{email_address: "pwd@example.com"})
+      {:ok, inbox} =
+        Integrations.create_email_inbox(integration, %{email_address: "pwd@example.com"})
 
       assert {:ok, updated} = Integrations.update_email_inbox_password(inbox, "new-password")
 
@@ -298,7 +313,8 @@ defmodule Agentic.IntegrationsTest do
     end
 
     test "update_last_uid/2 updates last processed UID", %{integration: integration} do
-      {:ok, inbox} = Integrations.create_email_inbox(integration, %{email_address: "uid@example.com"})
+      {:ok, inbox} =
+        Integrations.create_email_inbox(integration, %{email_address: "uid@example.com"})
 
       assert {:ok, updated} = Integrations.update_last_uid(inbox, 42)
 
@@ -306,10 +322,11 @@ defmodule Agentic.IntegrationsTest do
     end
 
     test "enable_polling/1 and disable_polling/1", %{integration: integration} do
-      {:ok, inbox} = Integrations.create_email_inbox(integration, %{
-        email_address: "poll@example.com",
-        polling_enabled: false
-      })
+      {:ok, inbox} =
+        Integrations.create_email_inbox(integration, %{
+          email_address: "poll@example.com",
+          polling_enabled: false
+        })
 
       assert {:ok, enabled} = Integrations.enable_polling(inbox)
       assert enabled.polling_enabled == true
@@ -319,7 +336,8 @@ defmodule Agentic.IntegrationsTest do
     end
 
     test "delete_email_inbox/1 deletes inbox", %{integration: integration} do
-      {:ok, inbox} = Integrations.create_email_inbox(integration, %{email_address: "del@example.com"})
+      {:ok, inbox} =
+        Integrations.create_email_inbox(integration, %{email_address: "del@example.com"})
 
       assert {:ok, _deleted} = Integrations.delete_email_inbox(inbox)
 
@@ -329,7 +347,8 @@ defmodule Agentic.IntegrationsTest do
     end
 
     test "change_email_inbox/2 returns changeset", %{integration: integration} do
-      {:ok, inbox} = Integrations.create_email_inbox(integration, %{email_address: "cs@example.com"})
+      {:ok, inbox} =
+        Integrations.create_email_inbox(integration, %{email_address: "cs@example.com"})
 
       assert %Ecto.Changeset{} = Integrations.change_email_inbox(inbox)
     end
@@ -339,11 +358,12 @@ defmodule Agentic.IntegrationsTest do
 
   describe "get_whatsapp_config/1" do
     test "returns integration config when no credential", %{org: org} do
-      integration = create_integration(org, %{
-        type: "whatsapp",
-        name: "WhatsApp",
-        config: %{"phone_id" => "123", "token" => "abc"}
-      })
+      integration =
+        create_integration(org, %{
+          type: "whatsapp",
+          name: "WhatsApp",
+          config: %{"phone_id" => "123", "token" => "abc"}
+        })
 
       result = Integrations.get_whatsapp_config(integration)
 
@@ -359,12 +379,13 @@ defmodule Agentic.IntegrationsTest do
     test "returns credential config when credential exists", %{org: org} do
       credential = insert(:credential, organization: org, provider: "whatsapp")
 
-      {:ok, integration} = Integrations.create_integration(org, %{
-        type: "whatsapp",
-        name: "WhatsApp With Cred",
-        config: %{"fallback" => "true"},
-        credential_id: credential.id
-      })
+      {:ok, integration} =
+        Integrations.create_integration(org, %{
+          type: "whatsapp",
+          name: "WhatsApp With Cred",
+          config: %{"fallback" => "true"},
+          credential_id: credential.id
+        })
 
       result = Integrations.get_whatsapp_config(integration)
 
@@ -376,11 +397,12 @@ defmodule Agentic.IntegrationsTest do
 
   describe "get_sms_config/1" do
     test "returns integration config when no credential", %{org: org} do
-      integration = create_integration(org, %{
-        type: "sms",
-        name: "SMS",
-        config: %{"account_sid" => "AC123"}
-      })
+      integration =
+        create_integration(org, %{
+          type: "sms",
+          name: "SMS",
+          config: %{"account_sid" => "AC123"}
+        })
 
       result = Integrations.get_sms_config(integration)
 
@@ -396,11 +418,12 @@ defmodule Agentic.IntegrationsTest do
 
   describe "get_slack_config/1" do
     test "returns integration config when no credential", %{org: org} do
-      integration = create_integration(org, %{
-        type: "slack",
-        name: "Slack",
-        config: %{"bot_token" => "xoxb-123"}
-      })
+      integration =
+        create_integration(org, %{
+          type: "slack",
+          name: "Slack",
+          config: %{"bot_token" => "xoxb-123"}
+        })
 
       result = Integrations.get_slack_config(integration)
 
@@ -416,11 +439,12 @@ defmodule Agentic.IntegrationsTest do
 
   describe "get_slack_integration_by_team/1" do
     test "finds slack integration by team_id", %{org: org} do
-      integration = create_integration(org, %{
-        type: "slack",
-        name: "Slack Team",
-        config: %{"team_id" => "T12345"}
-      })
+      integration =
+        create_integration(org, %{
+          type: "slack",
+          name: "Slack Team",
+          config: %{"team_id" => "T12345"}
+        })
 
       result = Integrations.get_slack_integration_by_team("T12345")
 

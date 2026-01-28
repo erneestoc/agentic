@@ -18,7 +18,9 @@ defmodule Agentic.WorkflowsFixtures do
 
     trigger = insert(:trigger_node, workflow: workflow, position_x: 100.0, position_y: 100.0)
     ai_prompt = insert(:ai_prompt_node, workflow: workflow, position_x: 300.0, position_y: 100.0)
-    http_request = insert(:http_request_node, workflow: workflow, position_x: 500.0, position_y: 100.0)
+
+    http_request =
+      insert(:http_request_node, workflow: workflow, position_x: 500.0, position_y: 100.0)
 
     insert(:edge, workflow: workflow, source_node: trigger, target_node: ai_prompt)
     insert(:edge, workflow: workflow, source_node: ai_prompt, target_node: http_request)

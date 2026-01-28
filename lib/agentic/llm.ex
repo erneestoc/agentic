@@ -71,7 +71,8 @@ defmodule Agentic.LLM do
     }
   end
 
-  defp build_config(%Agent{credential_id: credential_id} = agent) when not is_nil(credential_id) do
+  defp build_config(%Agent{credential_id: credential_id} = agent)
+       when not is_nil(credential_id) do
     # Credential not preloaded, fetch it
     credential = Credentials.get_credential!(credential_id)
 

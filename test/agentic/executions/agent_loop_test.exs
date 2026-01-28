@@ -19,11 +19,12 @@ defmodule Agentic.Executions.AgentLoopTest do
     test "returns result when LLM produces final response (no tool calls)", %{agent: agent} do
       # Mock LLM response with no tool calls (final response)
       expect(Agentic.LLM.MockAdapter, :chat, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: "The answer is 42.",
-          tool_calls: [],
-          usage: %{prompt_tokens: 10, completion_tokens: 20, total_tokens: 30}
-        }}
+        {:ok,
+         %{
+           content: "The answer is 42.",
+           tool_calls: [],
+           usage: %{prompt_tokens: 10, completion_tokens: 20, total_tokens: 30}
+         }}
       end)
 
       messages = [%{role: "user", content: "What is the answer?"}]
@@ -39,19 +40,21 @@ defmodule Agentic.Executions.AgentLoopTest do
     test "stops at max iterations limit", %{agent: agent} do
       # Mock LLM to always return tool calls (never complete)
       expect(Agentic.LLM.MockAdapter, :chat, 3, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: nil,
-          tool_calls: [%{id: "call_1", function: %{name: "dummy", arguments: "{}"}}],
-          usage: %{prompt_tokens: 10, completion_tokens: 20, total_tokens: 30}
-        }}
+        {:ok,
+         %{
+           content: nil,
+           tool_calls: [%{id: "call_1", function: %{name: "dummy", arguments: "{}"}}],
+           usage: %{prompt_tokens: 10, completion_tokens: 20, total_tokens: 30}
+         }}
       end)
 
       messages = [%{role: "user", content: "Do something"}]
 
-      assert {:ok, result} = AgentLoop.run(agent, messages,
-        adapter: Agentic.LLM.MockAdapter,
-        max_iterations: 3
-      )
+      assert {:ok, result} =
+               AgentLoop.run(agent, messages,
+                 adapter: Agentic.LLM.MockAdapter,
+                 max_iterations: 3
+               )
 
       assert result.stop_reason == :max_iterations
       assert result.iterations == 3
@@ -61,21 +64,23 @@ defmodule Agentic.Executions.AgentLoopTest do
     test "stops when cost cap is exceeded", %{agent: agent} do
       # Mock LLM to return high token usage
       expect(Agentic.LLM.MockAdapter, :chat, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: nil,
-          tool_calls: [%{id: "call_1", function: %{name: "dummy", arguments: "{}"}}],
-          usage: %{prompt_tokens: 500, completion_tokens: 500, total_tokens: 1000}
-        }}
+        {:ok,
+         %{
+           content: nil,
+           tool_calls: [%{id: "call_1", function: %{name: "dummy", arguments: "{}"}}],
+           usage: %{prompt_tokens: 500, completion_tokens: 500, total_tokens: 1000}
+         }}
       end)
 
       messages = [%{role: "user", content: "Do something expensive"}]
 
       # Cost cap of 1000 tokens, 90% threshold = 900, first call uses 1000
       # After first iteration, tracker has 1000 tokens which exceeds 900 (90% of 1000)
-      assert {:ok, result} = AgentLoop.run(agent, messages,
-        adapter: Agentic.LLM.MockAdapter,
-        cost_cap_tokens: 1000
-      )
+      assert {:ok, result} =
+               AgentLoop.run(agent, messages,
+                 adapter: Agentic.LLM.MockAdapter,
+                 cost_cap_tokens: 1000
+               )
 
       assert result.stop_reason == :cost_cap
       assert result.iterations == 1
@@ -96,11 +101,12 @@ defmodule Agentic.Executions.AgentLoopTest do
 
     test "result structure contains all expected fields", %{agent: agent} do
       expect(Agentic.LLM.MockAdapter, :chat, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: "Final answer",
-          tool_calls: [],
-          usage: %{prompt_tokens: 15, completion_tokens: 25, total_tokens: 40}
-        }}
+        {:ok,
+         %{
+           content: "Final answer",
+           tool_calls: [],
+           usage: %{prompt_tokens: 15, completion_tokens: 25, total_tokens: 40}
+         }}
       end)
 
       messages = [%{role: "user", content: "Test"}]
@@ -132,11 +138,12 @@ defmodule Agentic.Executions.AgentLoopTest do
         assert system_msg.role == "system"
         assert system_msg.content == "You are a helpful assistant."
 
-        {:ok, %{
-          content: "Hello!",
-          tool_calls: [],
-          usage: %{prompt_tokens: 10, completion_tokens: 10, total_tokens: 20}
-        }}
+        {:ok,
+         %{
+           content: "Hello!",
+           tool_calls: [],
+           usage: %{prompt_tokens: 10, completion_tokens: 10, total_tokens: 20}
+         }}
       end)
 
       messages = [%{role: "user", content: "Hi"}]
@@ -146,52 +153,58 @@ defmodule Agentic.Executions.AgentLoopTest do
     test "no cost cap when cost_cap_tokens is nil", %{agent: agent} do
       # Mock to return 5 iterations before completing
       expect(Agentic.LLM.MockAdapter, :chat, 5, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: nil,
-          tool_calls: [%{id: "call_1", function: %{name: "dummy", arguments: "{}"}}],
-          usage: %{prompt_tokens: 1000, completion_tokens: 1000, total_tokens: 2000}
-        }}
+        {:ok,
+         %{
+           content: nil,
+           tool_calls: [%{id: "call_1", function: %{name: "dummy", arguments: "{}"}}],
+           usage: %{prompt_tokens: 1000, completion_tokens: 1000, total_tokens: 2000}
+         }}
       end)
 
       # Final call with no tool calls
       expect(Agentic.LLM.MockAdapter, :chat, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: "Done after many tokens",
-          tool_calls: [],
-          usage: %{prompt_tokens: 100, completion_tokens: 100, total_tokens: 200}
-        }}
+        {:ok,
+         %{
+           content: "Done after many tokens",
+           tool_calls: [],
+           usage: %{prompt_tokens: 100, completion_tokens: 100, total_tokens: 200}
+         }}
       end)
 
       messages = [%{role: "user", content: "Test"}]
 
       # No cost cap, but max iterations of 6
-      {:ok, result} = AgentLoop.run(agent, messages,
-        adapter: Agentic.LLM.MockAdapter,
-        max_iterations: 10,
-        cost_cap_tokens: nil
-      )
+      {:ok, result} =
+        AgentLoop.run(agent, messages,
+          adapter: Agentic.LLM.MockAdapter,
+          max_iterations: 10,
+          cost_cap_tokens: nil
+        )
 
       assert result.stop_reason == :complete
       assert result.iterations == 6
-      assert result.token_usage.total_tokens == 10200  # 5*2000 + 200
+      # 5*2000 + 200
+      assert result.token_usage.total_tokens == 10200
     end
 
     test "iteration limit check happens before LLM call", %{agent: agent} do
       # With max_iterations: 2, we should see exactly 2 LLM calls
       expect(Agentic.LLM.MockAdapter, :chat, 2, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: nil,
-          tool_calls: [%{id: "call_1", function: %{name: "dummy", arguments: "{}"}}],
-          usage: %{prompt_tokens: 10, completion_tokens: 10, total_tokens: 20}
-        }}
+        {:ok,
+         %{
+           content: nil,
+           tool_calls: [%{id: "call_1", function: %{name: "dummy", arguments: "{}"}}],
+           usage: %{prompt_tokens: 10, completion_tokens: 10, total_tokens: 20}
+         }}
       end)
 
       messages = [%{role: "user", content: "Test"}]
 
-      {:ok, result} = AgentLoop.run(agent, messages,
-        adapter: Agentic.LLM.MockAdapter,
-        max_iterations: 2
-      )
+      {:ok, result} =
+        AgentLoop.run(agent, messages,
+          adapter: Agentic.LLM.MockAdapter,
+          max_iterations: 2
+        )
 
       assert result.stop_reason == :max_iterations
       assert result.iterations == 2
@@ -200,20 +213,22 @@ defmodule Agentic.Executions.AgentLoopTest do
     test "cost cap check happens before LLM call", %{agent: agent} do
       # First call uses 900 tokens (at 90% threshold of 1000)
       expect(Agentic.LLM.MockAdapter, :chat, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: nil,
-          tool_calls: [%{id: "call_1", function: %{name: "dummy", arguments: "{}"}}],
-          usage: %{prompt_tokens: 450, completion_tokens: 450, total_tokens: 900}
-        }}
+        {:ok,
+         %{
+           content: nil,
+           tool_calls: [%{id: "call_1", function: %{name: "dummy", arguments: "{}"}}],
+           usage: %{prompt_tokens: 450, completion_tokens: 450, total_tokens: 900}
+         }}
       end)
 
       messages = [%{role: "user", content: "Test"}]
 
       # After first call with 900 tokens, we're at 90% of 1000 cap
-      {:ok, result} = AgentLoop.run(agent, messages,
-        adapter: Agentic.LLM.MockAdapter,
-        cost_cap_tokens: 1000
-      )
+      {:ok, result} =
+        AgentLoop.run(agent, messages,
+          adapter: Agentic.LLM.MockAdapter,
+          cost_cap_tokens: 1000
+        )
 
       assert result.stop_reason == :cost_cap
       assert result.iterations == 1
@@ -223,11 +238,12 @@ defmodule Agentic.Executions.AgentLoopTest do
   describe "run_with_config/3" do
     test "creates agent from config and runs loop" do
       expect(Agentic.LLM.MockAdapter, :chat, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: "Response from config-based agent",
-          tool_calls: [],
-          usage: %{prompt_tokens: 10, completion_tokens: 20, total_tokens: 30}
-        }}
+        {:ok,
+         %{
+           content: "Response from config-based agent",
+           tool_calls: [],
+           usage: %{prompt_tokens: 10, completion_tokens: 20, total_tokens: 30}
+         }}
       end)
 
       config = %{
@@ -239,7 +255,9 @@ defmodule Agentic.Executions.AgentLoopTest do
 
       messages = [%{role: "user", content: "Hello"}]
 
-      assert {:ok, result} = AgentLoop.run_with_config(config, messages, adapter: Agentic.LLM.MockAdapter)
+      assert {:ok, result} =
+               AgentLoop.run_with_config(config, messages, adapter: Agentic.LLM.MockAdapter)
+
       assert result.response == "Response from config-based agent"
       assert result.stop_reason == :complete
     end

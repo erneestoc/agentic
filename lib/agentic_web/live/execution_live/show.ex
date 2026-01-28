@@ -32,10 +32,10 @@ defmodule AgenticWeb.ExecutionLive.Show do
             <.icon name="hero-arrow-left" class="w-4 h-4" /> Back
           </.link>
           <h1 class="text-3xl font-bold">Execution Details</h1>
-          <p class="text-gray-500 font-mono text-sm"><%= @execution.id %></p>
+          <p class="text-gray-500 font-mono text-sm">{@execution.id}</p>
         </div>
         <span class={"badge badge-lg #{status_badge_class(@execution.status)}"}>
-          <%= @execution.status %>
+          {@execution.status}
         </span>
       </div>
 
@@ -46,19 +46,19 @@ defmodule AgenticWeb.ExecutionLive.Show do
             <div class="space-y-4">
               <div>
                 <label class="text-sm font-medium text-gray-500">Workflow</label>
-                <p><%= @execution.workflow && @execution.workflow.name || "Unknown" %></p>
+                <p>{(@execution.workflow && @execution.workflow.name) || "Unknown"}</p>
               </div>
               <div>
                 <label class="text-sm font-medium text-gray-500">Trigger</label>
-                <p><%= @execution.trigger && @execution.trigger.type || "Manual" %></p>
+                <p>{(@execution.trigger && @execution.trigger.type) || "Manual"}</p>
               </div>
               <div>
                 <label class="text-sm font-medium text-gray-500">Started</label>
-                <p><%= format_datetime(@execution.started_at) %></p>
+                <p>{format_datetime(@execution.started_at)}</p>
               </div>
               <div>
                 <label class="text-sm font-medium text-gray-500">Completed</label>
-                <p><%= format_datetime(@execution.completed_at) %></p>
+                <p>{format_datetime(@execution.completed_at)}</p>
               </div>
               <%= if @execution.error do %>
                 <div>
@@ -93,14 +93,14 @@ defmodule AgenticWeb.ExecutionLive.Show do
                 <tbody>
                   <%= for node_exec <- @execution.node_executions do %>
                     <tr>
-                      <td><%= node_exec.node && node_exec.node.name || "Unknown" %></td>
+                      <td>{(node_exec.node && node_exec.node.name) || "Unknown"}</td>
                       <td>
                         <span class={"badge badge-sm #{status_badge_class(node_exec.status)}"}>
-                          <%= node_exec.status %>
+                          {node_exec.status}
                         </span>
                       </td>
-                      <td><%= format_time(node_exec.started_at) %></td>
-                      <td><%= format_time(node_exec.completed_at) %></td>
+                      <td>{format_time(node_exec.started_at)}</td>
+                      <td>{format_time(node_exec.completed_at)}</td>
                     </tr>
                   <% end %>
                 </tbody>

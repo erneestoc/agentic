@@ -36,14 +36,14 @@ defmodule AgenticWeb.ConversationLive.Index do
           <tbody>
             <%= for conv <- @conversations do %>
               <tr>
-                <td><span class="badge"><%= conv.channel %></span></td>
-                <td><%= conv.external_id || "-" %></td>
+                <td><span class="badge">{conv.channel}</span></td>
+                <td>{conv.external_id || "-"}</td>
                 <td>
                   <span class={"badge #{status_badge_class(conv.status)}"}>
-                    <%= conv.status %>
+                    {conv.status}
                   </span>
                 </td>
-                <td><%= format_datetime(conv.last_activity_at) %></td>
+                <td>{format_datetime(conv.last_activity_at)}</td>
                 <td>
                   <.link navigate={~p"/conversations/#{conv}"} class="btn btn-ghost btn-xs">
                     View

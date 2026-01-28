@@ -195,8 +195,17 @@ defmodule Agentic.AgentsTest do
   describe "get_active_prompt/2" do
     test "returns the active prompt by name" do
       agent = insert(:agent)
-      {:ok, _p1} = Agents.create_prompt(agent, %{name: "greeting", content: "V1", is_active: false})
-      {:ok, p2} = Agents.create_prompt(agent, %{name: "greeting", content: "V2", is_active: true, version: 2})
+
+      {:ok, _p1} =
+        Agents.create_prompt(agent, %{name: "greeting", content: "V1", is_active: false})
+
+      {:ok, p2} =
+        Agents.create_prompt(agent, %{
+          name: "greeting",
+          content: "V2",
+          is_active: true,
+          version: 2
+        })
 
       active = Agents.get_active_prompt(agent, "greeting")
       assert active.id == p2.id
@@ -254,7 +263,14 @@ defmodule Agentic.AgentsTest do
     test "activates a prompt and deactivates other versions with same name" do
       agent = insert(:agent)
       {:ok, p1} = Agents.create_prompt(agent, %{name: "greeting", content: "V1", is_active: true})
-      {:ok, p2} = Agents.create_prompt(agent, %{name: "greeting", content: "V2", is_active: false, version: 2})
+
+      {:ok, p2} =
+        Agents.create_prompt(agent, %{
+          name: "greeting",
+          content: "V2",
+          is_active: false,
+          version: 2
+        })
 
       assert {:ok, activated} = Agents.activate_prompt(p2)
       assert activated.is_active == true
@@ -375,7 +391,9 @@ defmodule Agentic.AgentsTest do
       agent = insert(:agent)
       attrs = %{name: "calc", type: "function", schema: %{}}
       assert {:error, changeset} = Agents.create_tool(agent, attrs)
-      assert %{schema: ["function tools must have a parameters definition"]} = errors_on(changeset)
+
+      assert %{schema: ["function tools must have a parameters definition"]} =
+               errors_on(changeset)
     end
   end
 

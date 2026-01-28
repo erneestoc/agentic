@@ -116,7 +116,11 @@ defmodule Agentic.Conversations.Message do
     if message.role == "tool" && Enum.any?(message.tool_results) do
       # For tool results, we typically need to format them specifically
       result = List.first(message.tool_results)
-      Map.merge(base, %{tool_call_id: result["tool_call_id"], content: Jason.encode!(result["result"])})
+
+      Map.merge(base, %{
+        tool_call_id: result["tool_call_id"],
+        content: Jason.encode!(result["result"])
+      })
     else
       base
     end

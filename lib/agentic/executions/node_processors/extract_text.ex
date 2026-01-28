@@ -180,17 +180,22 @@ defmodule Agentic.Executions.NodeProcessors.ExtractText do
     |> String.split(".")
     |> Enum.reduce(data, fn key, acc ->
       case acc do
-        %{^key => value} -> value
+        %{^key => value} ->
+          value
+
         map when is_map(map) ->
           # Try both string and atom keys
           Map.get(map, key) || Map.get(map, String.to_atom(key))
+
         list when is_list(list) ->
           # Support numeric index for lists (e.g., "attachments.0.data")
           case Integer.parse(key) do
             {index, ""} -> Enum.at(list, index)
             _ -> nil
           end
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
   end

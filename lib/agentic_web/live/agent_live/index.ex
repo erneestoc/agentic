@@ -55,7 +55,9 @@ defmodule AgenticWeb.AgentLive.Index do
       <div class="flex justify-between items-center mb-8">
         <div>
           <h1 class="text-3xl font-bold">Assistants</h1>
-          <p class="text-base-content/60 mt-1">AI-powered assistants that can chat, answer questions, and use tools</p>
+          <p class="text-base-content/60 mt-1">
+            AI-powered assistants that can chat, answer questions, and use tools
+          </p>
         </div>
         <.link patch={~p"/agents/new"} class="btn btn-primary">
           New Assistant
@@ -67,14 +69,14 @@ defmodule AgenticWeb.AgentLive.Index do
           <div class="card bg-base-100 shadow-xl">
             <div class="card-body">
               <h2 class="card-title">
-                <%= agent.name %>
+                {agent.name}
                 <span class={"badge #{if agent.enabled, do: "badge-success", else: "badge-ghost"}"}>
-                  <%= if agent.enabled, do: "Active", else: "Disabled" %>
+                  {if agent.enabled, do: "Active", else: "Disabled"}
                 </span>
               </h2>
-              <p class="text-sm text-gray-500"><%= agent.description || "No description" %></p>
+              <p class="text-sm text-gray-500">{agent.description || "No description"}</p>
               <div class="text-xs text-gray-400">
-                <%= agent.model_provider %> / <%= agent.model_name %>
+                {agent.model_provider} / {agent.model_name}
               </div>
               <div class="card-actions justify-end mt-4">
                 <.link navigate={~p"/agents/#{agent}"} class="btn btn-sm btn-primary">
@@ -97,9 +99,17 @@ defmodule AgenticWeb.AgentLive.Index do
         <% end %>
 
         <%= if @agents == [] do %>
-          <div class="col-span-full text-center py-12 text-gray-500">
-            <p class="text-lg">No assistants yet</p>
-            <p class="text-sm">Create your first assistant to get started</p>
+          <div class="col-span-full flex flex-col items-center justify-center py-16">
+            <div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center mb-4">
+              <.icon name="hero-sparkles" class="w-8 h-8 text-secondary" />
+            </div>
+            <h3 class="text-lg font-semibold mb-1">No assistants yet</h3>
+            <p class="text-base-content/60 text-sm mb-4 text-center max-w-sm">
+              Create AI-powered assistants that can chat, answer questions, and use tools
+            </p>
+            <.link patch={~p"/agents/new"} class="btn btn-primary btn-sm">
+              <.icon name="hero-plus" class="w-4 h-4" /> Create Assistant
+            </.link>
           </div>
         <% end %>
       </div>

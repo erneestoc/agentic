@@ -162,7 +162,10 @@ defmodule Agentic.Agents do
     Repo.transact(fn ->
       # Deactivate other versions
       Prompt
-      |> where([p], p.agent_id == ^prompt.agent_id and p.name == ^prompt.name and p.id != ^prompt.id)
+      |> where(
+        [p],
+        p.agent_id == ^prompt.agent_id and p.name == ^prompt.name and p.id != ^prompt.id
+      )
       |> Repo.update_all(set: [is_active: false])
 
       # Activate this version

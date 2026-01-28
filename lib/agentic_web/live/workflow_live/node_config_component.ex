@@ -74,7 +74,6 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     {:noreply, socket}
   end
 
-
   @impl true
   def render(assigns) do
     ~H"""
@@ -95,7 +94,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
         <label class="label">
           <span class="label-text font-medium">Type</span>
         </label>
-        <div class="badge badge-outline"><%= @node.type %></div>
+        <div class="badge badge-outline">{@node.type}</div>
       </div>
 
       <%= if @templates != [] do %>
@@ -112,7 +111,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
             <option value="">Select a template...</option>
             <%= for template <- @templates do %>
               <option value={template.id} title={template.description}>
-                <%= template.name %> - <%= template.description %>
+                {template.name} - {template.description}
               </option>
             <% end %>
           </select>
@@ -121,10 +120,21 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
 
       <%= if @defaults_applied do %>
         <div class="alert alert-info alert-sm mb-4">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-5 h-5">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            class="stroke-current shrink-0 w-5 h-5"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            >
+            </path>
           </svg>
-          <span class="text-xs">Defaults configured for <%= format_node_type(@defaults_applied) %></span>
+          <span class="text-xs">Defaults configured for {format_node_type(@defaults_applied)}</span>
         </div>
       <% end %>
 
@@ -141,21 +151,25 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
                     checked={index == 0}
                   />
                   <div class="collapse-title font-medium text-sm bg-base-200">
-                    <%= format_group_name(group) %>
+                    {format_group_name(group)}
                   </div>
                   <div class="collapse-content bg-base-100">
                     <div class="pt-2">
                       <%= for {key, field_config} <- fields do %>
                         <div class="mb-4">
                           <label class="label">
-                            <span class="label-text font-medium"><%= field_config[:label] || format_label(key) %></span>
+                            <span class="label-text font-medium">
+                              {field_config[:label] || format_label(key)}
+                            </span>
                           </label>
                           <%= if field_config[:description] do %>
-                            <p class="text-xs text-base-content/60 mb-1"><%= field_config[:description] %></p>
+                            <p class="text-xs text-base-content/60 mb-1">
+                              {field_config[:description]}
+                            </p>
                           <% end %>
-                          <%= render_field(key, field_config, @config, @agents, @upstream_variables) %>
+                          {render_field(key, field_config, @config, @agents, @upstream_variables)}
                           <%= if @errors[key] do %>
-                            <p class="text-xs text-error mt-1"><%= @errors[key] %></p>
+                            <p class="text-xs text-error mt-1">{@errors[key]}</p>
                           <% end %>
                         </div>
                       <% end %>
@@ -170,14 +184,16 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
               <%= for {key, field_config} <- fields do %>
                 <div class="mb-4">
                   <label class="label">
-                    <span class="label-text font-medium"><%= field_config[:label] || format_label(key) %></span>
+                    <span class="label-text font-medium">
+                      {field_config[:label] || format_label(key)}
+                    </span>
                   </label>
                   <%= if field_config[:description] do %>
-                    <p class="text-xs text-base-content/60 mb-1"><%= field_config[:description] %></p>
+                    <p class="text-xs text-base-content/60 mb-1">{field_config[:description]}</p>
                   <% end %>
-                  <%= render_field(key, field_config, @config, @agents, @upstream_variables) %>
+                  {render_field(key, field_config, @config, @agents, @upstream_variables)}
                   <%= if @errors[key] do %>
-                    <p class="text-xs text-error mt-1"><%= @errors[key] %></p>
+                    <p class="text-xs text-error mt-1">{@errors[key]}</p>
                   <% end %>
                 </div>
               <% end %>
@@ -187,14 +203,24 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
 
         <%= if map_size(@errors) > 0 do %>
           <div class="alert alert-error alert-sm mt-4">
-            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="stroke-current shrink-0 h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
             <div>
               <div class="font-medium text-xs">Please fix the following errors:</div>
               <ul class="text-xs mt-1">
                 <%= for {field, message} <- @errors do %>
-                  <li><%= format_label(field) %>: <%= message %></li>
+                  <li>{format_label(field)}: {message}</li>
                 <% end %>
               </ul>
             </div>
@@ -265,7 +291,9 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
   defp format_group_name(:model), do: "Model Settings"
   defp format_group_name(:advanced), do: "Advanced"
   defp format_group_name(:error_handling), do: "Error Handling"
-  defp format_group_name(other), do: other |> to_string() |> String.replace("_", " ") |> String.capitalize()
+
+  defp format_group_name(other),
+    do: other |> to_string() |> String.replace("_", " ") |> String.capitalize()
 
   defp format_node_type(type) do
     type
@@ -444,7 +472,13 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :select, options: options} = config, current_config, _agents, _upstream_variables) do
+  defp render_field(
+         key,
+         %{type: :select, options: options} = config,
+         current_config,
+         _agents,
+         _upstream_variables
+       ) do
     assigns = %{
       key: key,
       value:
@@ -457,16 +491,22 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     <select name={"config[#{@key}]"} class="select select-bordered select-sm w-full">
       <%= for option <- @options do %>
         <%= if is_map(option) do %>
-          <option value={option.value} selected={option.value == @value}><%= option.label %></option>
+          <option value={option.value} selected={option.value == @value}>{option.label}</option>
         <% else %>
-          <option value={option} selected={option == @value}><%= option %></option>
+          <option value={option} selected={option == @value}>{option}</option>
         <% end %>
       <% end %>
     </select>
     """
   end
 
-  defp render_field(key, %{type: :select, dynamic: :agents} = config, current_config, agents, _upstream_variables) do
+  defp render_field(
+         key,
+         %{type: :select, dynamic: :agents} = config,
+         current_config,
+         agents,
+         _upstream_variables
+       ) do
     assigns = %{
       key: key,
       value:
@@ -481,7 +521,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
         <option value="">Select an assistant...</option>
         <%= for agent <- @agents do %>
           <option value={agent.id} selected={agent.id == @value}>
-            <%= agent.name %>
+            {agent.name}
           </option>
         <% end %>
       </select>
@@ -491,7 +531,13 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
         class="btn btn-sm btn-outline btn-primary"
         title="Create new assistant"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-4 h-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
       </button>
@@ -499,7 +545,13 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :select, dynamic: _dynamic} = config, current_config, _agents, _upstream_variables) do
+  defp render_field(
+         key,
+         %{type: :select, dynamic: _dynamic} = config,
+         current_config,
+         _agents,
+         _upstream_variables
+       ) do
     # Other dynamic selects - show a text input for now
     raw_value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
@@ -530,7 +582,13 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :credential} = config, current_config, _agents, _upstream_variables) do
+  defp render_field(
+         key,
+         %{type: :credential} = config,
+         current_config,
+         _agents,
+         _upstream_variables
+       ) do
     raw_value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || ""
@@ -611,7 +669,13 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :keyvalue} = config, current_config, _agents, _upstream_variables) do
+  defp render_field(
+         key,
+         %{type: :keyvalue} = config,
+         current_config,
+         _agents,
+         _upstream_variables
+       ) do
     value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || %{}
@@ -666,7 +730,13 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponent do
     """
   end
 
-  defp render_field(key, %{type: :multiselect} = config, current_config, _agents, _upstream_variables) do
+  defp render_field(
+         key,
+         %{type: :multiselect} = config,
+         current_config,
+         _agents,
+         _upstream_variables
+       ) do
     value =
       Map.get(current_config, to_string(key)) || Map.get(current_config, key) ||
         config[:default] || []

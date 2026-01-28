@@ -97,7 +97,8 @@ defmodule Agentic.Conversations.ConversationServer do
     data = %{data | messages: data.messages ++ [message]}
 
     # Process with LLM
-    {:next_state, :processing, data, [{:reply, from, {:ok, message}}, {:next_event, :internal, :process_llm}]}
+    {:next_state, :processing, data,
+     [{:reply, from, {:ok, message}}, {:next_event, :internal, :process_llm}]}
   end
 
   def handle_event({:call, from}, {:user_message, content, metadata}, :waiting_input, data) do
@@ -107,7 +108,8 @@ defmodule Agentic.Conversations.ConversationServer do
     data = %{data | messages: data.messages ++ [message]}
 
     # Process with LLM
-    {:next_state, :processing, data, [{:reply, from, {:ok, message}}, {:next_event, :internal, :process_llm}]}
+    {:next_state, :processing, data,
+     [{:reply, from, {:ok, message}}, {:next_event, :internal, :process_llm}]}
   end
 
   def handle_event({:call, from}, {:user_message, _content, _metadata}, state, _data) do
@@ -142,7 +144,8 @@ defmodule Agentic.Conversations.ConversationServer do
 
         # Check if we need to handle tool calls
         if Enum.any?(response.tool_calls || []) do
-          {:next_state, :processing, updated_data, [{:next_event, :internal, :process_tool_calls}]}
+          {:next_state, :processing, updated_data,
+           [{:next_event, :internal, :process_tool_calls}]}
         else
           {:next_state, :waiting_input, updated_data}
         end
@@ -269,7 +272,9 @@ defmodule Agentic.Conversations.ConversationServer do
     config = tool.config
 
     url = config["url"] || config[:url]
-    method = String.to_existing_atom(String.downcase(config["method"] || config[:method] || "get"))
+
+    method =
+      String.to_existing_atom(String.downcase(config["method"] || config[:method] || "get"))
 
     case Req.request(method: method, url: url, json: arguments) do
       {:ok, response} ->

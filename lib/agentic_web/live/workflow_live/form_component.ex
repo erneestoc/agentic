@@ -8,7 +8,7 @@ defmodule AgenticWeb.WorkflowLive.FormComponent do
     ~H"""
     <div>
       <.header>
-        <%= @title %>
+        {@title}
         <:subtitle>Configure your workflow settings</:subtitle>
       </.header>
 

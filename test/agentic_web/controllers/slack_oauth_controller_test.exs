@@ -20,7 +20,11 @@ defmodule AgenticWeb.SlackOAuthControllerTest do
     test "redirects to Slack OAuth URL with valid integration", %{conn: conn, org: org} do
       integration = insert(:integration, organization: org, type: "slack")
 
-      Application.put_env(:agentic, :slack, client_id: "test_client_id", client_secret: "test_secret")
+      Application.put_env(:agentic, :slack,
+        client_id: "test_client_id",
+        client_secret: "test_secret"
+      )
+
       on_exit(fn -> Application.delete_env(:agentic, :slack) end)
 
       conn = get(conn, ~p"/api/slack/oauth/authorize", %{"integration_id" => integration.id})

@@ -4,6 +4,7 @@ defmodule Agentic.MCPTest do
   import Agentic.Factory
 
   alias Agentic.MCP
+
   setup do
     org = insert(:organization)
     %{org: org}
@@ -59,10 +60,13 @@ defmodule Agentic.MCPTest do
       workflow = insert(:workflow, organization: org)
 
       {:ok, _wf_level} =
-        MCP.create_server_without_validation(org, valid_stdio_attrs(%{
-          name: "WF Level",
-          workflow_id: workflow.id
-        }))
+        MCP.create_server_without_validation(
+          org,
+          valid_stdio_attrs(%{
+            name: "WF Level",
+            workflow_id: workflow.id
+          })
+        )
 
       result = MCP.list_servers(org)
 
@@ -75,10 +79,13 @@ defmodule Agentic.MCPTest do
       workflow = insert(:workflow, organization: org)
 
       {:ok, _wf_level} =
-        MCP.create_server_without_validation(org, valid_stdio_attrs(%{
-          name: "WF Level",
-          workflow_id: workflow.id
-        }))
+        MCP.create_server_without_validation(
+          org,
+          valid_stdio_attrs(%{
+            name: "WF Level",
+            workflow_id: workflow.id
+          })
+        )
 
       result = MCP.list_servers(org, workflow_id: :all)
 
@@ -90,10 +97,13 @@ defmodule Agentic.MCPTest do
       workflow = insert(:workflow, organization: org)
 
       {:ok, _wf_level} =
-        MCP.create_server_without_validation(org, valid_stdio_attrs(%{
-          name: "WF Level",
-          workflow_id: workflow.id
-        }))
+        MCP.create_server_without_validation(
+          org,
+          valid_stdio_attrs(%{
+            name: "WF Level",
+            workflow_id: workflow.id
+          })
+        )
 
       result = MCP.list_servers(org, workflow_id: workflow.id)
 
@@ -220,7 +230,10 @@ defmodule Agentic.MCPTest do
       create_server(org, %{name: "Unique Server"})
 
       assert {:error, changeset} =
-               MCP.create_server_without_validation(org, valid_stdio_attrs(%{name: "Unique Server"}))
+               MCP.create_server_without_validation(
+                 org,
+                 valid_stdio_attrs(%{name: "Unique Server"})
+               )
 
       assert %{organization_id: ["server name already exists in this organization"]} =
                errors_on(changeset)

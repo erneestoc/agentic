@@ -4,8 +4,10 @@ defmodule Agentic.Repo.Migrations.CreateCredentials do
   def change do
     create table(:credentials, primary_key: false) do
       add :id, :binary_id, primary_key: true
+
       add :organization_id, references(:organizations, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :name, :string, null: false
       add :provider, :string, null: false
       add :config, :binary, null: false

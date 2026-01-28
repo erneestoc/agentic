@@ -177,7 +177,9 @@ defmodule Agentic.Agents.ToolRegistry do
   ## Returns
     List of {tool_call_id, result} tuples where result is {:ok, data} or {:error, reason}
   """
-  @spec execute_tools([map()], map(), keyword()) :: [{String.t(), {:ok, map()} | {:error, term()}}]
+  @spec execute_tools([map()], map(), keyword()) :: [
+          {String.t(), {:ok, map()} | {:error, term()}}
+        ]
   def execute_tools(tool_calls, context, opts \\ []) do
     max_concurrency = Keyword.get(opts, :max_concurrency, 5)
     timeout = Keyword.get(opts, :timeout, 30_000)
@@ -372,7 +374,10 @@ defmodule Agentic.Agents.ToolRegistry do
   defp execute_knowledge_tool(config, arguments, _context) do
     tool_config = config[:config] || config["config"] || config
     source_ids = tool_config[:knowledge_source_ids] || tool_config["knowledge_source_ids"] || []
-    credential_id = tool_config[:embedding_credential_id] || tool_config["embedding_credential_id"]
+
+    credential_id =
+      tool_config[:embedding_credential_id] || tool_config["embedding_credential_id"]
+
     query = arguments["query"] || arguments[:query] || ""
 
     if Enum.empty?(source_ids) do
@@ -480,10 +485,12 @@ defmodule Agentic.Agents.ToolRegistry do
   end
 
   defp unwrap_async_result({:ok, result}, _tool_call), do: result
+
   defp unwrap_async_result({:exit, :timeout}, tool_call) do
     name = get_in(tool_call, ["function", "name"]) || get_in(tool_call, [:function, :name])
     {:error, "Tool execution timed out: #{name}"}
   end
+
   defp unwrap_async_result({:exit, reason}, tool_call) do
     name = get_in(tool_call, ["function", "name"]) || get_in(tool_call, [:function, :name])
     {:error, "Tool execution crashed: #{name} - #{inspect(reason)}"}

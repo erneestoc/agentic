@@ -36,6 +36,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponentTest do
         config: %{"prompt" => "Hello world", "model" => "gpt-4"},
         name: "AI Prompt"
       }
+
       assigns = %{node: node, agents: [], upstream_variables: []}
 
       {:ok, socket} = update_component(NodeConfigComponent, assigns)
@@ -45,7 +46,13 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponentTest do
 
     test "applies contextual defaults for empty config" do
       node = %{id: "n1", type: "transform_data", config: %{}, name: "Transform"}
-      assigns = %{node: node, agents: [], prior_node_type: "trigger_webhook", upstream_variables: []}
+
+      assigns = %{
+        node: node,
+        agents: [],
+        prior_node_type: "trigger_webhook",
+        upstream_variables: []
+      }
 
       {:ok, socket} = update_component(NodeConfigComponent, assigns)
 
@@ -89,6 +96,7 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponentTest do
         %{path: "trigger.body", node_name: "Trigger", output_name: "body"},
         %{path: "transform.result", node_name: "Transform", output_name: "result"}
       ]
+
       node = %{id: "n1", type: "ai_prompt", config: %{}, name: "AI Prompt"}
       assigns = %{node: node, agents: [], upstream_variables: variables}
 
@@ -101,7 +109,9 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponentTest do
   describe "handle_event/3 update_config" do
     test "updates config and sends message to parent" do
       node = %{id: "n1", type: "ai_prompt", config: %{}, name: "AI Prompt"}
-      {:ok, socket} = update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
+
+      {:ok, socket} =
+        update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
 
       new_config = %{"prompt" => "Hello", "model" => "gpt-4"}
 
@@ -121,7 +131,9 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponentTest do
   describe "handle_event/3 apply_template" do
     test "applies template config to socket" do
       node = %{id: "n1", type: "ai_extract", config: %{}, name: "AI Extract"}
-      {:ok, socket} = update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
+
+      {:ok, socket} =
+        update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
 
       # Get first template for ai_extract (BANT template)
       templates = NodeConfigTemplates.for_node_type("ai_extract")
@@ -145,7 +157,10 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponentTest do
 
     test "handles non-existent template gracefully" do
       node = %{id: "n1", type: "ai_extract", config: %{}, name: "AI Extract"}
-      {:ok, socket} = update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
+
+      {:ok, socket} =
+        update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
+
       original_config = socket.assigns.config
 
       {:noreply, socket} =
@@ -164,7 +179,9 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponentTest do
   describe "handle_event/3 delete_node" do
     test "sends delete message to parent" do
       node = %{id: "n1", type: "ai_prompt", config: %{}, name: "AI Prompt"}
-      {:ok, socket} = update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
+
+      {:ok, socket} =
+        update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
 
       {:noreply, _socket} =
         handle_component_event(
@@ -181,7 +198,9 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponentTest do
   describe "field grouping" do
     test "groups fields by group attribute" do
       node = %{id: "n1", type: "ai_prompt", config: %{}, name: "AI Prompt"}
-      {:ok, socket} = update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
+
+      {:ok, socket} =
+        update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
 
       grouped = socket.assigns.grouped_fields
 
@@ -209,7 +228,9 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponentTest do
   describe "different node types" do
     test "handles http_request node" do
       node = %{id: "n1", type: "http_request", config: %{}, name: "HTTP Request"}
-      {:ok, socket} = update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
+
+      {:ok, socket} =
+        update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
 
       assert socket.assigns.node_def == NodeTypes.get("http_request")
       assert is_list(socket.assigns.grouped_fields)
@@ -217,14 +238,18 @@ defmodule AgenticWeb.WorkflowLive.NodeConfigComponentTest do
 
     test "handles condition node" do
       node = %{id: "n1", type: "condition", config: %{}, name: "Condition"}
-      {:ok, socket} = update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
+
+      {:ok, socket} =
+        update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
 
       assert socket.assigns.node_def == NodeTypes.get("condition")
     end
 
     test "handles transform_data node" do
       node = %{id: "n1", type: "transform_data", config: %{}, name: "Transform Data"}
-      {:ok, socket} = update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
+
+      {:ok, socket} =
+        update_component(NodeConfigComponent, %{node: node, agents: [], upstream_variables: []})
 
       assert socket.assigns.node_def == NodeTypes.get("transform_data")
     end

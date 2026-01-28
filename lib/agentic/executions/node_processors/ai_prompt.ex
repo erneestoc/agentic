@@ -28,7 +28,10 @@ defmodule Agentic.Executions.NodeProcessors.AIPrompt do
     messages = [%{role: "user", content: prompt}]
 
     with {:ok, llm_config} <- build_llm_config(credential_id, model) do
-      opts = if adapter, do: [adapter: adapter, temperature: temperature], else: [temperature: temperature]
+      opts =
+        if adapter,
+          do: [adapter: adapter, temperature: temperature],
+          else: [temperature: temperature]
 
       case LLM.chat_with_config(llm_config.provider, llm_config, messages, opts) do
         {:ok, response} ->
@@ -42,12 +45,13 @@ defmodule Agentic.Executions.NodeProcessors.AIPrompt do
 
   defp build_llm_config(nil, model) do
     # No credential - use local LM Studio (development only)
-    {:ok, %{
-      provider: "openai_compatible",
-      api_key: "lm-studio",
-      base_url: "http://localhost:1234/v1",
-      model: model
-    }}
+    {:ok,
+     %{
+       provider: "openai_compatible",
+       api_key: "lm-studio",
+       base_url: "http://localhost:1234/v1",
+       model: model
+     }}
   end
 
   defp build_llm_config(credential_id, model) do
@@ -55,12 +59,13 @@ defmodule Agentic.Executions.NodeProcessors.AIPrompt do
 
     case Credentials.get_config(credential) do
       {:ok, config} ->
-        {:ok, %{
-          provider: credential.provider,
-          api_key: config["api_key"],
-          base_url: config["base_url"],
-          model: model
-        }}
+        {:ok,
+         %{
+           provider: credential.provider,
+           api_key: config["api_key"],
+           base_url: config["base_url"],
+           model: model
+         }}
 
       {:error, reason} ->
         {:error, {:credential_error, reason}}

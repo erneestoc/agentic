@@ -4,8 +4,10 @@ defmodule Agentic.Repo.Migrations.CreateMcpServers do
   def change do
     create table(:mcp_servers, primary_key: false) do
       add :id, :binary_id, primary_key: true
+
       add :organization_id, references(:organizations, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :workflow_id, references(:workflows, type: :binary_id, on_delete: :delete_all)
       add :name, :string, null: false
       add :transport_type, :string, null: false

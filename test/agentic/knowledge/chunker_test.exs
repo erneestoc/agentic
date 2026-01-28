@@ -58,7 +58,8 @@ defmodule Agentic.Knowledge.ChunkerTest do
   describe "chunk/1 with sentence splitting" do
     test "splits at sentence boundaries when paragraph too large" do
       # Create a single paragraph with multiple sentences
-      text = "First sentence here. Second sentence here. Third sentence here. Fourth sentence here."
+      text =
+        "First sentence here. Second sentence here. Third sentence here. Fourth sentence here."
 
       result = Chunker.chunk(text, chunk_size: 5)
 
@@ -102,9 +103,9 @@ defmodule Agentic.Knowledge.ChunkerTest do
         # The second chunk should start with content from end of first chunk
         # (overlap behavior - second chunk contains end of first)
         chunk1_end = chunk1 |> String.split() |> Enum.take(-5) |> Enum.join(" ")
+        # Or chunks share some content
         assert String.contains?(chunk2, chunk1_end) or
-                 # Or chunks share some content
-                 String.length(chunk1) > 0 and String.length(chunk2) > 0
+                 (String.length(chunk1) > 0 and String.length(chunk2) > 0)
       end
     end
 
@@ -144,7 +145,9 @@ defmodule Agentic.Knowledge.ChunkerTest do
 
       # With overlap, total content across chunks should be greater
       no_overlap_total = no_overlap |> Enum.map(fn {c, _} -> String.length(c) end) |> Enum.sum()
-      with_overlap_total = with_overlap |> Enum.map(fn {c, _} -> String.length(c) end) |> Enum.sum()
+
+      with_overlap_total =
+        with_overlap |> Enum.map(fn {c, _} -> String.length(c) end) |> Enum.sum()
 
       # Overlap adds content, so total should be >= (could be equal if only 1 chunk)
       assert with_overlap_total >= no_overlap_total
@@ -203,6 +206,7 @@ defmodule Agentic.Knowledge.ChunkerTest do
 
       # Should work without crashing and produce reasonable chunks
       assert length(result) >= 1
+
       Enum.each(result, fn {content, _} ->
         # Content should be valid UTF-8
         assert String.valid?(content)

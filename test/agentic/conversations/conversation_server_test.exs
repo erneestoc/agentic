@@ -41,7 +41,7 @@ defmodule Agentic.Conversations.ConversationServerTest do
       end
 
     %{
-      id: "chatcmpl-#{:rand.uniform(999999)}",
+      id: "chatcmpl-#{:rand.uniform(999_999)}",
       object: "chat.completion",
       model: model,
       choices: [
@@ -98,7 +98,9 @@ defmodule Agentic.Conversations.ConversationServerTest do
 
       # Either we get an error directly or the process dies
       case result do
-        {:error, _} -> :ok
+        {:error, _} ->
+          :ok
+
         {:ok, pid} ->
           # Process may have started but will die quickly
           ref = Process.monitor(pid)
@@ -195,7 +197,10 @@ defmodule Agentic.Conversations.ConversationServerTest do
       refute Process.alive?(pid)
     end
 
-    test "end_conversation from waiting_input state", %{conversation: conversation, bypass: bypass} do
+    test "end_conversation from waiting_input state", %{
+      conversation: conversation,
+      bypass: bypass
+    } do
       # Get to waiting_input state first
       Bypass.stub(bypass, "POST", "/v1/chat/completions", fn conn ->
         json_response(conn, 200, chat_completion_response("Hi!"))
@@ -221,6 +226,7 @@ defmodule Agentic.Conversations.ConversationServerTest do
       bypass = Bypass.open()
 
       org = Factory.insert(:organization)
+
       agent =
         Factory.insert(:agent,
           organization: org,
@@ -253,9 +259,10 @@ defmodule Agentic.Conversations.ConversationServerTest do
       end)
 
       # Start first message in a task
-      task = Task.async(fn ->
-        ConversationServer.send_message(conversation.id, "First message")
-      end)
+      task =
+        Task.async(fn ->
+          ConversationServer.send_message(conversation.id, "First message")
+        end)
 
       # Wait for the bypass handler to start
       assert_receive :handler_started, 2000
@@ -329,6 +336,7 @@ defmodule Agentic.Conversations.ConversationServerTest do
       bypass = Bypass.open()
 
       org = Factory.insert(:organization)
+
       agent =
         Factory.insert(:agent,
           organization: org,
@@ -357,6 +365,7 @@ defmodule Agentic.Conversations.ConversationServerTest do
 
     test "handles LLM connection refused error" do
       org = Factory.insert(:organization)
+
       agent =
         Factory.insert(:agent,
           organization: org,
@@ -399,6 +408,7 @@ defmodule Agentic.Conversations.ConversationServerTest do
       bypass = Bypass.open()
 
       org = Factory.insert(:organization)
+
       agent =
         Factory.insert(:agent,
           organization: org,
@@ -421,7 +431,8 @@ defmodule Agentic.Conversations.ConversationServerTest do
       Process.sleep(200)
 
       updated_state = ConversationServer.get_state(conversation.id)
-      assert updated_state.message_count == 2  # user message + assistant response
+      # user message + assistant response
+      assert updated_state.message_count == 2
     end
   end
 
@@ -451,6 +462,7 @@ defmodule Agentic.Conversations.ConversationServerTest do
       bypass = Bypass.open()
 
       org = Factory.insert(:organization)
+
       agent =
         Factory.insert(:agent,
           organization: org,
@@ -483,6 +495,7 @@ defmodule Agentic.Conversations.ConversationServerTest do
       bypass = Bypass.open()
 
       org = Factory.insert(:organization)
+
       agent =
         Factory.insert(:agent,
           organization: org,
@@ -520,6 +533,7 @@ defmodule Agentic.Conversations.ConversationServerTest do
                 }
               }
             ]
+
             chat_completion_response(nil, tool_calls: tool_calls)
           else
             chat_completion_response("Final response after tool call")
@@ -560,8 +574,8 @@ defmodule Agentic.Conversations.ConversationServerTest do
 
       # All should succeed and return consistent state
       assert Enum.all?(results, fn state ->
-        state.state == :active && state.conversation.id == conversation.id
-      end)
+               state.state == :active && state.conversation.id == conversation.id
+             end)
     end
   end
 
@@ -570,6 +584,7 @@ defmodule Agentic.Conversations.ConversationServerTest do
       bypass = Bypass.open()
 
       org = Factory.insert(:organization)
+
       agent =
         Factory.insert(:agent,
           organization: org,

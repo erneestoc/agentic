@@ -125,11 +125,12 @@ defmodule Agentic.CredentialsTest do
     test "create -> get_config round-trips correctly", %{org: org} do
       config = %{"api_key" => "sk-test-round-trip", "org_id" => "org-123"}
 
-      {:ok, credential} = Credentials.create_credential(org, %{
-        name: "Roundtrip Cred",
-        provider: "openai",
-        config: config
-      })
+      {:ok, credential} =
+        Credentials.create_credential(org, %{
+          name: "Roundtrip Cred",
+          provider: "openai",
+          config: config
+        })
 
       assert {:ok, decrypted} = Credentials.get_config(credential)
       assert decrypted == config
@@ -222,11 +223,12 @@ defmodule Agentic.CredentialsTest do
 
   describe "get_config/1" do
     test "returns decrypted config for valid credential", %{org: org} do
-      {:ok, credential} = Credentials.create_credential(org, %{
-        name: "Config Test",
-        provider: "openai",
-        config: %{"api_key" => "sk-secret"}
-      })
+      {:ok, credential} =
+        Credentials.create_credential(org, %{
+          name: "Config Test",
+          provider: "openai",
+          config: %{"api_key" => "sk-secret"}
+        })
 
       assert {:ok, %{"api_key" => "sk-secret"}} = Credentials.get_config(credential)
     end
@@ -250,11 +252,12 @@ defmodule Agentic.CredentialsTest do
 
   describe "get_config!/1" do
     test "returns decrypted config map", %{org: org} do
-      {:ok, credential} = Credentials.create_credential(org, %{
-        name: "Config Bang Test",
-        provider: "openai",
-        config: %{"api_key" => "sk-bang-test"}
-      })
+      {:ok, credential} =
+        Credentials.create_credential(org, %{
+          name: "Config Bang Test",
+          provider: "openai",
+          config: %{"api_key" => "sk-bang-test"}
+        })
 
       assert %{"api_key" => "sk-bang-test"} = Credentials.get_config!(credential)
     end
@@ -268,22 +271,24 @@ defmodule Agentic.CredentialsTest do
 
   describe "get_config_value/2" do
     test "returns specific key from config", %{org: org} do
-      {:ok, credential} = Credentials.create_credential(org, %{
-        name: "Value Test",
-        provider: "openai",
-        config: %{"api_key" => "sk-value-test", "org_id" => "org-456"}
-      })
+      {:ok, credential} =
+        Credentials.create_credential(org, %{
+          name: "Value Test",
+          provider: "openai",
+          config: %{"api_key" => "sk-value-test", "org_id" => "org-456"}
+        })
 
       assert "sk-value-test" = Credentials.get_config_value(credential, "api_key")
       assert "org-456" = Credentials.get_config_value(credential, "org_id")
     end
 
     test "returns nil for missing key", %{org: org} do
-      {:ok, credential} = Credentials.create_credential(org, %{
-        name: "Missing Key Test",
-        provider: "openai",
-        config: %{"api_key" => "sk-test"}
-      })
+      {:ok, credential} =
+        Credentials.create_credential(org, %{
+          name: "Missing Key Test",
+          provider: "openai",
+          config: %{"api_key" => "sk-test"}
+        })
 
       assert Credentials.get_config_value(credential, "nonexistent") == nil
     end
@@ -308,7 +313,8 @@ defmodule Agentic.CredentialsTest do
     end
 
     test "returns error when test_secret_key is empty" do
-      assert {:error, errors} = Credentials.validate_stripe_credentials(%{"test_secret_key" => ""})
+      assert {:error, errors} =
+               Credentials.validate_stripe_credentials(%{"test_secret_key" => ""})
 
       assert {"test_secret_key", "is required"} in errors
     end

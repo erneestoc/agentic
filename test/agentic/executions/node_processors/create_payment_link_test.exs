@@ -78,7 +78,8 @@ defmodule Agentic.Executions.NodeProcessors.CreatePaymentLinkTest do
       node =
         build_node(%{
           "credential_id" => credential.id,
-          "line_items" => Jason.encode!([%{"name" => "Widget", "price" => 10.00, "quantity" => 1}])
+          "line_items" =>
+            Jason.encode!([%{"name" => "Widget", "price" => 10.00, "quantity" => 1}])
         })
 
       assert {:error, "no test secret key configured"} =
@@ -92,7 +93,8 @@ defmodule Agentic.Executions.NodeProcessors.CreatePaymentLinkTest do
       node =
         build_node(%{
           "credential_id" => credential.id,
-          "line_items" => Jason.encode!([%{"name" => "Widget", "price" => 10.00, "quantity" => 1}])
+          "line_items" =>
+            Jason.encode!([%{"name" => "Widget", "price" => 10.00, "quantity" => 1}])
         })
 
       assert {:error, "no live secret key configured"} =

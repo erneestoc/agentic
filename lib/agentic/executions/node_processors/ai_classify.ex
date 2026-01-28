@@ -36,7 +36,16 @@ defmodule Agentic.Executions.NodeProcessors.AIClassify do
       # Get input text from context
       case get_input_text(context, config) do
         {:ok, text} ->
-          classify_text(text, categories, instructions, credential_id, model, multi_label, max_tokens, adapter)
+          classify_text(
+            text,
+            categories,
+            instructions,
+            credential_id,
+            model,
+            multi_label,
+            max_tokens,
+            adapter
+          )
 
         {:error, reason} ->
           {:error, reason}
@@ -84,9 +93,19 @@ defmodule Agentic.Executions.NodeProcessors.AIClassify do
     end
   end
 
-  defp classify_text(text, categories, instructions, credential_id, model, multi_label, max_tokens, adapter) do
+  defp classify_text(
+         text,
+         categories,
+         instructions,
+         credential_id,
+         model,
+         multi_label,
+         max_tokens,
+         adapter
+       ) do
     with {:ok, llm_config} <- build_llm_config(credential_id, model) do
       system_prompt = build_classify_prompt(categories, multi_label, instructions)
+
       messages = [
         %{role: "system", content: system_prompt},
         %{role: "user", content: text}
@@ -118,12 +137,13 @@ defmodule Agentic.Executions.NodeProcessors.AIClassify do
   # Build LLM config - follows AIPrompt pattern exactly
   defp build_llm_config(nil, model) do
     # No credential - use local LM Studio (development only)
-    {:ok, %{
-      provider: "openai_compatible",
-      api_key: "lm-studio",
-      base_url: "http://localhost:1234/v1",
-      model: model
-    }}
+    {:ok,
+     %{
+       provider: "openai_compatible",
+       api_key: "lm-studio",
+       base_url: "http://localhost:1234/v1",
+       model: model
+     }}
   end
 
   defp build_llm_config(credential_id, model) do
@@ -131,12 +151,13 @@ defmodule Agentic.Executions.NodeProcessors.AIClassify do
 
     case Credentials.get_config(credential) do
       {:ok, config} ->
-        {:ok, %{
-          provider: credential.provider,
-          api_key: config["api_key"],
-          base_url: config["base_url"],
-          model: model
-        }}
+        {:ok,
+         %{
+           provider: credential.provider,
+           api_key: config["api_key"],
+           base_url: config["base_url"],
+           model: model
+         }}
 
       {:error, reason} ->
         {:error, {:credential_error, reason}}

@@ -109,13 +109,14 @@ defmodule Agentic.Workers.DocumentProcessor do
 
   defp store_sanitization_log(source, log) do
     # Convert log to storable format
-    log_data = Enum.map(log, fn entry ->
-      %{
-        "pattern" => entry.pattern,
-        "matches" => entry.matches,
-        "timestamp" => DateTime.to_iso8601(entry.timestamp)
-      }
-    end)
+    log_data =
+      Enum.map(log, fn entry ->
+        %{
+          "pattern" => entry.pattern,
+          "matches" => entry.matches,
+          "timestamp" => DateTime.to_iso8601(entry.timestamp)
+        }
+      end)
 
     Knowledge.update_knowledge_source(source, %{sanitization_log: log_data})
   end

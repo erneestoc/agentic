@@ -10,11 +10,12 @@ defmodule Agentic.Repo.Migrations.AddMessageEmbeddings do
     end
 
     # HNSW index for fast cosine similarity search
-    create index(:conversation_messages,
-      ["embedding vector_cosine_ops"],
-      using: :hnsw,
-      name: :messages_embedding_idx,
-      where: "embedding IS NOT NULL"
-    )
+    create index(
+             :conversation_messages,
+             ["embedding vector_cosine_ops"],
+             using: :hnsw,
+             name: :messages_embedding_idx,
+             where: "embedding IS NOT NULL"
+           )
   end
 end

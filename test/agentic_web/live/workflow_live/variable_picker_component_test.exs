@@ -9,6 +9,7 @@ defmodule AgenticWeb.WorkflowLive.VariablePickerComponentTest do
         %{path: "trigger.body", node_name: "Trigger", output_name: "body"},
         %{path: "transform.result", node_name: "Transform", output_name: "result"}
       ]
+
       assigns = %{variables: variables, field_id: :prompt}
 
       {:ok, socket} = update_component(VariablePickerComponent, assigns)

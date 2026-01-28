@@ -4,8 +4,10 @@ defmodule Agentic.Repo.Migrations.CreateConversations do
   def change do
     create table(:conversations, primary_key: false) do
       add :id, :binary_id, primary_key: true
+
       add :organization_id, references(:organizations, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :agent_id, references(:agents, type: :binary_id, on_delete: :nilify_all)
       add :channel, :string, null: false
       add :external_id, :string
@@ -27,8 +29,10 @@ defmodule Agentic.Repo.Migrations.CreateConversations do
 
     create table(:conversation_messages, primary_key: false) do
       add :id, :binary_id, primary_key: true
+
       add :conversation_id, references(:conversations, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :role, :string, null: false
       add :content, :text
       add :tool_calls, {:array, :map}, default: []

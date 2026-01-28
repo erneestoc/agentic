@@ -5,8 +5,10 @@ defmodule Agentic.Repo.Migrations.CreateExecutions do
     create table(:workflow_executions, primary_key: false) do
       add :id, :binary_id, primary_key: true
       add :workflow_id, references(:workflows, type: :binary_id, on_delete: :nilify_all)
+
       add :organization_id, references(:organizations, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :trigger_id, references(:workflow_triggers, type: :binary_id, on_delete: :nilify_all)
       add :status, :string, null: false, default: "pending"
       add :trigger_data, :map, default: %{}
@@ -26,9 +28,11 @@ defmodule Agentic.Repo.Migrations.CreateExecutions do
 
     create table(:workflow_node_executions, primary_key: false) do
       add :id, :binary_id, primary_key: true
+
       add :execution_id,
           references(:workflow_executions, type: :binary_id, on_delete: :delete_all),
           null: false
+
       add :node_id, references(:workflow_nodes, type: :binary_id, on_delete: :nilify_all)
       add :status, :string, null: false, default: "pending"
       add :input, :map, default: %{}

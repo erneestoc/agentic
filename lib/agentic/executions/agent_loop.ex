@@ -332,10 +332,11 @@ defmodule Agentic.Executions.AgentLoop do
     config = build_llm_config(agent)
 
     # Pass through adapter option if present (for testing)
-    opts = case Keyword.get(state_opts, :adapter) do
-      nil -> opts
-      adapter -> Keyword.put(opts, :adapter, adapter)
-    end
+    opts =
+      case Keyword.get(state_opts, :adapter) do
+        nil -> opts
+        adapter -> Keyword.put(opts, :adapter, adapter)
+      end
 
     LLM.chat_with_config(agent.model_provider, config, messages, opts)
   end

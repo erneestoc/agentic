@@ -265,7 +265,8 @@ defmodule Agentic.ExecutionsTest do
     end
 
     test "create_node_execution/3 creates a node execution", %{execution: execution, node: node} do
-      assert {:ok, node_exec} = Executions.create_node_execution(execution, node.id, %{"input" => "data"})
+      assert {:ok, node_exec} =
+               Executions.create_node_execution(execution, node.id, %{"input" => "data"})
 
       assert node_exec.execution_id == execution.id
       assert node_exec.node_id == node.id
@@ -273,7 +274,10 @@ defmodule Agentic.ExecutionsTest do
       assert node_exec.status == "pending"
     end
 
-    test "list_node_executions/1 returns node executions for an execution", %{execution: execution, node: node} do
+    test "list_node_executions/1 returns node executions for an execution", %{
+      execution: execution,
+      node: node
+    } do
       {:ok, _ne} = Executions.create_node_execution(execution, node.id)
 
       result = Executions.list_node_executions(execution)
@@ -298,7 +302,10 @@ defmodule Agentic.ExecutionsTest do
       assert started.started_at != nil
     end
 
-    test "complete_node_execution/2 marks as completed with output", %{execution: execution, node: node} do
+    test "complete_node_execution/2 marks as completed with output", %{
+      execution: execution,
+      node: node
+    } do
       {:ok, ne} = Executions.create_node_execution(execution, node.id)
 
       assert {:ok, completed} = Executions.complete_node_execution(ne, %{"result" => "ok"})

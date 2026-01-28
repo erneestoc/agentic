@@ -37,15 +37,15 @@ defmodule AgenticWeb.ExecutionLive.Index do
           <tbody>
             <%= for exec <- @executions do %>
               <tr>
-                <td class="font-mono text-xs"><%= String.slice(exec.id, 0, 8) %>...</td>
-                <td><%= exec.workflow_id && String.slice(exec.workflow_id, 0, 8) || "-" %></td>
+                <td class="font-mono text-xs">{String.slice(exec.id, 0, 8)}...</td>
+                <td>{(exec.workflow_id && String.slice(exec.workflow_id, 0, 8)) || "-"}</td>
                 <td>
                   <span class={"badge #{status_badge_class(exec.status)}"}>
-                    <%= exec.status %>
+                    {exec.status}
                   </span>
                 </td>
-                <td><%= format_datetime(exec.started_at) %></td>
-                <td><%= format_datetime(exec.completed_at) %></td>
+                <td>{format_datetime(exec.started_at)}</td>
+                <td>{format_datetime(exec.completed_at)}</td>
                 <td>
                   <.link navigate={~p"/executions/#{exec}"} class="btn btn-ghost btn-xs">
                     View
@@ -58,9 +58,17 @@ defmodule AgenticWeb.ExecutionLive.Index do
       </div>
 
       <%= if @executions == [] do %>
-        <div class="text-center py-12 text-gray-500">
-          <p class="text-lg">No executions yet</p>
-          <p class="text-sm">Trigger a workflow to see executions here</p>
+        <div class="flex flex-col items-center justify-center py-16">
+          <div class="w-16 h-16 rounded-full bg-info/10 flex items-center justify-center mb-4">
+            <.icon name="hero-play" class="w-8 h-8 text-info" />
+          </div>
+          <h3 class="text-lg font-semibold mb-1">No executions yet</h3>
+          <p class="text-base-content/60 text-sm mb-4 text-center max-w-sm">
+            Trigger a workflow to see execution history here
+          </p>
+          <.link navigate={~p"/workflows"} class="btn btn-primary btn-sm">
+            <.icon name="hero-bolt" class="w-4 h-4" /> Go to Automations
+          </.link>
         </div>
       <% end %>
     </div>

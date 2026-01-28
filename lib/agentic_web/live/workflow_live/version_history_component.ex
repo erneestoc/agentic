@@ -99,10 +99,11 @@ defmodule AgenticWeb.WorkflowLive.VersionHistoryComponent do
               <li>
                 <hr :if={idx > 0} />
                 <div class="timeline-start text-xs text-base-content/60 w-20">
-                  <%= format_time(version.inserted_at) %>
+                  {format_time(version.inserted_at)}
                 </div>
                 <div class="timeline-middle">
-                  <div class={"w-3 h-3 rounded-full #{if @selected_version && @selected_version.id == version.id, do: "bg-primary", else: "bg-base-content/30"}"}></div>
+                  <div class={"w-3 h-3 rounded-full #{if @selected_version && @selected_version.id == version.id, do: "bg-primary", else: "bg-base-content/30"}"}>
+                  </div>
                 </div>
                 <div
                   class={"timeline-end timeline-box cursor-pointer hover:bg-base-300 transition-colors #{if @selected_version && @selected_version.id == version.id, do: "border-primary", else: ""}"}
@@ -110,8 +111,8 @@ defmodule AgenticWeb.WorkflowLive.VersionHistoryComponent do
                   phx-value-id={version.id}
                   phx-target={@myself}
                 >
-                  <div class="font-medium text-sm">v<%= version.version_number %></div>
-                  <div class="text-xs text-base-content/70"><%= version.change_summary %></div>
+                  <div class="font-medium text-sm">v{version.version_number}</div>
+                  <div class="text-xs text-base-content/70">{version.change_summary}</div>
                 </div>
                 <hr :if={idx < length(@versions) - 1} />
               </li>
@@ -119,12 +120,12 @@ defmodule AgenticWeb.WorkflowLive.VersionHistoryComponent do
           </ul>
         <% end %>
       </div>
-
-      <!-- Diff View -->
+      
+    <!-- Diff View -->
       <%= if @diff_data do %>
         <div class="border-t border-base-300 p-4 max-h-80 overflow-y-auto">
           <div class="flex justify-between items-center mb-3">
-            <h4 class="font-medium text-sm">Changes from v<%= @selected_version.version_number %></h4>
+            <h4 class="font-medium text-sm">Changes from v{@selected_version.version_number}</h4>
             <button
               phx-click="show_restore_modal"
               phx-target={@myself}
@@ -145,19 +146,23 @@ defmodule AgenticWeb.WorkflowLive.VersionHistoryComponent do
           <% end %>
         </div>
       <% end %>
-
-      <!-- Restore Confirmation Modal -->
+      
+    <!-- Restore Confirmation Modal -->
       <%= if @show_restore_modal do %>
         <div class="modal modal-open">
           <div class="modal-box">
             <h3 class="font-bold text-lg">Restore Version?</h3>
             <p class="py-4">
-              This will restore the workflow to version <%= @selected_version.version_number %>.
+              This will restore the workflow to version {@selected_version.version_number}.
               A new version will be created with the restored content.
             </p>
             <div class="modal-action">
-              <button class="btn btn-ghost" phx-click="hide_restore_modal" phx-target={@myself}>Cancel</button>
-              <button class="btn btn-primary" phx-click="restore_version" phx-target={@myself}>Restore</button>
+              <button class="btn btn-ghost" phx-click="hide_restore_modal" phx-target={@myself}>
+                Cancel
+              </button>
+              <button class="btn btn-primary" phx-click="restore_version" phx-target={@myself}>
+                Restore
+              </button>
             </div>
           </div>
           <div class="modal-backdrop" phx-click="hide_restore_modal" phx-target={@myself}></div>
@@ -170,8 +175,8 @@ defmodule AgenticWeb.WorkflowLive.VersionHistoryComponent do
   defp diff_item(assigns) do
     ~H"""
     <div class="text-xs bg-base-300 rounded p-2">
-      <span class="font-medium"><%= @key %>:</span>
-      <span class="text-base-content/70 ml-1"><%= summarize_change(@changes) %></span>
+      <span class="font-medium">{@key}:</span>
+      <span class="text-base-content/70 ml-1">{summarize_change(@changes)}</span>
     </div>
     """
   end

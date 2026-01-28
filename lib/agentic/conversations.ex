@@ -118,7 +118,13 @@ defmodule Agentic.Conversations do
   """
   def complete_conversation(%Conversation{} = conversation, reason \\ nil) do
     attrs = %{status: "completed"}
-    attrs = if reason, do: Map.put(attrs, :state, Map.put(conversation.state || %{}, "completion_reason", reason)), else: attrs
+
+    attrs =
+      if reason,
+        do:
+          Map.put(attrs, :state, Map.put(conversation.state || %{}, "completion_reason", reason)),
+        else: attrs
+
     update_conversation(conversation, attrs)
   end
 

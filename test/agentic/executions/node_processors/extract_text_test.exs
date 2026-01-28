@@ -108,7 +108,13 @@ defmodule Agentic.Executions.NodeProcessors.ExtractTextTest do
       org = insert(:organization)
 
       # Create a valid credential to pass credential check
-      key = Application.get_env(:agentic, :encryption_key, :crypto.hash(:sha256, "agentic_development_key_change_in_production"))
+      key =
+        Application.get_env(
+          :agentic,
+          :encryption_key,
+          :crypto.hash(:sha256, "agentic_development_key_change_in_production")
+        )
+
       plaintext = Jason.encode!(%{"api_key" => "sk-test-123"})
       iv = :crypto.strong_rand_bytes(16)
       {ciphertext, tag} = :crypto.crypto_one_time_aead(:aes_256_gcm, key, iv, plaintext, "", true)

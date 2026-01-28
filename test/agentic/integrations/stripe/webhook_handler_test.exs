@@ -179,9 +179,7 @@ defmodule Agentic.Integrations.Stripe.WebhookHandlerTest do
       assert {:ok, :processed} = WebhookHandler.handle_event(event, credential)
 
       # Verify the event was recorded for idempotency
-      assert Repo.exists?(
-               from(e in ProcessedEvent, where: e.event_id == ^event_id)
-             )
+      assert Repo.exists?(from(e in ProcessedEvent, where: e.event_id == ^event_id))
     end
 
     test "processing the same event twice returns already_processed on second call" do

@@ -16,9 +16,16 @@ const FlowCanvas = {
     this.maxScale = 2
     this.nodeWidth = 220
     this.nodeHeight = 80
+    this.showMinimap = true
+    this.minimapWidth = 180
+    this.minimapHeight = 120
+    this.minimapDragging = false
+    this.selectedNodes = new Set()
+    this.nodeStates = {} // Track execution states: { nodeId: 'running' | 'success' | 'error' }
 
     this.render()
     this.setupEventListeners()
+    this.setupMinimapListeners()
 
     // Handle events from LiveView
     this.handleEvent("node_added", ({ node }) => {
@@ -43,6 +50,36 @@ const FlowCanvas = {
       this.edges.push(edge)
       this.render()
     })
+
+    this.handleEvent("execution_start", () => {
+      this.nodeStates = {}
+      this.nodes.forEach(n => this.nodeStates[n.id] = 'running')
+      this.render()
+    })
+
+    this.handleEvent("execution_complete", ({ node_states }) => {
+      node_states.forEach(({ id, state }) => {
+        this.nodeStates[id] = state
+      })
+      this.render()
+      setTimeout(() => {
+        this.nodeStates = {}
+        this.render()
+      }, 5000)
+    })
+
+    this.handleEvent("execution_error", () => {
+      Object.keys(this.nodeStates).forEach(id => {
+        if (this.nodeStates[id] === 'running') {
+          this.nodeStates[id] = 'error'
+        }
+      })
+      this.render()
+      setTimeout(() => {
+        this.nodeStates = {}
+        this.render()
+      }, 5000)
+    })
   },
 
   setupEventListeners() {
@@ -66,23 +103,12 @@ const FlowCanvas = {
       }
     })
 
-    // Mouse wheel zoom
+    // Mouse wheel / trackpad scroll for panning
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault()
-      const rect = canvas.getBoundingClientRect()
-      const mouseX = e.clientX - rect.left
-      const mouseY = e.clientY - rect.top
-
-      const delta = e.deltaY > 0 ? 0.9 : 1.1
-      const newScale = Math.min(this.maxScale, Math.max(this.minScale, this.scale * delta))
-
-      if (newScale !== this.scale) {
-        const scaleChange = newScale / this.scale
-        this.pan.x = mouseX - (mouseX - this.pan.x) * scaleChange
-        this.pan.y = mouseY - (mouseY - this.pan.y) * scaleChange
-        this.scale = newScale
-        this.render()
-      }
+      this.pan.x -= e.deltaX
+      this.pan.y -= e.deltaY
+      this.render()
     }, { passive: false })
 
     // Mouse down - start drag, pan, or connection
@@ -131,7 +157,12 @@ const FlowCanvas = {
             originalX: node.position.x,
             originalY: node.position.y
           }
-          this.selectNode(node.id)
+          
+          if (e.shiftKey) {
+            this.toggleNodeSelection(node.id)
+          } else {
+            this.selectNode(node.id)
+          }
         }
         return
       }
@@ -144,20 +175,17 @@ const FlowCanvas = {
         return
       }
 
-      // Canvas background - start panning or deselect
+      // Canvas background - start panning and deselect
       if (e.button === 0) {
-        if (e.altKey || e.target.classList.contains('flow-canvas-bg')) {
-          e.preventDefault()
-          this.panning = {
-            startX: e.clientX,
-            startY: e.clientY,
-            startPanX: this.pan.x,
-            startPanY: this.pan.y
-          }
-        } else {
-          this.selectNode(null)
-          this.selectEdge(null)
+        e.preventDefault()
+        this.panning = {
+          startX: e.clientX,
+          startY: e.clientY,
+          startPanX: this.pan.x,
+          startPanY: this.pan.y
         }
+        this.selectNode(null)
+        this.selectEdge(null)
       }
     })
 
@@ -233,24 +261,99 @@ const FlowCanvas = {
       }
     })
 
-    // Keyboard delete
+    // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault()
+        this.pushEvent("save_workflow", {})
+      }
+
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
 
+      if (e.key === '?') {
+        e.preventDefault()
+        this.pushEvent("toggle_keyboard_help", {})
+      }
+
+      if (e.key === 'Escape') {
+        this.pushEvent("close_config", {})
+      }
+
       if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (this.selectedNode) {
+        if (this.selectedNodes.size > 0) {
           e.preventDefault()
-          this.pushEvent("delete_node", { id: this.selectedNode })
+          this.selectedNodes.forEach(id => {
+            this.pushEvent("delete_node", { id })
+          })
+          this.selectedNodes.clear()
+          this.selectedNode = null
         } else if (this.selectedEdge) {
           e.preventDefault()
           this.pushEvent("delete_edge", { id: this.selectedEdge })
         }
       }
+
+      if ((e.metaKey || e.ctrlKey) && e.key === 'd') {
+        e.preventDefault()
+        if (this.selectedNode) {
+          this.pushEvent("duplicate_node", { id: this.selectedNode })
+        }
+      }
     })
+  },
+
+  setupMinimapListeners() {
+    document.addEventListener('mousedown', (e) => {
+      const minimap = e.target.closest('.flow-minimap')
+      if (!minimap) return
+      
+      e.preventDefault()
+      e.stopPropagation()
+      this.minimapDragging = true
+      this.handleMinimapNav(e)
+    })
+
+    document.addEventListener('mousemove', (e) => {
+      if (!this.minimapDragging) return
+      this.handleMinimapNav(e)
+    })
+
+    document.addEventListener('mouseup', () => {
+      this.minimapDragging = false
+    })
+  },
+
+  handleMinimapNav(e) {
+    const minimap = document.querySelector('.flow-minimap')
+    if (!minimap) return
+    
+    const rect = minimap.getBoundingClientRect()
+    const bounds = this.getNodeBounds()
+    if (!bounds) return
+
+    const padding = 20
+    const scaleX = (this.minimapWidth - padding * 2) / bounds.width
+    const scaleY = (this.minimapHeight - padding * 2) / bounds.height
+    const minimapScale = Math.min(scaleX, scaleY, 0.12)
+
+    const clickX = Math.max(0, Math.min(e.clientX - rect.left, this.minimapWidth))
+    const clickY = Math.max(0, Math.min(e.clientY - rect.top, this.minimapHeight))
+
+    const worldX = bounds.minX + (clickX - padding) / minimapScale
+    const worldY = bounds.minY + (clickY - padding) / minimapScale
+
+    const canvasRect = this.el.getBoundingClientRect()
+    this.pan.x = canvasRect.width / 2 - worldX * this.scale
+    this.pan.y = canvasRect.height / 2 - worldY * this.scale
+    this.render()
   },
 
   selectNode(id) {
     this.selectedNode = id
+    this.selectedNodes.clear()
+    if (id) {
+      this.selectedNodes.add(id)
+    }
     this.selectedEdge = null
     if (id) {
       this.pushEvent("select_node", { id })
@@ -260,9 +363,27 @@ const FlowCanvas = {
     this.render()
   },
 
+  toggleNodeSelection(id) {
+    if (this.selectedNodes.has(id)) {
+      this.selectedNodes.delete(id)
+    } else {
+      this.selectedNodes.add(id)
+    }
+    this.selectedNode = this.selectedNodes.size === 1 ? [...this.selectedNodes][0] : null
+    this.selectedEdge = null
+    
+    if (this.selectedNodes.size === 1) {
+      this.pushEvent("select_node", { id: [...this.selectedNodes][0] })
+    } else {
+      this.pushEvent("select_node", { id: null })
+    }
+    this.render()
+  },
+
   selectEdge(id) {
     this.selectedEdge = id
     this.selectedNode = null
+    this.selectedNodes.clear()
     this.pushEvent("select_node", { id: null })
     this.render()
   },
@@ -368,6 +489,64 @@ const FlowCanvas = {
     this.render()
   },
 
+  toggleMinimap() {
+    this.showMinimap = !this.showMinimap
+    this.render()
+  },
+
+  getNodeBounds() {
+    if (this.nodes.length === 0) return null
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+    this.nodes.forEach(n => {
+      minX = Math.min(minX, n.position.x)
+      minY = Math.min(minY, n.position.y)
+      maxX = Math.max(maxX, n.position.x + this.nodeWidth)
+      maxY = Math.max(maxY, n.position.y + this.nodeHeight)
+    })
+    return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY }
+  },
+
+  renderMinimap() {
+    const bounds = this.getNodeBounds()
+    if (!bounds || !this.showMinimap) return ''
+
+    const padding = 20
+    const scaleX = (this.minimapWidth - padding * 2) / bounds.width
+    const scaleY = (this.minimapHeight - padding * 2) / bounds.height
+    const minimapScale = Math.min(scaleX, scaleY, 0.12)
+
+    const canvasRect = this.el.getBoundingClientRect()
+    const viewportW = canvasRect.width / this.scale
+    const viewportH = canvasRect.height / this.scale
+    const viewportX = -this.pan.x / this.scale
+    const viewportY = -this.pan.y / this.scale
+
+    const nodesHtml = this.nodes.map(node => {
+      const x = padding + (node.position.x - bounds.minX) * minimapScale
+      const y = padding + (node.position.y - bounds.minY) * minimapScale
+      const w = this.nodeWidth * minimapScale
+      const h = this.nodeHeight * minimapScale
+      const styles = this.getCategoryStyles(node.data?.category_color)
+      return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${styles.border};border-radius:2px;opacity:0.8;pointer-events:none"></div>`
+    }).join('')
+
+    const vpX = padding + (viewportX - bounds.minX) * minimapScale
+    const vpY = padding + (viewportY - bounds.minY) * minimapScale
+    const vpW = viewportW * minimapScale
+    const vpH = viewportH * minimapScale
+
+    return `
+      <div class="flow-minimap absolute bottom-12 right-12 z-40" 
+           style="width:${this.minimapWidth}px;height:${this.minimapHeight}px;background:rgba(15,23,42,0.95);border:1px solid #334155;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.4);cursor:crosshair"
+           ondragover="event.preventDefault();event.stopPropagation()"
+           ondrop="event.preventDefault();event.stopPropagation()">
+        <div style="position:absolute;top:4px;left:8px;font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;pointer-events:none">Overview</div>
+        ${nodesHtml}
+        <div class="minimap-viewport" style="position:absolute;left:${vpX}px;top:${vpY}px;width:${Math.max(vpW, 10)}px;height:${Math.max(vpH, 10)}px;border:2px solid #60a5fa;border-radius:3px;background:rgba(96,165,250,0.15);pointer-events:none;transition:left 0.05s,top 0.05s"></div>
+      </div>
+    `
+  },
+
   getCategoryStyles(color) {
     const styles = {
       emerald: { border: '#10b981', bg: '#ecfdf5', text: '#047857' },
@@ -378,6 +557,34 @@ const FlowCanvas = {
       gray: { border: '#6b7280', bg: '#f9fafb', text: '#374151' }
     }
     return styles[color] || styles.gray
+  },
+
+  getExecutionStateStyles(nodeId) {
+    const state = this.nodeStates[nodeId]
+    if (!state) return { border: null, glow: null, animation: '' }
+    
+    switch (state) {
+      case 'running':
+        return {
+          border: '#3b82f6',
+          glow: '0 0 0 3px rgba(59, 130, 246, 0.4), 0 0 20px rgba(59, 130, 246, 0.3)',
+          animation: 'animation: flow-pulse 1.5s ease-in-out infinite;'
+        }
+      case 'success':
+        return {
+          border: '#10b981',
+          glow: '0 0 0 3px rgba(16, 185, 129, 0.4), 0 0 20px rgba(16, 185, 129, 0.3)',
+          animation: ''
+        }
+      case 'error':
+        return {
+          border: '#ef4444',
+          glow: '0 0 0 3px rgba(239, 68, 68, 0.4), 0 0 20px rgba(239, 68, 68, 0.3)',
+          animation: ''
+        }
+      default:
+        return { border: null, glow: null, animation: '' }
+    }
   },
 
   render() {
@@ -396,22 +603,33 @@ const FlowCanvas = {
     // Build nodes HTML
     const nodesHtml = this.nodes.map(node => {
       const styles = this.getCategoryStyles(node.data?.category_color)
-      const selected = this.selectedNode === node.id
+      const execStyles = this.getExecutionStateStyles(node.id)
+      const isSelected = this.selectedNodes.has(node.id)
+      const isPrimary = this.selectedNode === node.id
       const { x, y } = node.position
+      
+      const borderColor = execStyles.border || styles.border
+      const boxShadow = execStyles.glow || '0 4px 12px rgba(0,0,0,0.1)'
+      const defaultShadow = execStyles.glow || '0 4px 12px rgba(0,0,0,0.1)'
+      const hoverShadow = execStyles.glow || '0 8px 20px rgba(0,0,0,0.15)'
 
       return `
         <div
-          class="flow-node absolute rounded-xl cursor-grab select-none ${selected ? 'ring-2 ring-blue-500 ring-offset-2' : ''}"
+          class="flow-node absolute rounded-xl cursor-grab select-none ${isSelected ? (isPrimary ? 'ring-2 ring-blue-500 ring-offset-2' : 'ring-2 ring-blue-400/50 ring-offset-1') : ''}"
           style="
             left: ${x}px; top: ${y}px;
             width: ${this.nodeWidth}px;
-            border: 2px solid ${styles.border};
+            border: 2px solid ${borderColor};
             background: ${styles.bg};
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: ${boxShadow};
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            ${execStyles.animation}
           "
+          onmouseenter="this.style.transform='scale(1.02)';this.style.boxShadow='${hoverShadow}'"
+          onmouseleave="this.style.transform='scale(1)';this.style.boxShadow='${defaultShadow}'"
           data-id="${node.id}"
         >
-          ${selected ? `
+          ${isSelected ? `
             <button class="flow-node-delete absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 shadow z-10" data-delete-node="${node.id}">
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
@@ -468,25 +686,31 @@ const FlowCanvas = {
         <!-- Overlay SVG for temp edges (screen coords) -->
         <svg class="flow-edges-overlay absolute inset-0 w-full h-full pointer-events-none" style="overflow:visible"></svg>
 
-        <!-- Controls -->
-        <div class="flow-controls absolute top-4 right-4 flex flex-col gap-1 bg-gray-800/90 rounded-lg p-1.5 shadow-lg border border-gray-700 z-50">
-          <button onclick="window.flowCanvas.zoomIn()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Zoom In">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6"/></svg>
-          </button>
-          <div class="zoom-level text-center text-xs text-gray-400 py-0.5">${Math.round(this.scale * 100)}%</div>
+        <!-- Zoom Controls - positioned above minimap -->
+        <div class="flow-controls absolute bottom-${this.showMinimap ? '36' : '12'} right-12 flex items-center gap-1 bg-gray-800/90 rounded-lg p-1 shadow-lg border border-gray-700 z-50" style="bottom: ${this.showMinimap ? '148px' : '48px'}">
           <button onclick="window.flowCanvas.zoomOut()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Zoom Out">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6"/></svg>
           </button>
-          <div class="border-t border-gray-700 my-0.5"></div>
-          <button onclick="window.flowCanvas.fitToView()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Fit">
+          <div class="zoom-level text-center text-xs text-gray-400 px-2 min-w-[42px]">${Math.round(this.scale * 100)}%</div>
+          <button onclick="window.flowCanvas.zoomIn()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Zoom In">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6"/></svg>
+          </button>
+          <div class="border-l border-gray-700 h-5 mx-0.5"></div>
+          <button onclick="window.flowCanvas.fitToView()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Fit to View">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5"/></svg>
           </button>
-          <button onclick="window.flowCanvas.resetView()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Reset">
+          <button onclick="window.flowCanvas.resetView()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded" title="Reset View">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <div class="border-l border-gray-700 h-5 mx-0.5"></div>
+          <button onclick="window.flowCanvas.toggleMinimap()" class="w-7 h-7 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-700 rounded ${this.showMinimap ? 'bg-gray-700' : ''}" title="Toggle Minimap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
           </button>
         </div>
 
-        <div class="absolute bottom-3 right-3 text-xs text-gray-500 z-50">Scroll to zoom • Drag background to pan</div>
+        ${this.renderMinimap()}
+
+        <div class="absolute bottom-3 left-3 text-xs text-gray-500 z-50">Drag canvas to pan • Press <kbd class="px-1 py-0.5 bg-gray-700 rounded text-gray-400">?</kbd> for shortcuts</div>
       </div>
     `
 

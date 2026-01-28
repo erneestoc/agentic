@@ -89,8 +89,8 @@ defmodule AgenticWeb.WorkflowLive.VariablePickerComponent do
               autofocus
             />
           </div>
-
-          <!-- Variable List -->
+          
+    <!-- Variable List -->
           <div class="max-h-60 overflow-y-auto">
             <%= if @variables == [] do %>
               <div class="p-4 text-center text-base-content/60 text-sm">
@@ -109,7 +109,7 @@ defmodule AgenticWeb.WorkflowLive.VariablePickerComponent do
                   <div class="flex-1">
                     <div class="font-mono text-sm text-primary">{"{{#{var.path}}}"}</div>
                     <div class="text-xs text-base-content/60">
-                      <%= var.node_name %> &rarr; <%= var.output_name %>
+                      {var.node_name} &rarr; {var.output_name}
                     </div>
                   </div>
                 </button>

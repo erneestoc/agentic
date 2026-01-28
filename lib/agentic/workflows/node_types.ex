@@ -49,7 +49,8 @@ defmodule Agentic.Workflows.NodeTypes do
     # ============================================
     "trigger_webhook" => %{
       label: "Webhook",
-      description: "Trigger when an HTTP request is received. Use this to connect external services.",
+      description:
+        "Trigger when an HTTP request is received. Use this to connect external services.",
       category: :trigger,
       inputs: [],
       outputs: ["data"],
@@ -171,7 +172,8 @@ defmodule Agentic.Workflows.NodeTypes do
     # ============================================
     "ai_prompt" => %{
       label: "AI Prompt",
-      description: "Send a prompt to an AI model and get a response. Great for text generation, analysis, or extraction.",
+      description:
+        "Send a prompt to an AI model and get a response. Great for text generation, analysis, or extraction.",
       category: :ai,
       inputs: ["input"],
       outputs: ["response", "error"],
@@ -219,7 +221,8 @@ defmodule Agentic.Workflows.NodeTypes do
     },
     "ai_assistant" => %{
       label: "Ask Assistant",
-      description: "Send a message to one of your configured Assistants. The assistant will use its personality and tools.",
+      description:
+        "Send a message to one of your configured Assistants. The assistant will use its personality and tools.",
       category: :ai,
       inputs: ["message"],
       outputs: ["response", "error"],
@@ -243,7 +246,8 @@ defmodule Agentic.Workflows.NodeTypes do
     },
     "ai_extract" => %{
       label: "AI Extract",
-      description: "Use AI to extract structured data from text. Define the fields you want to extract.",
+      description:
+        "Use AI to extract structured data from text. Define the fields you want to extract.",
       category: :ai,
       inputs: ["text"],
       outputs: ["data", "error"],
@@ -274,7 +278,8 @@ defmodule Agentic.Workflows.NodeTypes do
           type: :textarea,
           label: "Instructions",
           description: "Additional instructions for extraction",
-          default: "Extract the following information from the text. Return null for missing fields.",
+          default:
+            "Extract the following information from the text. Return null for missing fields.",
           group: :basic
         }
       },
@@ -284,7 +289,8 @@ defmodule Agentic.Workflows.NodeTypes do
     },
     "ai_classify" => %{
       label: "AI Classify",
-      description: "Use AI to classify text into categories. Great for routing, sentiment analysis, or intent detection.",
+      description:
+        "Use AI to classify text into categories. Great for routing, sentiment analysis, or intent detection.",
       category: :ai,
       inputs: ["text"],
       outputs: ["category", "confidence"],
@@ -310,7 +316,8 @@ defmodule Agentic.Workflows.NodeTypes do
     },
     "agent" => %{
       label: "AI Agent",
-      description: "Autonomous AI agent that can use tools and maintain conversation context. Runs a ReAct-style loop to reason and act.",
+      description:
+        "Autonomous AI agent that can use tools and maintain conversation context. Runs a ReAct-style loop to reason and act.",
       category: :ai,
       inputs: ["input"],
       outputs: ["response", "error"],
@@ -334,7 +341,8 @@ defmodule Agentic.Workflows.NodeTypes do
           type: :textarea,
           label: "System Prompt",
           description: "Instructions for the agent's behavior and capabilities",
-          default: "You are a helpful AI assistant. Use the available tools to help the user accomplish their task.",
+          default:
+            "You are a helpful AI assistant. Use the available tools to help the user accomplish their task.",
           group: :basic
         },
         tools: %{
@@ -440,7 +448,7 @@ defmodule Agentic.Workflows.NodeTypes do
           description: "How long to wait for tool response",
           default: 30000,
           min: 1000,
-          max: 300000,
+          max: 300_000,
           group: :advanced
         },
         on_error: %{
@@ -462,7 +470,8 @@ defmodule Agentic.Workflows.NodeTypes do
     # ============================================
     "condition" => %{
       label: "If/Else",
-      description: "Branch your automation based on a condition. Route data down different paths.",
+      description:
+        "Branch your automation based on a condition. Route data down different paths.",
       category: :logic,
       inputs: ["input"],
       outputs: ["true", "false"],
@@ -604,7 +613,8 @@ defmodule Agentic.Workflows.NodeTypes do
     # ============================================
     "transform_data" => %{
       label: "Transform",
-      description: "Reshape data using a simple mapping. Rename fields, extract values, or restructure data.",
+      description:
+        "Reshape data using a simple mapping. Rename fields, extract values, or restructure data.",
       category: :transform,
       inputs: ["input"],
       outputs: ["output"],
@@ -632,7 +642,8 @@ defmodule Agentic.Workflows.NodeTypes do
           label: "JavaScript Code",
           language: "javascript",
           description: "Write JavaScript. Use 'input' variable and return the result.",
-          default: "// Transform the input\nconst result = {\n  processed: true,\n  data: input\n};\nreturn result;"
+          default:
+            "// Transform the input\nconst result = {\n  processed: true,\n  data: input\n};\nreturn result;"
         }
       },
       defaults: %{
@@ -800,7 +811,8 @@ defmodule Agentic.Workflows.NodeTypes do
         line_items: %{
           type: :json,
           label: "Line Items",
-          description: "Products to sell. Each item needs name, price, quantity. Use {{variable}} for dynamic values.",
+          description:
+            "Products to sell. Each item needs name, price, quantity. Use {{variable}} for dynamic values.",
           default: ~s([{"name": "Product", "price": 10.00, "quantity": 1}]),
           group: :basic
         },
@@ -814,7 +826,8 @@ defmodule Agentic.Workflows.NodeTypes do
         metadata: %{
           type: :keyvalue,
           label: "Metadata",
-          description: "Key-value pairs attached to the payment link. Use {{variable}} for dynamic values.",
+          description:
+            "Key-value pairs attached to the payment link. Use {{variable}} for dynamic values.",
           default: %{},
           group: :advanced
         },
@@ -846,7 +859,8 @@ defmodule Agentic.Workflows.NodeTypes do
         to: %{
           type: :string,
           label: "Recipient",
-          description: "Phone number with country code (e.g., +1234567890) or use {{from}} to reply",
+          description:
+            "Phone number with country code (e.g., +1234567890) or use {{from}} to reply",
           default: "{{from}}",
           group: :basic
         },
@@ -1020,7 +1034,9 @@ defmodule Agentic.Workflows.NodeTypes do
   """
   def default_config(type) do
     case get(type) do
-      nil -> %{}
+      nil ->
+        %{}
+
       node_def ->
         node_def.config_schema
         |> Enum.map(fn {key, schema} -> {key, schema[:default]} end)

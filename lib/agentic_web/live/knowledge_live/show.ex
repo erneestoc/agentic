@@ -29,7 +29,9 @@ defmodule AgenticWeb.KnowledgeLive.Show do
   @impl true
   def handle_info({:status_changed, updated_source}, socket) do
     # Reload to get updated chunks (org-scoped)
-    source = Knowledge.get_knowledge_source_with_chunks!(updated_source.id, socket.assigns.organization)
+    source =
+      Knowledge.get_knowledge_source_with_chunks!(updated_source.id, socket.assigns.organization)
+
     {:noreply, assign(socket, :source, source)}
   end
 
@@ -45,8 +47,19 @@ defmodule AgenticWeb.KnowledgeLive.Show do
     <div class="container mx-auto px-4 py-8">
       <div class="mb-6">
         <.link navigate={~p"/knowledge"} class="btn btn-ghost btn-sm gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            />
           </svg>
           Back to Knowledge Bases
         </.link>
@@ -56,10 +69,10 @@ defmodule AgenticWeb.KnowledgeLive.Show do
         <div class="card-body">
           <div class="flex items-start justify-between">
             <div>
-              <h1 class="text-2xl font-bold"><%= @source.name || @source.file_name %></h1>
-              <p class="text-base-content/60 mt-1"><%= @source.file_name %></p>
+              <h1 class="text-2xl font-bold">{@source.name || @source.file_name}</h1>
+              <p class="text-base-content/60 mt-1">{@source.file_name}</p>
             </div>
-            <%= status_badge(@source.status) %>
+            {status_badge(@source.status)}
           </div>
 
           <div class="divider"></div>
@@ -67,28 +80,38 @@ defmodule AgenticWeb.KnowledgeLive.Show do
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div class="stat bg-base-200 rounded-lg">
               <div class="stat-title">File Type</div>
-              <div class="stat-value text-lg"><%= String.upcase(@source.file_type) %></div>
+              <div class="stat-value text-lg">{String.upcase(@source.file_type)}</div>
             </div>
             <div class="stat bg-base-200 rounded-lg">
               <div class="stat-title">Chunks</div>
-              <div class="stat-value text-lg"><%= @source.chunk_count || 0 %></div>
+              <div class="stat-value text-lg">{@source.chunk_count || 0}</div>
             </div>
             <div class="stat bg-base-200 rounded-lg">
               <div class="stat-title">Status</div>
-              <div class="stat-value text-lg capitalize"><%= @source.status %></div>
+              <div class="stat-value text-lg capitalize">{@source.status}</div>
             </div>
             <div class="stat bg-base-200 rounded-lg">
               <div class="stat-title">Created</div>
-              <div class="stat-value text-lg"><%= format_date(@source.inserted_at) %></div>
+              <div class="stat-value text-lg">{format_date(@source.inserted_at)}</div>
             </div>
           </div>
 
           <%= if @source.status == "failed" && @source.error_message do %>
             <div class="alert alert-error mt-4">
-              <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="stroke-current shrink-0 h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
-              <span><%= @source.error_message %></span>
+              <span>{@source.error_message}</span>
             </div>
           <% end %>
 
@@ -99,10 +122,14 @@ defmodule AgenticWeb.KnowledgeLive.Show do
                 <%= for chunk <- @source.chunks do %>
                   <div class="p-4 bg-base-200 rounded-lg">
                     <div class="flex justify-between items-center mb-2">
-                      <span class="text-sm font-medium">Chunk #<%= chunk.chunk_index + 1 %></span>
-                      <span class="text-xs text-base-content/60"><%= String.length(chunk.content) %> chars</span>
+                      <span class="text-sm font-medium">Chunk #{chunk.chunk_index + 1}</span>
+                      <span class="text-xs text-base-content/60">
+                        {String.length(chunk.content)} chars
+                      </span>
                     </div>
-                    <p class="text-sm text-base-content/80 whitespace-pre-wrap line-clamp-4"><%= chunk.content %></p>
+                    <p class="text-sm text-base-content/80 whitespace-pre-wrap line-clamp-4">
+                      {chunk.content}
+                    </p>
                   </div>
                 <% end %>
               </div>
@@ -119,7 +146,13 @@ defmodule AgenticWeb.KnowledgeLive.Show do
 
     ~H"""
     <span class="badge badge-success badge-lg gap-1">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-4 w-4"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
       </svg>
       Ready
@@ -132,8 +165,19 @@ defmodule AgenticWeb.KnowledgeLive.Show do
 
     ~H"""
     <span class="badge badge-error badge-lg gap-1">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-4 w-4"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        />
       </svg>
       Failed
     </span>
@@ -145,8 +189,7 @@ defmodule AgenticWeb.KnowledgeLive.Show do
 
     ~H"""
     <span class="badge badge-info badge-lg gap-1">
-      <span class="loading loading-spinner loading-sm"></span>
-      Processing
+      <span class="loading loading-spinner loading-sm"></span> Processing
     </span>
     """
   end

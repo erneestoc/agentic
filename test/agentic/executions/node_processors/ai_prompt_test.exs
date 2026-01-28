@@ -182,7 +182,11 @@ defmodule Agentic.Executions.NodeProcessors.AIPromptTest do
           id: Ecto.UUID.generate(),
           name: "Test OpenAI",
           provider: "openai_compatible",
-          config: encrypt_config(%{"api_key" => "sk-test-123", "base_url" => "http://localhost:9999/v1"}),
+          config:
+            encrypt_config(%{
+              "api_key" => "sk-test-123",
+              "base_url" => "http://localhost:9999/v1"
+            }),
           organization_id: org.id
         })
 
@@ -233,19 +237,21 @@ defmodule Agentic.Executions.NodeProcessors.AIPromptTest do
         assert length(messages) == 1
         assert hd(messages).role == "user"
 
-        {:ok, %{
-          content: "Hello, I am the assistant!",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 10, completion_tokens: 5, total_tokens: 15}
-        }}
+        {:ok,
+         %{
+           content: "Hello, I am the assistant!",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 10, completion_tokens: 5, total_tokens: 15}
+         }}
       end)
 
-      node = build_node(%{
-        "prompt" => "Hello {{name}}",
-        "credential_id" => nil,
-        "llm_adapter" => MockAdapter
-      })
+      node =
+        build_node(%{
+          "prompt" => "Hello {{name}}",
+          "credential_id" => nil,
+          "llm_adapter" => MockAdapter
+        })
 
       assert {:ok, result} = AIPrompt.execute(node, %{"name" => "World"})
       assert result.response == "Hello, I am the assistant!"
@@ -256,19 +262,21 @@ defmodule Agentic.Executions.NodeProcessors.AIPromptTest do
         user_message = hd(messages)
         assert user_message.content == "Hello Alice, you are 30 years old"
 
-        {:ok, %{
-          content: "Greeting received",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 12, completion_tokens: 3, total_tokens: 15}
-        }}
+        {:ok,
+         %{
+           content: "Greeting received",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 12, completion_tokens: 3, total_tokens: 15}
+         }}
       end)
 
-      node = build_node(%{
-        "prompt" => "Hello {{name}}, you are {{age}} years old",
-        "credential_id" => nil,
-        "llm_adapter" => MockAdapter
-      })
+      node =
+        build_node(%{
+          "prompt" => "Hello {{name}}, you are {{age}} years old",
+          "credential_id" => nil,
+          "llm_adapter" => MockAdapter
+        })
 
       assert {:ok, result} = AIPrompt.execute(node, %{"name" => "Alice", "age" => "30"})
       assert result.response == "Greeting received"
@@ -278,20 +286,22 @@ defmodule Agentic.Executions.NodeProcessors.AIPromptTest do
       expect(MockAdapter, :chat, fn _config, _messages, opts ->
         assert Keyword.get(opts, :temperature) == 0.3
 
-        {:ok, %{
-          content: "Response",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 5, completion_tokens: 2, total_tokens: 7}
-        }}
+        {:ok,
+         %{
+           content: "Response",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 5, completion_tokens: 2, total_tokens: 7}
+         }}
       end)
 
-      node = build_node(%{
-        "prompt" => "Test prompt",
-        "credential_id" => nil,
-        "temperature" => 0.3,
-        "llm_adapter" => MockAdapter
-      })
+      node =
+        build_node(%{
+          "prompt" => "Test prompt",
+          "credential_id" => nil,
+          "temperature" => 0.3,
+          "llm_adapter" => MockAdapter
+        })
 
       assert {:ok, _result} = AIPrompt.execute(node, %{})
     end
@@ -301,11 +311,12 @@ defmodule Agentic.Executions.NodeProcessors.AIPromptTest do
         {:error, {:api_error, 500, "Internal server error"}}
       end)
 
-      node = build_node(%{
-        "prompt" => "Test prompt",
-        "credential_id" => nil,
-        "llm_adapter" => MockAdapter
-      })
+      node =
+        build_node(%{
+          "prompt" => "Test prompt",
+          "credential_id" => nil,
+          "llm_adapter" => MockAdapter
+        })
 
       assert {:error, {:api_error, 500, "Internal server error"}} = AIPrompt.execute(node, %{})
     end
@@ -315,38 +326,42 @@ defmodule Agentic.Executions.NodeProcessors.AIPromptTest do
         # Config should have the default model
         assert config.model == "gpt-4o-mini"
 
-        {:ok, %{
-          content: "Response",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 5, completion_tokens: 2, total_tokens: 7}
-        }}
+        {:ok,
+         %{
+           content: "Response",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 5, completion_tokens: 2, total_tokens: 7}
+         }}
       end)
 
-      node = build_node(%{
-        "prompt" => "Test",
-        "credential_id" => nil,
-        "llm_adapter" => MockAdapter
-      })
+      node =
+        build_node(%{
+          "prompt" => "Test",
+          "credential_id" => nil,
+          "llm_adapter" => MockAdapter
+        })
 
       assert {:ok, _result} = AIPrompt.execute(node, %{})
     end
 
     test "handles atom keys in config for llm_adapter" do
       expect(MockAdapter, :chat, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: "Response with atom key adapter",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 5, completion_tokens: 4, total_tokens: 9}
-        }}
+        {:ok,
+         %{
+           content: "Response with atom key adapter",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 5, completion_tokens: 4, total_tokens: 9}
+         }}
       end)
 
-      node = build_node(%{
-        prompt: "Test",
-        credential_id: nil,
-        llm_adapter: MockAdapter
-      })
+      node =
+        build_node(%{
+          prompt: "Test",
+          credential_id: nil,
+          llm_adapter: MockAdapter
+        })
 
       assert {:ok, result} = AIPrompt.execute(node, %{})
       assert result.response == "Response with atom key adapter"

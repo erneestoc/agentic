@@ -24,8 +24,12 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponentTest do
 
     test "loads existing test cases" do
       workflow = insert(:workflow)
+
       {:ok, _test_case} =
-        Workflows.create_test_case(workflow, %{name: "Test Case 1", input_data: %{"key" => "value"}})
+        Workflows.create_test_case(workflow, %{
+          name: "Test Case 1",
+          input_data: %{"key" => "value"}
+        })
 
       {:ok, socket} = update_component(TestPanelComponent, %{workflow: workflow})
 
@@ -39,7 +43,9 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponentTest do
 
       # Simulate parent pushing results via send_update (includes workflow)
       results = %{trace: [], result: %{output: "test"}}
-      {:ok, socket} = update_component(TestPanelComponent, %{workflow: workflow, results: results}, socket)
+
+      {:ok, socket} =
+        update_component(TestPanelComponent, %{workflow: workflow, results: results}, socket)
 
       assert socket.assigns.results == results
       assert socket.assigns.running == false
@@ -51,7 +57,8 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponentTest do
       {:ok, socket} = update_component(TestPanelComponent, %{workflow: workflow})
 
       # Simulate parent pushing error via send_update (includes workflow)
-      {:ok, socket} = update_component(TestPanelComponent, %{workflow: workflow, error: "Test failed"}, socket)
+      {:ok, socket} =
+        update_component(TestPanelComponent, %{workflow: workflow, error: "Test failed"}, socket)
 
       assert socket.assigns.error == "Test failed"
       assert socket.assigns.running == false
@@ -110,8 +117,12 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponentTest do
   describe "handle_event/3 load_test_case" do
     test "loads selected test case into input" do
       workflow = insert(:workflow)
+
       {:ok, test_case} =
-        Workflows.create_test_case(workflow, %{name: "Test Case 1", input_data: %{"key" => "value"}})
+        Workflows.create_test_case(workflow, %{
+          name: "Test Case 1",
+          input_data: %{"key" => "value"}
+        })
 
       {:ok, socket} = update_component(TestPanelComponent, %{workflow: workflow})
 
@@ -206,6 +217,7 @@ defmodule AgenticWeb.WorkflowLive.TestPanelComponentTest do
   describe "handle_event/3 delete_test_case" do
     test "removes test case from list" do
       workflow = insert(:workflow)
+
       {:ok, test_case} =
         Workflows.create_test_case(workflow, %{name: "Test Case 1", input_data: %{}})
 

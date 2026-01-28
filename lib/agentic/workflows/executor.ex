@@ -91,9 +91,17 @@ defmodule Agentic.Workflows.Executor do
 
     try do
       {final_context, _merge_state, trace} =
-        Enum.reduce(start_nodes, {initial_context, merge_state, initial_trace}, fn node, {ctx, mstate, tr} ->
+        Enum.reduce(start_nodes, {initial_context, merge_state, initial_trace}, fn node,
+                                                                                   {ctx, mstate,
+                                                                                    tr} ->
           execute_node_and_successors(
-            node, adjacency, incoming, workflow, ctx, mstate, tr
+            node,
+            adjacency,
+            incoming,
+            workflow,
+            ctx,
+            mstate,
+            tr
           )
         end)
 
@@ -139,6 +147,7 @@ defmodule Agentic.Workflows.Executor do
     |> Enum.filter(fn node -> node.type == "merge" end)
     |> Enum.reduce(%{}, fn node, acc ->
       incoming_count = length(Map.get(incoming, node.id, []))
+
       Map.put(acc, node.id, %{
         expected: incoming_count,
         received: MapSet.new(),
@@ -147,13 +156,28 @@ defmodule Agentic.Workflows.Executor do
     end)
   end
 
-  defp execute_node_and_successors(node, adjacency, incoming, workflow, context, merge_state, trace) do
+  defp execute_node_and_successors(
+         node,
+         adjacency,
+         incoming,
+         workflow,
+         context,
+         merge_state,
+         trace
+       ) do
     case execute_node(node, context) do
       {:ok, %{__loop__: true} = loop_output} ->
         # Handle loop iteration
-        {result_context, result_trace} = handle_loop_iteration(
-          node, adjacency, workflow, context, loop_output, trace
-        )
+        {result_context, result_trace} =
+          handle_loop_iteration(
+            node,
+            adjacency,
+            workflow,
+            context,
+            loop_output,
+            trace
+          )
+
         {result_context, merge_state, result_trace}
 
       {:ok, output} ->
@@ -166,15 +190,29 @@ defmodule Agentic.Workflows.Executor do
         # Get successors and execute
         successors = get_successors(node.id, adjacency, workflow, output)
 
-        Enum.reduce(successors, {new_context, merge_state, trace}, fn successor_node, {ctx, mstate, tr} ->
+        Enum.reduce(successors, {new_context, merge_state, trace}, fn successor_node,
+                                                                      {ctx, mstate, tr} ->
           if successor_node.type == "merge" do
             handle_merge_arrival(
-              successor_node, node.id, output,
-              adjacency, incoming, workflow, ctx, mstate, tr
+              successor_node,
+              node.id,
+              output,
+              adjacency,
+              incoming,
+              workflow,
+              ctx,
+              mstate,
+              tr
             )
           else
             execute_node_and_successors(
-              successor_node, adjacency, incoming, workflow, ctx, mstate, tr
+              successor_node,
+              adjacency,
+              incoming,
+              workflow,
+              ctx,
+              mstate,
+              tr
             )
           end
         end)
@@ -189,21 +227,35 @@ defmodule Agentic.Workflows.Executor do
     end
   end
 
-  defp handle_merge_arrival(merge_node, source_node_id, branch_output, adjacency, incoming, workflow, context, merge_state, trace) do
+  defp handle_merge_arrival(
+         merge_node,
+         source_node_id,
+         branch_output,
+         adjacency,
+         incoming,
+         workflow,
+         context,
+         merge_state,
+         trace
+       ) do
     node_id = merge_node.id
     state = Map.get(merge_state, node_id)
 
-    new_state = %{state |
-      received: MapSet.put(state.received, source_node_id),
-      outputs: state.outputs ++ [{source_node_id, branch_output}]
+    new_state = %{
+      state
+      | received: MapSet.put(state.received, source_node_id),
+        outputs: state.outputs ++ [{source_node_id, branch_output}]
     }
 
     new_merge_state = Map.put(merge_state, node_id, new_state)
 
     edges = Map.get(incoming, node_id, [])
-    executed_branches = Enum.filter(edges, fn edge ->
-      Map.has_key?(context, edge.source_node_id)
-    end)
+
+    executed_branches =
+      Enum.filter(edges, fn edge ->
+        Map.has_key?(context, edge.source_node_id)
+      end)
+
     expected_count = max(length(executed_branches), 1)
 
     if MapSet.size(new_state.received) >= expected_count do
@@ -211,7 +263,13 @@ defmodule Agentic.Workflows.Executor do
       merge_context = Map.put(context, :__merge_inputs__, Enum.map(sorted_outputs, &elem(&1, 1)))
 
       execute_node_and_successors(
-        merge_node, adjacency, incoming, workflow, merge_context, new_merge_state, trace
+        merge_node,
+        adjacency,
+        incoming,
+        workflow,
+        merge_context,
+        new_merge_state,
+        trace
       )
     else
       {context, new_merge_state, trace}
@@ -250,10 +308,12 @@ defmodule Agentic.Workflows.Executor do
         !!get_output_value(output, handle)
 
       %{"type" => "boolean_result", "expected" => expected} ->
-        output_result = case Map.has_key?(output, :result) do
-          true -> output[:result]
-          false -> output["result"]
-        end
+        output_result =
+          case Map.has_key?(output, :result) do
+            true -> output[:result]
+            false -> output["result"]
+          end
+
         output_result == expected
 
       %{"type" => "field_equals", "field" => field, "value" => expected} ->
@@ -296,7 +356,8 @@ defmodule Agentic.Workflows.Executor do
     {results, final_context, final_trace} =
       items
       |> Enum.with_index()
-      |> Enum.reduce({[], context, trace}, fn {item, index}, {acc_results, acc_context, acc_trace} ->
+      |> Enum.reduce({[], context, trace}, fn {item, index},
+                                              {acc_results, acc_context, acc_trace} ->
         iter_context =
           acc_context
           |> inject_loop_variable(item_var, item)
@@ -326,7 +387,9 @@ defmodule Agentic.Workflows.Executor do
     merge_state = identify_merge_nodes(workflow, incoming)
 
     {final_context, _mstate, final_trace, outputs} =
-      Enum.reduce(successors, {iter_context, merge_state, trace, []}, fn successor, {ctx, mstate, tr, acc_outputs} ->
+      Enum.reduce(successors, {iter_context, merge_state, trace, []}, fn successor,
+                                                                         {ctx, mstate, tr,
+                                                                          acc_outputs} ->
         {result_ctx, result_mstate, result_trace} =
           execute_node_and_successors(successor, adjacency, incoming, workflow, ctx, mstate, tr)
 
@@ -398,74 +461,81 @@ defmodule Agentic.Workflows.Executor do
         url = render_template(get_config_value(config, "url", ""), context)
         method = get_config_value(config, "method", "GET")
 
-        {:ok, %{
-          simulated: true,
-          would_call: url,
-          method: method,
-          message: "HTTP request simulated in dry run mode"
-        }}
+        {:ok,
+         %{
+           simulated: true,
+           would_call: url,
+           method: method,
+           message: "HTTP request simulated in dry run mode"
+         }}
 
       "send_whatsapp" ->
         to = render_template(get_config_value(config, "to", ""), context)
         message = render_template(get_config_value(config, "message", ""), context)
 
-        {:ok, %{
-          simulated: true,
-          would_send_to: to,
-          message_preview: String.slice(message, 0, 100),
-          message: "WhatsApp message simulated in dry run mode"
-        }}
+        {:ok,
+         %{
+           simulated: true,
+           would_send_to: to,
+           message_preview: String.slice(message, 0, 100),
+           message: "WhatsApp message simulated in dry run mode"
+         }}
 
       "send_email" ->
         to = render_template(get_config_value(config, "to", ""), context)
         subject = render_template(get_config_value(config, "subject", ""), context)
 
-        {:ok, %{
-          simulated: true,
-          would_email: to,
-          subject: subject,
-          message: "Email send simulated in dry run mode"
-        }}
+        {:ok,
+         %{
+           simulated: true,
+           would_email: to,
+           subject: subject,
+           message: "Email send simulated in dry run mode"
+         }}
 
       "send_sms" ->
         to = render_template(get_config_value(config, "to", ""), context)
         body = render_template(get_config_value(config, "body", ""), context)
 
-        {:ok, %{
-          simulated: true,
-          would_send_to: to,
-          message_preview: String.slice(body, 0, 100),
-          message: "SMS send simulated in dry run mode"
-        }}
+        {:ok,
+         %{
+           simulated: true,
+           would_send_to: to,
+           message_preview: String.slice(body, 0, 100),
+           message: "SMS send simulated in dry run mode"
+         }}
 
       "send_slack" ->
         channel = render_template(get_config_value(config, "channel", ""), context)
         text = render_template(get_config_value(config, "text", ""), context)
 
-        {:ok, %{
-          simulated: true,
-          would_post_to: channel,
-          message_preview: String.slice(text, 0, 100),
-          message: "Slack message simulated in dry run mode"
-        }}
+        {:ok,
+         %{
+           simulated: true,
+           would_post_to: channel,
+           message_preview: String.slice(text, 0, 100),
+           message: "Slack message simulated in dry run mode"
+         }}
 
       "mcp_tool" ->
         tool_name = get_config_value(config, "tool_name", "")
         arguments = get_config_value(config, "arguments", "{}")
 
-        {:ok, %{
-          simulated: true,
-          would_call_tool: tool_name,
-          arguments: arguments,
-          message: "MCP tool call simulated in dry run mode"
-        }}
+        {:ok,
+         %{
+           simulated: true,
+           would_call_tool: tool_name,
+           arguments: arguments,
+           message: "MCP tool call simulated in dry run mode"
+         }}
 
       "create_payment_link" ->
-        {:ok, %{
-          simulated: true,
-          would_create: "Stripe Payment Link",
-          message: "Payment link creation simulated in dry run mode"
-        }}
+        {:ok,
+         %{
+           simulated: true,
+           would_create: "Stripe Payment Link",
+           message: "Payment link creation simulated in dry run mode"
+         }}
 
       _ ->
         {:ok, %{simulated: true, message: "Node simulated in dry run mode"}}

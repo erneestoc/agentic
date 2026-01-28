@@ -23,7 +23,7 @@ defmodule AgenticWeb.AgentLive.IndexTest do
       {:ok, _view, html} = live(conn, ~p"/agents")
 
       assert html =~ "No assistants yet"
-      assert html =~ "Create your first assistant to get started"
+      assert html =~ "Create AI-powered assistants that can chat, answer questions, and use tools"
     end
 
     test "lists agents for the organization", %{conn: conn, org: org} do

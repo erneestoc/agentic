@@ -36,7 +36,9 @@ defmodule AgenticWeb.IntegrationLive.Index do
       <div class="flex justify-between items-center mb-8">
         <div>
           <h1 class="text-3xl font-bold">Connections</h1>
-          <p class="text-base-content/60 mt-1">Connect to messaging platforms, APIs, and external services</p>
+          <p class="text-base-content/60 mt-1">
+            Connect to messaging platforms, APIs, and external services
+          </p>
         </div>
         <.link patch={~p"/integrations/new"} class="btn btn-primary">
           New Connection
@@ -48,14 +50,14 @@ defmodule AgenticWeb.IntegrationLive.Index do
           <div class="card bg-base-100 shadow-xl">
             <div class="card-body">
               <h2 class="card-title">
-                <%= integration.name %>
+                {integration.name}
                 <span class={"badge #{type_badge_class(integration.type)}"}>
-                  <%= integration.type %>
+                  {integration.type}
                 </span>
               </h2>
               <div class="flex items-center gap-2">
                 <span class={"badge badge-sm #{status_badge_class(integration.status)}"}>
-                  <%= integration.status %>
+                  {integration.status}
                 </span>
               </div>
               <div class="card-actions justify-end mt-4">
@@ -75,7 +77,12 @@ defmodule AgenticWeb.IntegrationLive.Index do
         <% end %>
       </div>
 
-      <.modal :if={@live_action == :new} id="integration-modal" show on_cancel={JS.patch(~p"/integrations")}>
+      <.modal
+        :if={@live_action == :new}
+        id="integration-modal"
+        show
+        on_cancel={JS.patch(~p"/integrations")}
+      >
         <.header>Add Connection</.header>
         <p class="text-base-content/60 text-sm mb-4">Choose a service to connect</p>
 

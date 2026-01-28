@@ -212,7 +212,8 @@ defmodule Agentic.Workflows.NodeConfigTemplates do
         config: %{
           to: "{{from}}",
           subject: "Re: {{subject}}",
-          body: "Thank you for your email. We have received your message and will respond shortly."
+          body:
+            "Thank you for your email. We have received your message and will respond shortly."
         }
       }
     ],

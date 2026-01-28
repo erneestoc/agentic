@@ -60,7 +60,14 @@ defmodule Agentic.Knowledge.Search do
       {:ok, []}
     else
       with {:ok, query_embedding} <- embeddings_module.embed(query, credential_id: credential_id) do
-        execute_hybrid_search(query, query_embedding, source_ids, limit, rrf_k, similarity_threshold)
+        execute_hybrid_search(
+          query,
+          query_embedding,
+          source_ids,
+          limit,
+          rrf_k,
+          similarity_threshold
+        )
       end
     end
   end

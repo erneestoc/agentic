@@ -47,7 +47,8 @@ defmodule Agentic.Integrations.EmailInbox do
     iv <> tag <> ciphertext
   end
 
-  def decrypt_password(%__MODULE__{imap_password_encrypted: encrypted}) when is_binary(encrypted) do
+  def decrypt_password(%__MODULE__{imap_password_encrypted: encrypted})
+      when is_binary(encrypted) do
     try do
       key = get_encryption_key()
       <<iv::binary-16, tag::binary-16, ciphertext::binary>> = encrypted

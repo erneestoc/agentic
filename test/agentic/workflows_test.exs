@@ -673,15 +673,31 @@ defmodule Agentic.WorkflowsTest do
       node_b_id = Ecto.UUID.generate()
 
       nodes_data = [
-        %{"id" => node_a_id, "type" => "trigger_webhook", "name" => "Trigger",
-          "position_x" => 0, "position_y" => 0, "config" => %{}},
-        %{"id" => node_b_id, "type" => "transform_data", "name" => "Transform",
-          "position_x" => 200, "position_y" => 100, "config" => %{}}
+        %{
+          "id" => node_a_id,
+          "type" => "trigger_webhook",
+          "name" => "Trigger",
+          "position_x" => 0,
+          "position_y" => 0,
+          "config" => %{}
+        },
+        %{
+          "id" => node_b_id,
+          "type" => "transform_data",
+          "name" => "Transform",
+          "position_x" => 200,
+          "position_y" => 100,
+          "config" => %{}
+        }
       ]
 
       edges_data = [
-        %{"source" => node_a_id, "target" => node_b_id,
-          "source_handle" => "output", "target_handle" => "input"}
+        %{
+          "source" => node_a_id,
+          "target" => node_b_id,
+          "source_handle" => "output",
+          "target_handle" => "input"
+        }
       ]
 
       assert {:ok, saved} = Workflows.save_workflow_graph(workflow, nodes_data, edges_data)
@@ -696,11 +712,12 @@ defmodule Agentic.WorkflowsTest do
       workflow = insert(:workflow, organization: org)
       integration = insert(:integration, organization: org)
 
-      trigger = insert(:trigger,
-        workflow: workflow,
-        type: "webhook",
-        config: %{"integration_id" => integration.id}
-      )
+      trigger =
+        insert(:trigger,
+          workflow: workflow,
+          type: "webhook",
+          config: %{"integration_id" => integration.id}
+        )
 
       result = Workflows.list_triggers_by_integration(integration.id)
       # The trigger should be in the result set
@@ -735,11 +752,30 @@ defmodule Agentic.WorkflowsTest do
         name: "Template Workflow",
         description: "A template",
         nodes: [
-          %{id: node_a_id, type: "trigger_webhook", name: "Trigger", position_x: 0, position_y: 0, config: %{}},
-          %{id: node_b_id, type: "transform_data", name: "Transform", position_x: 200, position_y: 100, config: %{}}
+          %{
+            id: node_a_id,
+            type: "trigger_webhook",
+            name: "Trigger",
+            position_x: 0,
+            position_y: 0,
+            config: %{}
+          },
+          %{
+            id: node_b_id,
+            type: "transform_data",
+            name: "Transform",
+            position_x: 200,
+            position_y: 100,
+            config: %{}
+          }
         ],
         edges: [
-          %{source_node_id: node_a_id, target_node_id: node_b_id, source_handle: "output", target_handle: "input"}
+          %{
+            source_node_id: node_a_id,
+            target_node_id: node_b_id,
+            source_handle: "output",
+            target_handle: "input"
+          }
         ]
       }
 

@@ -4,8 +4,10 @@ defmodule Agentic.Repo.Migrations.CreateWorkflows do
   def change do
     create table(:workflows, primary_key: false) do
       add :id, :binary_id, primary_key: true
+
       add :organization_id, references(:organizations, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :name, :string, null: false
       add :description, :text
       add :status, :string, null: false, default: "draft"
@@ -20,8 +22,10 @@ defmodule Agentic.Repo.Migrations.CreateWorkflows do
 
     create table(:workflow_nodes, primary_key: false) do
       add :id, :binary_id, primary_key: true
+
       add :workflow_id, references(:workflows, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :type, :string, null: false
       add :name, :string, null: false
       add :position_x, :float, null: false, default: 0.0
@@ -36,12 +40,16 @@ defmodule Agentic.Repo.Migrations.CreateWorkflows do
 
     create table(:workflow_edges, primary_key: false) do
       add :id, :binary_id, primary_key: true
+
       add :workflow_id, references(:workflows, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :source_node_id, references(:workflow_nodes, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :target_node_id, references(:workflow_nodes, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :source_handle, :string
       add :target_handle, :string
       add :condition, :map, default: %{}
@@ -56,8 +64,10 @@ defmodule Agentic.Repo.Migrations.CreateWorkflows do
 
     create table(:workflow_triggers, primary_key: false) do
       add :id, :binary_id, primary_key: true
+
       add :workflow_id, references(:workflows, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :type, :string, null: false
       add :config, :map, default: %{}
       add :webhook_token, :string

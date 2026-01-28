@@ -19,11 +19,14 @@ defmodule Agentic.Agents.ToolRegistryTest do
 
     test "returns error for invalid tool type" do
       tools = [%{name: "bad", type: "invalid"}]
-      assert {:error, [%{tool: "bad", errors: ["invalid tool type: invalid"]}]} = ToolRegistry.validate_tools(tools)
+
+      assert {:error, [%{tool: "bad", errors: ["invalid tool type: invalid"]}]} =
+               ToolRegistry.validate_tools(tools)
     end
 
     test "returns error when tools is not a list" do
-      assert {:error, [%{tool: "root", errors: ["tools must be a list"]}]} = ToolRegistry.validate_tools("not a list")
+      assert {:error, [%{tool: "root", errors: ["tools must be a list"]}]} =
+               ToolRegistry.validate_tools("not a list")
     end
 
     test "returns error for tool missing name" do
@@ -223,7 +226,8 @@ defmodule Agentic.Agents.ToolRegistryTest do
       tool_call = %{
         "function" => %{
           "name" => "check_order_status",
-          "arguments" => Jason.encode!(%{"action" => "check_order_status", "email" => "test@example.com"})
+          "arguments" =>
+            Jason.encode!(%{"action" => "check_order_status", "email" => "test@example.com"})
         }
       }
 
@@ -449,7 +453,8 @@ defmodule Agentic.Agents.ToolRegistryTest do
     test "truncates long error messages" do
       long_message = String.duplicate("a", 600)
       result = ToolRegistry.format_error_for_llm({:error, long_message})
-      assert String.length(result) <= 503  # 500 + "..."
+      # 500 + "..."
+      assert String.length(result) <= 503
       assert String.ends_with?(result, "...")
     end
   end
@@ -501,7 +506,8 @@ defmodule Agentic.Agents.ToolRegistryTest do
       results = ToolRegistry.execute_tools(tool_calls, context)
       assert [{id, {:ok, _}}] = results
       assert is_binary(id)
-      assert String.length(id) == 16  # 8 bytes hex encoded
+      # 8 bytes hex encoded
+      assert String.length(id) == 16
     end
   end
 end

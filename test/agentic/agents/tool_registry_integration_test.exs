@@ -208,15 +208,15 @@ defmodule Agentic.Agents.ToolRegistryIntegrationTest do
       Application.put_env(:agentic, :openai_base_url, "http://localhost:1/v1")
 
       on_exit(fn ->
-        if prev_url, do: Application.put_env(:agentic, :openai_base_url, prev_url),
+        if prev_url,
+          do: Application.put_env(:agentic, :openai_base_url, prev_url),
           else: Application.delete_env(:agentic, :openai_base_url)
       end)
 
       tool_call = %{
         "function" => %{
           "name" => "search_knowledge",
-          "arguments" =>
-            Jason.encode!(%{"query" => "test query"})
+          "arguments" => Jason.encode!(%{"query" => "test query"})
         }
       }
 

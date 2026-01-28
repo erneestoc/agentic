@@ -157,7 +157,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
       })
 
       # Find newly created node
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       ai_node = Enum.find(updated_workflow.nodes, &(&1.type == "ai_prompt"))
 
       # Select it to render config component
@@ -223,8 +225,13 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
       [trigger_node | _] = Agentic.Repo.preload(workflow, :nodes).nodes
 
       other_node =
-        insert(:node, workflow: workflow, name: "Target", type: "transform_data",
-          position_x: 300.0, position_y: 100.0)
+        insert(:node,
+          workflow: workflow,
+          name: "Target",
+          type: "transform_data",
+          position_x: 300.0,
+          position_y: 100.0
+        )
 
       edge = insert(:edge, workflow: workflow, source_node: trigger_node, target_node: other_node)
 
@@ -234,7 +241,10 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
       assert render(view) =~ workflow.name
     end
 
-    test "selecting http_request node shows config with url, method, headers fields", %{conn: conn, workflow: workflow} do
+    test "selecting http_request node shows config with url, method, headers fields", %{
+      conn: conn,
+      workflow: workflow
+    } do
       {:ok, view, _html} = live(conn, ~p"/workflows/#{workflow.id}/builder")
 
       # Add an HTTP request node
@@ -243,7 +253,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       http_node = Enum.find(updated_workflow.nodes, &(&1.type == "http_request"))
 
       render_hook(view, "select_node", %{"id" => http_node.id})
@@ -261,7 +273,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "ai_classify"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -279,7 +293,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "ai_extract"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -297,7 +313,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "send_whatsapp"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -315,7 +333,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "loop"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -325,7 +345,10 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
       assert html =~ "loop"
     end
 
-    test "selecting agent node renders config with agent selector", %{conn: conn, workflow: workflow} do
+    test "selecting agent node renders config with agent selector", %{
+      conn: conn,
+      workflow: workflow
+    } do
       # Insert agent node directly to avoid NodeTypes.default_config complexity
       agent_node =
         insert(:node,
@@ -355,7 +378,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "switch"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -373,7 +398,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "send_email"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -391,7 +418,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "extract_text"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -409,7 +438,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "parse_json"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -427,7 +458,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "delay"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -445,7 +478,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "create_payment_link"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -463,7 +498,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "mcp_tool"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -585,7 +622,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 300, "y" => 200}
       })
 
-      updated = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), [:nodes, :edges])
+      updated =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), [:nodes, :edges])
+
       [node1, node2 | _] = updated.nodes
 
       render_hook(view, "connect", %{
@@ -614,7 +653,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 100, "y" => 100}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "trigger_webhook"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -631,7 +672,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 400, "y" => 200}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "merge"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -649,7 +692,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 100, "y" => 100}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "trigger_schedule"))
 
       render_hook(view, "select_node", %{"id" => node.id})
@@ -666,7 +711,9 @@ defmodule AgenticWeb.WorkflowLive.BuilderTest do
         "position" => %{"x" => 100, "y" => 100}
       })
 
-      updated_workflow = Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+      updated_workflow =
+        Agentic.Repo.preload(Agentic.Workflows.get_workflow!(workflow.id), :nodes)
+
       node = Enum.find(updated_workflow.nodes, &(&1.type == "trigger_email"))
 
       render_hook(view, "select_node", %{"id" => node.id})

@@ -11,7 +11,9 @@ defmodule AgenticWeb.AgentLive.Show do
     org = Helpers.get_current_organization(socket)
     agent = Agents.get_agent_with_config!(id)
 
-    all_ready_sources = if org, do: Knowledge.list_knowledge_sources(org, status: "ready"), else: []
+    all_ready_sources =
+      if org, do: Knowledge.list_knowledge_sources(org, status: "ready"), else: []
+
     attached_ids = MapSet.new(agent.knowledge_sources, & &1.id)
     available = Enum.reject(all_ready_sources, fn s -> MapSet.member?(attached_ids, s.id) end)
 
@@ -94,7 +96,7 @@ defmodule AgenticWeb.AgentLive.Show do
           <.link navigate={~p"/agents"} class="btn btn-ghost btn-sm mb-2">
             <.icon name="hero-arrow-left" class="w-4 h-4" /> Back to Agents
           </.link>
-          <h1 class="text-3xl font-bold"><%= @agent.name %></h1>
+          <h1 class="text-3xl font-bold">{@agent.name}</h1>
         </div>
         <.link patch={~p"/agents/#{@agent}/edit"} class="btn btn-primary">
           Edit Agent
@@ -108,25 +110,25 @@ defmodule AgenticWeb.AgentLive.Show do
             <div class="space-y-4">
               <div>
                 <label class="text-sm font-medium text-gray-500">Provider</label>
-                <p><%= @agent.model_provider %></p>
+                <p>{@agent.model_provider}</p>
               </div>
               <div>
                 <label class="text-sm font-medium text-gray-500">Model</label>
-                <p><%= @agent.model_name %></p>
+                <p>{@agent.model_name}</p>
               </div>
               <div>
                 <label class="text-sm font-medium text-gray-500">Temperature</label>
-                <p><%= @agent.temperature %></p>
+                <p>{@agent.temperature}</p>
               </div>
               <div>
                 <label class="text-sm font-medium text-gray-500">Max Tokens</label>
-                <p><%= @agent.max_tokens || "Default" %></p>
+                <p>{@agent.max_tokens || "Default"}</p>
               </div>
               <div>
                 <label class="text-sm font-medium text-gray-500">Status</label>
                 <p>
                   <span class={"badge #{if @agent.enabled, do: "badge-success", else: "badge-ghost"}"}>
-                    <%= if @agent.enabled, do: "Active", else: "Disabled" %>
+                    {if @agent.enabled, do: "Active", else: "Disabled"}
                   </span>
                 </p>
               </div>
@@ -143,16 +145,16 @@ defmodule AgenticWeb.AgentLive.Show do
 
         <div class="card bg-base-100 shadow-xl">
           <div class="card-body">
-            <h2 class="card-title">Tools (<%= length(@agent.tools) %>)</h2>
+            <h2 class="card-title">Tools ({length(@agent.tools)})</h2>
             <%= if @agent.tools == [] do %>
               <p class="text-gray-500">No tools configured</p>
             <% else %>
               <ul class="space-y-2">
                 <%= for tool <- @agent.tools do %>
                   <li class="p-2 bg-base-200 rounded">
-                    <span class="font-medium"><%= tool.name %></span>
+                    <span class="font-medium">{tool.name}</span>
                     <span class={"badge badge-xs #{if tool.enabled, do: "badge-success", else: "badge-ghost"}"}>
-                      <%= tool.type %>
+                      {tool.type}
                     </span>
                   </li>
                 <% end %>
@@ -163,15 +165,15 @@ defmodule AgenticWeb.AgentLive.Show do
 
         <div class="card bg-base-100 shadow-xl">
           <div class="card-body">
-            <h2 class="card-title">Prompts (<%= length(@agent.prompts) %>)</h2>
+            <h2 class="card-title">Prompts ({length(@agent.prompts)})</h2>
             <%= if @agent.prompts == [] do %>
               <p class="text-gray-500">No prompts configured</p>
             <% else %>
               <ul class="space-y-2">
                 <%= for prompt <- @agent.prompts do %>
                   <li class="p-2 bg-base-200 rounded">
-                    <span class="font-medium"><%= prompt.name %></span>
-                    <span class="badge badge-xs">v<%= prompt.version %></span>
+                    <span class="font-medium">{prompt.name}</span>
+                    <span class="badge badge-xs">v{prompt.version}</span>
                     <%= if prompt.is_active do %>
                       <span class="badge badge-xs badge-success">Active</span>
                     <% end %>
@@ -202,8 +204,11 @@ defmodule AgenticWeb.AgentLive.Show do
                   <select name="stripe_credential_id" class="select select-bordered w-full">
                     <option value="">None (commerce disabled)</option>
                     <%= for cred <- @stripe_credentials do %>
-                      <option value={cred.id} selected={cred.id == (@agent.settings || %{})["stripe_credential_id"]}>
-                        <%= cred.name %>
+                      <option
+                        value={cred.id}
+                        selected={cred.id == (@agent.settings || %{})["stripe_credential_id"]}
+                      >
+                        {cred.name}
                       </option>
                     <% end %>
                   </select>
@@ -231,7 +236,7 @@ defmodule AgenticWeb.AgentLive.Show do
 
         <div class="card bg-base-100 shadow-xl lg:col-span-2">
           <div class="card-body">
-            <h2 class="card-title">Knowledge Sources (<%= length(@agent.knowledge_sources) %>)</h2>
+            <h2 class="card-title">Knowledge Sources ({length(@agent.knowledge_sources)})</h2>
             <p class="text-sm text-base-content/60">
               Knowledge bases this assistant can search during conversations
             </p>
@@ -245,8 +250,8 @@ defmodule AgenticWeb.AgentLive.Show do
                 <%= for source <- @agent.knowledge_sources do %>
                   <div class="flex items-center justify-between p-3 bg-base-200 rounded-lg">
                     <div>
-                      <span class="font-medium"><%= source.name %></span>
-                      <span class="ml-2 text-sm text-base-content/60"><%= source.file_type %></span>
+                      <span class="font-medium">{source.name}</span>
+                      <span class="ml-2 text-sm text-base-content/60">{source.file_type}</span>
                       <span class="ml-2 badge badge-xs badge-success">ready</span>
                     </div>
                     <button
@@ -271,7 +276,7 @@ defmodule AgenticWeb.AgentLive.Show do
                   <select name="knowledge_source_id" class="select select-bordered w-full">
                     <option value="">Select a knowledge source...</option>
                     <%= for source <- @available_knowledge_sources do %>
-                      <option value={source.id}><%= source.name %> (<%= source.file_type %>)</option>
+                      <option value={source.id}>{source.name} ({source.file_type})</option>
                     <% end %>
                   </select>
                 </div>
@@ -290,7 +295,10 @@ defmodule AgenticWeb.AgentLive.Show do
   defp reload_agent_and_sources(socket) do
     agent = Agents.get_agent_with_config!(socket.assigns.agent.id)
     org = socket.assigns.organization
-    all_ready_sources = if org, do: Knowledge.list_knowledge_sources(org, status: "ready"), else: []
+
+    all_ready_sources =
+      if org, do: Knowledge.list_knowledge_sources(org, status: "ready"), else: []
+
     attached_ids = MapSet.new(agent.knowledge_sources, & &1.id)
     available = Enum.reject(all_ready_sources, fn s -> MapSet.member?(attached_ids, s.id) end)
 

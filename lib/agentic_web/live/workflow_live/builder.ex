@@ -42,7 +42,9 @@ defmodule AgenticWeb.WorkflowLive.Builder do
      |> assign(:show_agent_modal, false)
      |> assign(:show_version_history, false)
      |> assign(:show_test_panel, false)
-     |> assign(:agent_changeset, Agents.change_agent(%Agent{}))}
+     |> assign(:show_keyboard_help, false)
+     |> assign(:agent_changeset, Agents.change_agent(%Agent{}))
+     |> assign(:node_search, "")}
   end
 
   @impl true
@@ -186,7 +188,12 @@ defmodule AgenticWeb.WorkflowLive.Builder do
     case Workflows.delete_node(node) do
       {:ok, _} ->
         nodes = Enum.reject(socket.assigns.nodes, &(&1.id == node_id))
-        edges = Enum.reject(socket.assigns.edges, &(&1.source_node_id == node_id || &1.target_node_id == node_id))
+
+        edges =
+          Enum.reject(
+            socket.assigns.edges,
+            &(&1.source_node_id == node_id || &1.target_node_id == node_id)
+          )
 
         {:noreply,
          socket
@@ -226,6 +233,51 @@ defmodule AgenticWeb.WorkflowLive.Builder do
   @impl true
   def handle_event("toggle_test_panel", _, socket) do
     {:noreply, assign(socket, :show_test_panel, !socket.assigns.show_test_panel)}
+  end
+
+  @impl true
+  def handle_event("search_nodes", %{"value" => search}, socket) do
+    {:noreply, assign(socket, :node_search, search)}
+  end
+
+  @impl true
+  def handle_event("clear_node_search", _, socket) do
+    {:noreply, assign(socket, :node_search, "")}
+  end
+
+  @impl true
+  def handle_event("toggle_keyboard_help", _, socket) do
+    {:noreply, assign(socket, :show_keyboard_help, !socket.assigns.show_keyboard_help)}
+  end
+
+  @impl true
+  def handle_event("duplicate_node", %{"id" => node_id}, socket) do
+    node = find_node(socket.assigns.nodes, node_id)
+
+    if node do
+      attrs = %{
+        type: node.type,
+        name: node.name <> " (copy)",
+        position_x: node.position_x + 50,
+        position_y: node.position_y + 50,
+        config: node.config
+      }
+
+      case Workflows.create_node(socket.assigns.workflow, attrs) do
+        {:ok, new_node} ->
+          nodes = socket.assigns.nodes ++ [new_node]
+
+          {:noreply,
+           socket
+           |> assign(:nodes, nodes)
+           |> push_event("node_added", %{node: serialize_node(new_node)})}
+
+        {:error, _changeset} ->
+          {:noreply, put_flash(socket, :error, "Failed to duplicate node")}
+      end
+    else
+      {:noreply, socket}
+    end
   end
 
   # Agent modal events
@@ -299,9 +351,11 @@ defmodule AgenticWeb.WorkflowLive.Builder do
       case Workflows.delete_node(node) do
         {:ok, _} ->
           nodes = Enum.reject(socket.assigns.nodes, &(&1.id == node_id))
-          edges = Enum.reject(socket.assigns.edges, fn e ->
-            e.source_node_id == node_id || e.target_node_id == node_id
-          end)
+
+          edges =
+            Enum.reject(socket.assigns.edges, fn e ->
+              e.source_node_id == node_id || e.target_node_id == node_id
+            end)
 
           {:noreply,
            socket
@@ -393,6 +447,8 @@ defmodule AgenticWeb.WorkflowLive.Builder do
 
   @impl true
   def handle_info({:run_workflow_test, input_json, dry_run}, socket) do
+    socket = push_event(socket, "execution_start", %{})
+
     case Jason.decode(input_json) do
       {:ok, input_data} ->
         workflow = Workflows.get_workflow_with_graph!(socket.assigns.workflow.id)
@@ -405,7 +461,9 @@ defmodule AgenticWeb.WorkflowLive.Builder do
               workflow: socket.assigns.workflow,
               results: results
             )
-            {:noreply, socket}
+
+            node_states = build_node_states_from_trace(results[:trace] || [])
+            {:noreply, push_event(socket, "execution_complete", %{node_states: node_states})}
 
           {:error, reason} ->
             send_update(AgenticWeb.WorkflowLive.TestPanelComponent,
@@ -413,7 +471,8 @@ defmodule AgenticWeb.WorkflowLive.Builder do
               workflow: socket.assigns.workflow,
               error: inspect(reason)
             )
-            {:noreply, socket}
+
+            {:noreply, push_event(socket, "execution_error", %{})}
         end
 
       {:error, _} ->
@@ -422,12 +481,45 @@ defmodule AgenticWeb.WorkflowLive.Builder do
           workflow: socket.assigns.workflow,
           error: "Invalid JSON input"
         )
+
         {:noreply, socket}
     end
   end
 
+  defp build_node_states_from_trace(trace) do
+    Enum.map(trace, fn {node_id, _node_name, status, _output} ->
+      state =
+        case status do
+          :ok -> "success"
+          :error -> "error"
+          _ -> "unknown"
+        end
+
+      %{id: node_id, state: state}
+    end)
+  end
+
   defp find_node(nodes, id) do
     Enum.find(nodes, &(&1.id == id))
+  end
+
+  defp filter_node_types(node_types_by_category, ""), do: node_types_by_category
+
+  defp filter_node_types(node_types_by_category, search) do
+    search_lower = String.downcase(search)
+
+    node_types_by_category
+    |> Enum.map(fn {category, category_meta, types} ->
+      filtered_types =
+        Enum.filter(types, fn {_type, config} ->
+          label_match = String.contains?(String.downcase(config.label || ""), search_lower)
+          desc_match = String.contains?(String.downcase(config.description || ""), search_lower)
+          label_match || desc_match
+        end)
+
+      {category, category_meta, filtered_types}
+    end)
+    |> Enum.filter(fn {_category, _meta, types} -> types != [] end)
   end
 
   # Computes variables available from nodes upstream of the given node.
@@ -459,7 +551,9 @@ defmodule AgenticWeb.WorkflowLive.Builder do
     reverse_edges =
       edges
       |> Enum.group_by(& &1.target_node_id)
-      |> Enum.map(fn {target, edge_list} -> {target, Enum.map(edge_list, & &1.source_node_id)} end)
+      |> Enum.map(fn {target, edge_list} ->
+        {target, Enum.map(edge_list, & &1.source_node_id)}
+      end)
       |> Map.new()
 
     # BFS backwards from target
@@ -523,14 +617,20 @@ defmodule AgenticWeb.WorkflowLive.Builder do
           <.link navigate={~p"/workflows"} class="btn btn-ghost btn-sm">
             <.icon name="hero-arrow-left" class="w-4 h-4" /> Back
           </.link>
-          <span class="text-lg font-semibold ml-4"><%= @workflow.name %></span>
-          <span class="badge badge-ghost ml-2">v<%= @workflow.version %></span>
+          <span class="text-lg font-semibold ml-4">{@workflow.name}</span>
+          <span class="badge badge-ghost ml-2">v{@workflow.version}</span>
         </div>
         <div class="flex-none gap-2">
-          <button phx-click="toggle_test_panel" class={"btn btn-sm #{if @show_test_panel, do: "btn-secondary", else: "btn-ghost"}"}>
+          <button
+            phx-click="toggle_test_panel"
+            class={"btn btn-sm #{if @show_test_panel, do: "btn-secondary", else: "btn-ghost"}"}
+          >
             <.icon name="hero-beaker" class="w-4 h-4" /> Test
           </button>
-          <button phx-click="toggle_version_history" class={"btn btn-sm #{if @show_version_history, do: "btn-secondary", else: "btn-ghost"}"}>
+          <button
+            phx-click="toggle_version_history"
+            class={"btn btn-sm #{if @show_version_history, do: "btn-secondary", else: "btn-ghost"}"}
+          >
             <.icon name="hero-clock" class="w-4 h-4" /> History
           </button>
           <button phx-click="save_workflow" class="btn btn-primary btn-sm">
@@ -543,16 +643,37 @@ defmodule AgenticWeb.WorkflowLive.Builder do
         <div class="w-72 bg-base-200 overflow-y-auto border-r border-base-300">
           <div class="p-4 border-b border-base-300">
             <h3 class="font-semibold">Add Nodes</h3>
-            <p class="text-xs text-base-content/60">Drag nodes onto the canvas</p>
+            <p class="text-xs text-base-content/60 mb-2">Drag nodes onto the canvas</p>
+            <div class="relative">
+              <input
+                type="text"
+                placeholder="Search nodes..."
+                value={@node_search}
+                phx-keyup="search_nodes"
+                phx-debounce="150"
+                class="input input-sm input-bordered w-full pr-8"
+              />
+              <%= if @node_search != "" do %>
+                <button
+                  type="button"
+                  phx-click="clear_node_search"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content/70"
+                >
+                  <.icon name="hero-x-mark" class="w-4 h-4" />
+                </button>
+              <% end %>
+            </div>
           </div>
-          <%= for {_category, category_meta, types} <- @node_types_by_category do %>
+          <%= for {_category, category_meta, types} <- filter_node_types(@node_types_by_category, @node_search) do %>
             <div class="border-b border-base-300">
               <div class={"px-4 py-2 bg-#{category_meta.color}-500/10"}>
                 <div class="flex items-center gap-2">
                   <.icon name={category_meta.icon} class={"w-4 h-4 text-#{category_meta.color}-600"} />
-                  <span class={"text-sm font-medium text-#{category_meta.color}-700"}><%= category_meta.label %></span>
+                  <span class={"text-sm font-medium text-#{category_meta.color}-700"}>
+                    {category_meta.label}
+                  </span>
                 </div>
-                <p class="text-xs text-base-content/60 mt-0.5"><%= category_meta.description %></p>
+                <p class="text-xs text-base-content/60 mt-0.5">{category_meta.description}</p>
               </div>
               <div class="p-2 space-y-1">
                 <%= for {type, config} <- types do %>
@@ -564,11 +685,16 @@ defmodule AgenticWeb.WorkflowLive.Builder do
                     data-node-type={type}
                     data-node-label={config.label}
                   >
-                    <div class="text-sm font-medium"><%= config.label %></div>
-                    <div class="text-xs text-base-content/50 line-clamp-2"><%= config.description %></div>
+                    <div class="text-sm font-medium">{config.label}</div>
+                    <div class="text-xs text-base-content/50 line-clamp-2">{config.description}</div>
                   </div>
                 <% end %>
               </div>
+            </div>
+          <% end %>
+          <%= if @node_search != "" && filter_node_types(@node_types_by_category, @node_search) == [] do %>
+            <div class="p-4 text-center text-base-content/50 text-sm">
+              No nodes match "{@node_search}"
             </div>
           <% end %>
         </div>
@@ -624,8 +750,8 @@ defmodule AgenticWeb.WorkflowLive.Builder do
           </div>
         <% end %>
       </div>
-
-      <!-- Agent Creation Modal -->
+      
+    <!-- Agent Creation Modal -->
       <%= if @show_agent_modal do %>
         <div class="modal modal-open">
           <div class="modal-box max-w-lg">
@@ -642,15 +768,29 @@ defmodule AgenticWeb.WorkflowLive.Builder do
               phx-change="validate_agent"
               phx-submit="save_agent"
             >
-              <.input field={to_form(@agent_changeset)[:name]} type="text" label="Name" placeholder="My Assistant" />
-              <.input field={to_form(@agent_changeset)[:description]} type="textarea" label="Description" />
+              <.input
+                field={to_form(@agent_changeset)[:name]}
+                type="text"
+                label="Name"
+                placeholder="My Assistant"
+              />
+              <.input
+                field={to_form(@agent_changeset)[:description]}
+                type="textarea"
+                label="Description"
+              />
               <.input
                 field={to_form(@agent_changeset)[:model_provider]}
                 type="select"
                 label="Model Provider"
                 options={[{"OpenAI Compatible", "openai_compatible"}, {"Anthropic", "anthropic"}]}
               />
-              <.input field={to_form(@agent_changeset)[:model_name]} type="text" label="Model Name" placeholder="gpt-4o" />
+              <.input
+                field={to_form(@agent_changeset)[:model_name]}
+                type="text"
+                label="Model Name"
+                placeholder="gpt-4o"
+              />
               <.input
                 field={to_form(@agent_changeset)[:system_prompt]}
                 type="textarea"
@@ -666,8 +806,81 @@ defmodule AgenticWeb.WorkflowLive.Builder do
           <div class="modal-backdrop" phx-click="hide_agent_modal"></div>
         </div>
       <% end %>
+
+      <%= if @show_keyboard_help do %>
+        <div class="modal modal-open">
+          <div class="modal-box max-w-md">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold text-lg">Keyboard Shortcuts</h3>
+              <button phx-click="toggle_keyboard_help" class="btn btn-ghost btn-sm btn-circle">
+                <.icon name="hero-x-mark" class="w-4 h-4" />
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <div class="text-sm font-semibold text-base-content/70 uppercase tracking-wide">
+                Canvas
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-sm">
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">Scroll</kbd>
+                  <span class="text-base-content/70">Zoom in/out</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">Drag</kbd>
+                  <span class="text-base-content/70">Pan canvas</span>
+                </div>
+              </div>
+
+              <div class="divider my-2"></div>
+
+              <div class="text-sm font-semibold text-base-content/70 uppercase tracking-wide">
+                Nodes
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-sm">
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">Click</kbd>
+                  <span class="text-base-content/70">Select node</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">⇧ Click</kbd>
+                  <span class="text-base-content/70">Multi-select</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">Delete</kbd>
+                  <span class="text-base-content/70">Delete selected</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">⌘D</kbd>
+                  <span class="text-base-content/70">Duplicate node</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">Esc</kbd>
+                  <span class="text-base-content/70">Close config</span>
+                </div>
+              </div>
+
+              <div class="divider my-2"></div>
+
+              <div class="text-sm font-semibold text-base-content/70 uppercase tracking-wide">
+                Workflow
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-sm">
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">⌘S</kbd>
+                  <span class="text-base-content/70">Save workflow</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">?</kbd>
+                  <span class="text-base-content/70">Show help</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-backdrop" phx-click="toggle_keyboard_help"></div>
+        </div>
+      <% end %>
     </div>
     """
   end
-
 end

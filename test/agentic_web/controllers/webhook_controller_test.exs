@@ -374,7 +374,9 @@ defmodule AgenticWeb.WebhookControllerTest do
       assert text_response(conn, 200) == "OK"
     end
 
-    test "returns OK for disabled email trigger (not found since query filters enabled only)", %{conn: conn} do
+    test "returns OK for disabled email trigger (not found since query filters enabled only)", %{
+      conn: conn
+    } do
       org = insert(:organization)
       workflow = insert(:workflow, organization: org)
 
@@ -437,7 +439,9 @@ defmodule AgenticWeb.WebhookControllerTest do
       conn =
         conn
         |> put_req_header("content-type", "application/json")
-        |> post(~p"/api/webhooks/stripe/#{Ecto.UUID.generate()}", %{"type" => "checkout.session.completed"})
+        |> post(~p"/api/webhooks/stripe/#{Ecto.UUID.generate()}", %{
+          "type" => "checkout.session.completed"
+        })
 
       assert json_response(conn, 400) == %{"error" => "Missing Stripe-Signature header"}
     end
@@ -447,7 +451,9 @@ defmodule AgenticWeb.WebhookControllerTest do
         conn
         |> put_req_header("content-type", "application/json")
         |> put_req_header("stripe-signature", "t=123,v1=abc")
-        |> post(~p"/api/webhooks/stripe/#{Ecto.UUID.generate()}", %{"type" => "checkout.session.completed"})
+        |> post(~p"/api/webhooks/stripe/#{Ecto.UUID.generate()}", %{
+          "type" => "checkout.session.completed"
+        })
 
       assert json_response(conn, 404) == %{"error" => "Credential not found"}
     end
@@ -467,7 +473,9 @@ defmodule AgenticWeb.WebhookControllerTest do
         conn
         |> put_req_header("content-type", "application/json")
         |> put_req_header("stripe-signature", "t=123,v1=abc")
-        |> post(~p"/api/webhooks/stripe/#{credential.id}", %{"type" => "checkout.session.completed"})
+        |> post(~p"/api/webhooks/stripe/#{credential.id}", %{
+          "type" => "checkout.session.completed"
+        })
 
       assert json_response(conn, 400) == %{"error" => "No webhook secret configured"}
     end
@@ -486,7 +494,9 @@ defmodule AgenticWeb.WebhookControllerTest do
         conn
         |> put_req_header("content-type", "application/json")
         |> put_req_header("stripe-signature", "t=123,v1=invalid_signature")
-        |> post(~p"/api/webhooks/stripe/#{credential.id}", %{"type" => "checkout.session.completed"})
+        |> post(~p"/api/webhooks/stripe/#{credential.id}", %{
+          "type" => "checkout.session.completed"
+        })
 
       assert json_response(conn, 400) == %{"error" => "Invalid signature"}
     end

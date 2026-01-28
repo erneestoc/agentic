@@ -29,7 +29,9 @@ defmodule Agentic.Executions do
   defp filter_by_status(query, status), do: where(query, [e], e.status == ^status)
 
   defp filter_by_workflow(query, nil), do: query
-  defp filter_by_workflow(query, workflow_id), do: where(query, [e], e.workflow_id == ^workflow_id)
+
+  defp filter_by_workflow(query, workflow_id),
+    do: where(query, [e], e.workflow_id == ^workflow_id)
 
   @doc """
   Lists executions for a specific workflow.
@@ -249,6 +251,15 @@ defmodule Agentic.Executions do
   end
 
   ## Statistics
+
+  def count_executions_by_workflow(%Organization{} = org) do
+    WorkflowExecution
+    |> where([e], e.organization_id == ^org.id)
+    |> group_by([e], e.workflow_id)
+    |> select([e], {e.workflow_id, count(e.id)})
+    |> Repo.all()
+    |> Enum.into(%{})
+  end
 
   @doc """
   Gets execution statistics for an organization.

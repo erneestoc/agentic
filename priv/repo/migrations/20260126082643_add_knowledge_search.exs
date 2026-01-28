@@ -11,16 +11,15 @@ defmodule Agentic.Repo.Migrations.AddKnowledgeSearch do
 
     # 2. Create GIN index on search_vector for fast full-text search
     create index(:knowledge_chunks, [:search_vector],
-      using: :gin,
-      name: :knowledge_chunks_search_vector_idx
-    )
+             using: :gin,
+             name: :knowledge_chunks_search_vector_idx
+           )
 
     # 3. Create agent_knowledge_sources join table
     create table(:agent_knowledge_sources, primary_key: false) do
       add :id, :binary_id, primary_key: true
 
-      add :agent_id, references(:agents, type: :binary_id, on_delete: :delete_all),
-        null: false
+      add :agent_id, references(:agents, type: :binary_id, on_delete: :delete_all), null: false
 
       add :knowledge_source_id,
           references(:knowledge_sources, type: :binary_id, on_delete: :delete_all),

@@ -235,7 +235,9 @@ defmodule Agentic.MCP do
   def call_tool(%ServerConfig{} = server, tool_name, arguments, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 30_000)
 
-    Logger.debug("Calling MCP tool #{tool_name} on #{server.name} with args: #{inspect(arguments)}")
+    Logger.debug(
+      "Calling MCP tool #{tool_name} on #{server.name} with args: #{inspect(arguments)}"
+    )
 
     case ConnectionManager.get_or_start_client(server) do
       {:ok, pid} ->

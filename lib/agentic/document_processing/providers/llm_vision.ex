@@ -69,7 +69,8 @@ defmodule Agentic.DocumentProcessing.Providers.LLMVision do
     end
   end
 
-  defp build_llm_config(credential_id) when is_binary(credential_id) or is_integer(credential_id) do
+  defp build_llm_config(credential_id)
+       when is_binary(credential_id) or is_integer(credential_id) do
     credential = Credentials.get_credential!(credential_id)
     build_llm_config(credential)
   end

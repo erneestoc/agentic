@@ -12,7 +12,9 @@ defmodule Agentic.Repo.Migrations.CreateKnowledgeTables do
       add :chunk_count, :integer, default: 0
       add :error_message, :text
       add :sanitization_log, :jsonb, default: "[]"
-      add :organization_id, references(:organizations, type: :binary_id, on_delete: :delete_all), null: false
+
+      add :organization_id, references(:organizations, type: :binary_id, on_delete: :delete_all),
+        null: false
 
       timestamps(type: :utc_datetime)
     end
@@ -27,7 +29,9 @@ defmodule Agentic.Repo.Migrations.CreateKnowledgeTables do
       add :embedding, :vector, size: 1536
       add :embedding_provider, :string
       add :metadata, :jsonb, default: "{}"
-      add :knowledge_source_id, references(:knowledge_sources, type: :binary_id, on_delete: :delete_all), null: false
+
+      add :knowledge_source_id,
+          references(:knowledge_sources, type: :binary_id, on_delete: :delete_all), null: false
 
       timestamps(type: :utc_datetime)
     end
@@ -35,11 +39,12 @@ defmodule Agentic.Repo.Migrations.CreateKnowledgeTables do
     create index(:knowledge_chunks, [:knowledge_source_id])
 
     # HNSW index for fast cosine similarity search on knowledge chunks
-    create index(:knowledge_chunks,
-      ["embedding vector_cosine_ops"],
-      using: :hnsw,
-      name: :knowledge_chunks_embedding_idx,
-      where: "embedding IS NOT NULL"
-    )
+    create index(
+             :knowledge_chunks,
+             ["embedding vector_cosine_ops"],
+             using: :hnsw,
+             name: :knowledge_chunks_embedding_idx,
+             where: "embedding IS NOT NULL"
+           )
   end
 end

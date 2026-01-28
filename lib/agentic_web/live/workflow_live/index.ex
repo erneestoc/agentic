@@ -3,20 +3,22 @@ defmodule AgenticWeb.WorkflowLive.Index do
 
   alias Agentic.Workflows
   alias Agentic.Workflows.Workflow
+  alias Agentic.Executions
   alias AgenticWeb.Live.Helpers
 
   @impl true
   def mount(_params, _session, socket) do
-    # Get organization from current user
     org = Helpers.get_current_organization(socket)
 
     workflows = if org, do: Workflows.list_workflows(org), else: []
+    execution_counts = if org, do: Executions.count_executions_by_workflow(org), else: %{}
 
     {:ok,
      socket
      |> assign(:page_title, "Automations")
      |> assign(:organization, org)
-     |> assign(:workflows, workflows)}
+     |> assign(:workflows, workflows)
+     |> assign(:execution_counts, execution_counts)}
   end
 
   @impl true
@@ -46,8 +48,12 @@ defmodule AgenticWeb.WorkflowLive.Index do
   def handle_event("delete", %{"id" => id}, socket) do
     workflow = Workflows.get_workflow!(id)
     {:ok, _} = Workflows.delete_workflow(workflow)
+    org = socket.assigns.organization
 
-    {:noreply, assign(socket, :workflows, Workflows.list_workflows(socket.assigns.organization))}
+    {:noreply,
+     socket
+     |> assign(:workflows, Workflows.list_workflows(org))
+     |> assign(:execution_counts, Executions.count_executions_by_workflow(org))}
   end
 
   @impl true
@@ -65,7 +71,9 @@ defmodule AgenticWeb.WorkflowLive.Index do
       <div class="flex justify-between items-center mb-8">
         <div>
           <h1 class="text-3xl font-bold">Automations</h1>
-          <p class="text-base-content/60 mt-1">Visual workflows that automate tasks and connect to external services</p>
+          <p class="text-base-content/60 mt-1">
+            Visual workflows that automate tasks and connect to external services
+          </p>
         </div>
         <.link patch={~p"/workflows/new"} class="btn btn-primary">
           New Automation
@@ -82,14 +90,23 @@ defmodule AgenticWeb.WorkflowLive.Index do
             <div class="card bg-base-100 shadow-xl">
               <div class="card-body">
                 <h2 class="card-title">
-                  <%= workflow.name %>
+                  {workflow.name}
                   <span class={"badge #{status_badge_class(workflow.status)}"}>
-                    <%= workflow.status %>
+                    {workflow.status}
                   </span>
                 </h2>
-                <p class="text-sm text-gray-500"><%= workflow.description || "No description" %></p>
-                <div class="text-xs text-gray-400">
-                  Version <%= workflow.version %> • Updated <%= format_datetime(workflow.updated_at) %>
+                <p class="text-sm text-gray-500">{workflow.description || "No description"}</p>
+                <div class="flex items-center gap-2 text-xs text-gray-400">
+                  <span>Version {workflow.version}</span>
+                  <span>•</span>
+                  <span>Updated {format_datetime(workflow.updated_at)}</span>
+                  <%= if exec_count = Map.get(@execution_counts, workflow.id) do %>
+                    <span>•</span>
+                    <span class="inline-flex items-center gap-1">
+                      <.icon name="hero-play" class="w-3 h-3" />
+                      {exec_count} runs
+                    </span>
+                  <% end %>
                 </div>
                 <div class="card-actions justify-end mt-4">
                   <.link navigate={~p"/workflows/#{workflow}/builder"} class="btn btn-sm btn-primary">
@@ -112,9 +129,22 @@ defmodule AgenticWeb.WorkflowLive.Index do
           <% end %>
 
           <%= if @workflows == [] do %>
-            <div class="col-span-full text-center py-12 text-gray-500">
-              <p class="text-lg">No automations yet</p>
-              <p class="text-sm">Create your first automation to get started</p>
+            <div class="col-span-full flex flex-col items-center justify-center py-16">
+              <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                <.icon name="hero-bolt" class="w-8 h-8 text-primary" />
+              </div>
+              <h3 class="text-lg font-semibold mb-1">No automations yet</h3>
+              <p class="text-base-content/60 text-sm mb-4 text-center max-w-sm">
+                Create your first automation to start building powerful workflows
+              </p>
+              <div class="flex gap-2">
+                <.link patch={~p"/workflows/new"} class="btn btn-primary btn-sm">
+                  <.icon name="hero-plus" class="w-4 h-4" /> Create Automation
+                </.link>
+                <.link navigate={~p"/templates"} class="btn btn-ghost btn-sm">
+                  Browse Templates
+                </.link>
+              </div>
             </div>
           <% end %>
         </div>

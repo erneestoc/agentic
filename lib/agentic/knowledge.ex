@@ -232,7 +232,8 @@ defmodule Agentic.Knowledge do
       {:ok, 2}
 
   """
-  def create_chunks(%KnowledgeSource{} = source, chunk_attrs_list) when is_list(chunk_attrs_list) do
+  def create_chunks(%KnowledgeSource{} = source, chunk_attrs_list)
+      when is_list(chunk_attrs_list) do
     now = DateTime.utc_now(:second)
 
     entries =
@@ -262,7 +263,8 @@ defmodule Agentic.Knowledge do
       {:ok, %KnowledgeChunk{}}
 
   """
-  def update_chunk_embedding(%KnowledgeChunk{} = chunk, embedding, provider) when is_list(embedding) do
+  def update_chunk_embedding(%KnowledgeChunk{} = chunk, embedding, provider)
+      when is_list(embedding) do
     chunk
     |> KnowledgeChunk.embedding_changeset(%{
       embedding: Pgvector.new(embedding),

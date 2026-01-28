@@ -4,8 +4,10 @@ defmodule Agentic.Repo.Migrations.CreateAgents do
   def change do
     create table(:agents, primary_key: false) do
       add :id, :binary_id, primary_key: true
+
       add :organization_id, references(:organizations, type: :binary_id, on_delete: :delete_all),
         null: false
+
       add :credential_id, references(:credentials, type: :binary_id, on_delete: :nilify_all)
       add :name, :string, null: false
       add :description, :text

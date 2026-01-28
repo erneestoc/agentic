@@ -9,7 +9,7 @@ defmodule AgenticWeb.AgentLive.FormComponent do
     ~H"""
     <div>
       <.header>
-        <%= @title %>
+        {@title}
         <:subtitle>Configure your AI agent</:subtitle>
       </.header>
 

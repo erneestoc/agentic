@@ -140,7 +140,9 @@ defmodule AgenticWeb.WebhookController do
     # Find all enabled webhook triggers that reference this integration
     triggers = Workflows.list_triggers_by_integration(integration_id)
 
-    Logger.info("Triggering #{length(triggers)} workflow(s) for HTTP webhook integration #{integration.id}")
+    Logger.info(
+      "Triggering #{length(triggers)} workflow(s) for HTTP webhook integration #{integration.id}"
+    )
 
     # Trigger each workflow asynchronously
     for trigger <- triggers do
@@ -245,8 +247,9 @@ defmodule AgenticWeb.WebhookController do
     integration_id = integration.id |> to_string()
 
     # Find all enabled SMS triggers that reference this integration
-    triggers = Workflows.list_triggers_by_integration(integration_id)
-    |> Enum.filter(fn trigger -> trigger.type == "sms" end)
+    triggers =
+      Workflows.list_triggers_by_integration(integration_id)
+      |> Enum.filter(fn trigger -> trigger.type == "sms" end)
 
     Logger.info("Triggering #{length(triggers)} workflow(s) for SMS from #{message_data.from}")
 
@@ -269,7 +272,9 @@ defmodule AgenticWeb.WebhookController do
           Logger.info("Queued execution #{execution.id} for SMS trigger #{trigger.id}")
 
         {:error, reason} ->
-          Logger.error("Failed to create execution for SMS trigger #{trigger.id}: #{inspect(reason)}")
+          Logger.error(
+            "Failed to create execution for SMS trigger #{trigger.id}: #{inspect(reason)}"
+          )
       end
     end
 
@@ -394,7 +399,12 @@ defmodule AgenticWeb.WebhookController do
     signature = get_req_header(conn, "x-slack-signature") |> List.first()
     raw_body = conn.assigns[:raw_body]
 
-    case Agentic.Integrations.Slack.Adapter.verify_signature(timestamp, signature, raw_body, signing_secret) do
+    case Agentic.Integrations.Slack.Adapter.verify_signature(
+           timestamp,
+           signature,
+           raw_body,
+           signing_secret
+         ) do
       :ok ->
         process_slack_event(params)
         json(conn, %{ok: true})
@@ -447,7 +457,9 @@ defmodule AgenticWeb.WebhookController do
       Workflows.list_triggers_by_integration(integration_id)
       |> Enum.filter(fn trigger -> trigger.type == "slack" end)
 
-    Logger.info("Triggering #{length(triggers)} workflow(s) for Slack event in channel #{event_data["channel"]}")
+    Logger.info(
+      "Triggering #{length(triggers)} workflow(s) for Slack event in channel #{event_data["channel"]}"
+    )
 
     # Trigger each workflow asynchronously
     for trigger <- triggers do
@@ -460,7 +472,9 @@ defmodule AgenticWeb.WebhookController do
           Logger.info("Queued execution #{execution.id} for Slack trigger #{trigger.id}")
 
         {:error, reason} ->
-          Logger.error("Failed to create execution for Slack trigger #{trigger.id}: #{inspect(reason)}")
+          Logger.error(
+            "Failed to create execution for Slack trigger #{trigger.id}: #{inspect(reason)}"
+          )
       end
     end
 

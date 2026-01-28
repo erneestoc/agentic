@@ -89,9 +89,11 @@ defmodule AgenticWeb.Router do
     get "/users/settings/confirm-email/:token", UserSettingsController, :confirm_email
 
     live_session :authenticated,
-      on_mount: [{AgenticWeb.UserAuth, :ensure_authenticated}, {AgenticWeb.Live.Hooks, :assign_current_path}],
+      on_mount: [
+        {AgenticWeb.UserAuth, :ensure_authenticated},
+        {AgenticWeb.Live.Hooks, :assign_current_path}
+      ],
       layout: {AgenticWeb.Layouts, :app} do
-
       # Automations
       live "/workflows", WorkflowLive.Index, :index
       live "/workflows/new", WorkflowLive.Index, :new

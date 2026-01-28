@@ -414,12 +414,13 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistantTest do
         user_msg = List.last(messages)
         assert String.contains?(user_msg.content, "Hello assistant")
 
-        {:ok, %{
-          content: "Hello! I'm here to help.",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 30, completion_tokens: 8, total_tokens: 38}
-        }}
+        {:ok,
+         %{
+           content: "Hello! I'm here to help.",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 30, completion_tokens: 8, total_tokens: 38}
+         }}
       end)
 
       node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
@@ -440,18 +441,20 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistantTest do
         assert String.contains?(user_msg.content, "Be helpful")
         assert String.contains?(user_msg.content, "User question")
 
-        {:ok, %{
-          content: "I'll be helpful!",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 40, completion_tokens: 5, total_tokens: 45}
-        }}
+        {:ok,
+         %{
+           content: "I'll be helpful!",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 40, completion_tokens: 5, total_tokens: 45}
+         }}
       end)
 
-      node = build_node(agent.id, %{
-        "context" => "Be helpful",
-        "llm_adapter" => MockAdapter
-      })
+      node =
+        build_node(agent.id, %{
+          "context" => "Be helpful",
+          "llm_adapter" => MockAdapter
+        })
 
       assert {:ok, result} = AIAssistant.execute(node, %{"message" => "User question"})
       assert result.response == "I'll be helpful!"
@@ -481,20 +484,23 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistantTest do
         assert String.contains?(user_msg.content, "name:")
         assert String.contains?(user_msg.content, "John")
 
-        {:ok, %{
-          content: "Processing lead data...",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 35, completion_tokens: 6, total_tokens: 41}
-        }}
+        {:ok,
+         %{
+           content: "Processing lead data...",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 35, completion_tokens: 6, total_tokens: 41}
+         }}
       end)
 
       node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
 
-      assert {:ok, result} = AIAssistant.execute(node, %{
-        "name" => "John",
-        "email" => "john@test.com"
-      })
+      assert {:ok, result} =
+               AIAssistant.execute(node, %{
+                 "name" => "John",
+                 "email" => "john@test.com"
+               })
+
       assert result.response == "Processing lead data..."
     end
 
@@ -502,19 +508,23 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistantTest do
       org = insert(:organization)
       stripe_cred_id = Ecto.UUID.generate()
 
-      agent = insert_agent(org, settings: %{
-        "stripe_credential_id" => stripe_cred_id,
-        "stripe_mode" => "test"
-      })
+      agent =
+        insert_agent(org,
+          settings: %{
+            "stripe_credential_id" => stripe_cred_id,
+            "stripe_mode" => "test"
+          }
+        )
 
       # AgentLoop will call LLM - first call returns content with no tool calls (completes loop)
       expect(MockAdapter, :chat, fn _config, _messages, _opts ->
-        {:ok, %{
-          content: "I can help you with payments!",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 60, completion_tokens: 10, total_tokens: 70}
-        }}
+        {:ok,
+         %{
+           content: "I can help you with payments!",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 60, completion_tokens: 10, total_tokens: 70}
+         }}
       end)
 
       node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
@@ -530,39 +540,45 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistantTest do
       org = insert(:organization)
       stripe_cred_id = Ecto.UUID.generate()
 
-      agent = insert_agent(org, settings: %{
-        "stripe_credential_id" => stripe_cred_id,
-        "stripe_mode" => "test"
-      })
+      agent =
+        insert_agent(org,
+          settings: %{
+            "stripe_credential_id" => stripe_cred_id,
+            "stripe_mode" => "test"
+          }
+        )
 
       # First call: LLM wants to call a tool
       # Second call: LLM provides final response
       expect(MockAdapter, :chat, 2, fn _config, messages, _opts ->
         if length(messages) == 2 do
           # First call - request tool
-          {:ok, %{
-            content: nil,
-            tool_calls: [
-              %{
-                "id" => "call_123",
-                "type" => "function",
-                "function" => %{
-                  "name" => "create_payment_link",
-                  "arguments" => ~s|{"action": "create_payment_link", "line_items": [{"name": "Widget", "price": 10.0, "quantity": 1}]}|
-                }
-              }
-            ],
-            model: "gpt-4o-mini",
-            usage: %{prompt_tokens: 80, completion_tokens: 50, total_tokens: 130}
-          }}
+          {:ok,
+           %{
+             content: nil,
+             tool_calls: [
+               %{
+                 "id" => "call_123",
+                 "type" => "function",
+                 "function" => %{
+                   "name" => "create_payment_link",
+                   "arguments" =>
+                     ~s|{"action": "create_payment_link", "line_items": [{"name": "Widget", "price": 10.0, "quantity": 1}]}|
+                 }
+               }
+             ],
+             model: "gpt-4o-mini",
+             usage: %{prompt_tokens: 80, completion_tokens: 50, total_tokens: 130}
+           }}
         else
           # After tool result - final response
-          {:ok, %{
-            content: "Payment link created!",
-            tool_calls: [],
-            model: "gpt-4o-mini",
-            usage: %{prompt_tokens: 100, completion_tokens: 5, total_tokens: 105}
-          }}
+          {:ok,
+           %{
+             content: "Payment link created!",
+             tool_calls: [],
+             model: "gpt-4o-mini",
+             usage: %{prompt_tokens: 100, completion_tokens: 5, total_tokens: 105}
+           }}
         end
       end)
 
@@ -591,12 +607,13 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistantTest do
         user_msg = List.last(messages)
         assert String.contains?(user_msg.content, "Input text here")
 
-        {:ok, %{
-          content: "Processing input...",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 25, completion_tokens: 4, total_tokens: 29}
-        }}
+        {:ok,
+         %{
+           content: "Processing input...",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 25, completion_tokens: 4, total_tokens: 29}
+         }}
       end)
 
       node = build_node(agent.id, %{"llm_adapter" => MockAdapter})
@@ -613,12 +630,13 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistantTest do
         user_msg = List.last(messages)
         assert String.contains?(user_msg.content, "Text content")
 
-        {:ok, %{
-          content: "Processing text...",
-          tool_calls: [],
-          model: "gpt-4o-mini",
-          usage: %{prompt_tokens: 25, completion_tokens: 4, total_tokens: 29}
-        }}
+        {:ok,
+         %{
+           content: "Processing text...",
+           tool_calls: [],
+           model: "gpt-4o-mini",
+           usage: %{prompt_tokens: 25, completion_tokens: 4, total_tokens: 29}
+         }}
       end)
 
       node = build_node(agent.id, %{"llm_adapter" => MockAdapter})

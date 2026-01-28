@@ -291,8 +291,12 @@ defmodule Agentic.Workflows.ExecutorTest do
       workflow = insert(:workflow, organization: org)
 
       trigger = insert(:trigger_node, workflow: workflow, name: "Step 1")
-      step2 = insert(:node, workflow: workflow, name: "Step 2", type: "transform_data", config: %{})
-      step3 = insert(:node, workflow: workflow, name: "Step 3", type: "transform_data", config: %{})
+
+      step2 =
+        insert(:node, workflow: workflow, name: "Step 2", type: "transform_data", config: %{})
+
+      step3 =
+        insert(:node, workflow: workflow, name: "Step 3", type: "transform_data", config: %{})
 
       insert(:edge, workflow: workflow, source_node: trigger, target_node: step2)
       insert(:edge, workflow: workflow, source_node: step2, target_node: step3)

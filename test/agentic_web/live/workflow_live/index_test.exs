@@ -23,7 +23,7 @@ defmodule AgenticWeb.WorkflowLive.IndexTest do
       {:ok, _view, html} = live(conn, ~p"/workflows")
 
       assert html =~ "No automations yet"
-      assert html =~ "Create your first automation to get started"
+      assert html =~ "Create your first automation to start building powerful workflows"
     end
 
     test "lists workflows for the organization", %{conn: conn, org: org} do
@@ -109,7 +109,9 @@ defmodule AgenticWeb.WorkflowLive.IndexTest do
       {:ok, view, _html} = live(conn, ~p"/workflows/new")
 
       view
-      |> form("#workflow-form", workflow: %{name: "Brand New Flow", description: "Testing creation"})
+      |> form("#workflow-form",
+        workflow: %{name: "Brand New Flow", description: "Testing creation"}
+      )
       |> render_submit()
 
       # After creation, navigates away to the builder

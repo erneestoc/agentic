@@ -87,8 +87,8 @@ defmodule AgenticWeb.TemplateBrowserLive do
           <.icon name="hero-arrow-left" class="w-4 h-4" /> Back to Workflows
         </.link>
       </div>
-
-      <!-- Filters -->
+      
+    <!-- Filters -->
       <div class="flex gap-4 mb-6">
         <div class="flex-1">
           <input
@@ -105,12 +105,12 @@ defmodule AgenticWeb.TemplateBrowserLive do
         <select class="select select-bordered" phx-change="filter_category" name="category">
           <option value="">All Categories</option>
           <%= for {key, cat} <- @categories do %>
-            <option value={key} selected={@selected_category == key}><%= cat.label %></option>
+            <option value={key} selected={@selected_category == key}>{cat.label}</option>
           <% end %>
         </select>
       </div>
-
-      <!-- Featured Templates -->
+      
+    <!-- Featured Templates -->
       <%= if @selected_category == nil && @search == "" do %>
         <div class="mb-8">
           <h2 class="text-lg font-semibold mb-4">Featured Templates</h2>
@@ -121,11 +121,11 @@ defmodule AgenticWeb.TemplateBrowserLive do
           </div>
         </div>
       <% end %>
-
-      <!-- All Templates -->
+      
+    <!-- All Templates -->
       <div>
         <h2 class="text-lg font-semibold mb-4">
-          <%= if @selected_category, do: @categories[@selected_category].label, else: "All Templates" %>
+          {if @selected_category, do: @categories[@selected_category].label, else: "All Templates"}
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for template <- filtered_templates(@templates, @selected_category, @search) do %>
@@ -152,12 +152,12 @@ defmodule AgenticWeb.TemplateBrowserLive do
     <div class={"card bg-base-100 border border-base-300 hover:border-primary transition-colors #{if @featured, do: "ring-2 ring-primary/20", else: ""}"}>
       <div class="card-body">
         <div class="flex justify-between items-start">
-          <h3 class="card-title text-base"><%= @template.name %></h3>
-          <span class="badge badge-outline badge-sm"><%= @categories[@template.category].label %></span>
+          <h3 class="card-title text-base">{@template.name}</h3>
+          <span class="badge badge-outline badge-sm">{@categories[@template.category].label}</span>
         </div>
-        <p class="text-sm text-base-content/70"><%= @template.description %></p>
+        <p class="text-sm text-base-content/70">{@template.description}</p>
         <div class="text-xs text-base-content/50">
-          <%= length(@template.nodes) %> nodes
+          {length(@template.nodes)} nodes
         </div>
         <div class="card-actions justify-end mt-2">
           <button
