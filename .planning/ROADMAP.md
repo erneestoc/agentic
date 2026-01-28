@@ -2,7 +2,7 @@
 
 **Milestone:** v2.0 AI-Native Commerce & Knowledge
 **Created:** 2026-01-25
-**Phases:** 9 (10-17, includes 13.1 insertion)
+**Phases:** 10 (10-17, includes 13.1 and 13.2 insertions)
 
 ## Phase Overview
 
@@ -13,6 +13,7 @@
 | 12 | Stripe Integration | Users can accept payments through workflows | COMM-01, COMM-02, COMM-03 | 3 criteria |
 | 13 | Commerce Agents | AI agents can conduct commerce conversations | COMM-04, COMM-05, COMM-06, COMM-07 | 4 criteria |
 | 13.1 | Verify Implementation & Test Coverage | All logic verified, UI wired, 80%+ coverage | VERIFY-01, VERIFY-02, VERIFY-03, VERIFY-04 | 4 criteria |
+| 13.2 | v1.0 Test Coverage | Test v1.0 modules to reach true 80%+ overall coverage | COVER-01, COVER-02 | 2 criteria |
 | 14 | NL Builder Core | Users can create workflows by describing them | NLBLD-01, NLBLD-02, NLBLD-03 | 3 criteria |
 | 15 | NL Builder Intelligence | Builder guides users through ambiguous decisions | NLBLD-04, NLBLD-05, NLBLD-06 | 3 criteria |
 | 16 | NL Builder Polish | Builder produces production-ready workflows | NLBLD-07, NLBLD-08, NLBLD-09, NLBLD-10 | 4 criteria |
@@ -165,6 +166,34 @@ Plans:
 
 ---
 
+### Phase 13.2: v1.0 Test Coverage (INSERTED)
+
+**Goal:** Write tests for v1.0 modules (LiveViews, controllers, integrations, execution engine) to bring real overall code coverage from 28.9% to 80%+ without artificial exclusions in coveralls.json.
+
+**Requirements:**
+- COVER-01: Overall `mix coveralls` reaches 80%+ with only test/ and deps/ excluded
+- COVER-02: All v1.0 LiveViews, controllers, and core execution modules have basic test coverage
+
+**Success Criteria:**
+1. `mix coveralls` reports 80%+ line coverage with coveralls.json only excluding test/ and deps/
+2. All major v1.0 modules (workflow LiveViews, execution engine, integrations) have at least mount/smoke tests
+
+**Dependencies:** Phase 13.1
+
+**Plans:** 8 plans
+
+Plans:
+- [ ] 13.2-01-PLAN.md — Factories + context tests (Workflows, Agents, Conversations)
+- [ ] 13.2-02-PLAN.md — Context tests (Credentials, Integrations, Executions, MCP)
+- [ ] 13.2-03-PLAN.md — Pure-function node processor tests (Condition, Switch, ParseJson, TransformData, triggers)
+- [ ] 13.2-04-PLAN.md — External-dep node processor tests (AIPrompt, AIClassify, Agent, HTTPRequest, messaging)
+- [ ] 13.2-05-PLAN.md — LiveView mount tests (Workflow, Agent, Dashboard)
+- [ ] 13.2-06-PLAN.md — LiveView mount tests (Conversation, Execution, Integration, Resources, Templates)
+- [ ] 13.2-07-PLAN.md — Infrastructure tests (WorkflowExecutor, webhooks, plugs, adapters, Anthropic)
+- [ ] 13.2-08-PLAN.md — Coverage verification + coveralls.json cleanup
+
+---
+
 ### Phase 14: NL Builder Core
 
 **Goal:** Users can create workflows by describing them in natural language and see the result in the visual editor.
@@ -258,6 +287,7 @@ Plans:
 | 12. Stripe Integration | 4/4 | Complete | 2026-01-26 |
 | 13. Commerce Agents | 4/4 | Complete | 2026-01-27 |
 | 13.1. Verify Implementation & Test Coverage | 8/8 | Complete | 2026-01-28 |
+| 13.2. v1.0 Test Coverage | 0/TBD | Not started | - |
 | 14. NL Builder Core | 0/TBD | Not started | - |
 | 15. NL Builder Intelligence | 0/TBD | Not started | - |
 | 16. NL Builder Polish | 0/TBD | Not started | - |
