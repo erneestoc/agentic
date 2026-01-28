@@ -27,6 +27,7 @@ defmodule Agentic.Executions.NodeProcessors.AIExtract do
     credential_id = get_config(config, "credential_id", nil)
     model = get_config(config, "model", @default_model)
     max_tokens = get_config(config, "max_tokens", @default_max_tokens)
+    adapter = get_config(config, "llm_adapter", nil)
 
     input_text = get_input_text(context, config)
 
@@ -37,7 +38,7 @@ defmodule Agentic.Executions.NodeProcessors.AIExtract do
 
       result =
         LLMUtils.call_with_retry(fn ->
-          call_llm(llm_config, messages, max_tokens)
+          call_llm(llm_config, messages, max_tokens, adapter)
         end)
 
       case result do
@@ -205,13 +206,16 @@ defmodule Agentic.Executions.NodeProcessors.AIExtract do
   end
 
   # Call LLM with configured options
-  defp call_llm(llm_config, messages, max_tokens) do
+  defp call_llm(llm_config, messages, max_tokens, adapter) do
+    opts =
+      [temperature: @default_temperature, max_tokens: max_tokens]
+      |> then(fn opts -> if adapter, do: [{:adapter, adapter} | opts], else: opts end)
+
     LLM.chat_with_config(
       llm_config.provider,
       llm_config,
       messages,
-      temperature: @default_temperature,
-      max_tokens: max_tokens
+      opts
     )
   end
 

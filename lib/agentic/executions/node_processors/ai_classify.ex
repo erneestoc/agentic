@@ -27,6 +27,7 @@ defmodule Agentic.Executions.NodeProcessors.AIClassify do
     model = get_config(config, :model, @default_model)
     multi_label = get_config(config, :multi_label, false)
     max_tokens = get_config(config, :max_tokens, @default_max_tokens)
+    adapter = get_config(config, :llm_adapter, nil)
 
     # Validate categories
     if categories == [] do
@@ -35,7 +36,7 @@ defmodule Agentic.Executions.NodeProcessors.AIClassify do
       # Get input text from context
       case get_input_text(context, config) do
         {:ok, text} ->
-          classify_text(text, categories, instructions, credential_id, model, multi_label, max_tokens)
+          classify_text(text, categories, instructions, credential_id, model, multi_label, max_tokens, adapter)
 
         {:error, reason} ->
           {:error, reason}
@@ -83,7 +84,7 @@ defmodule Agentic.Executions.NodeProcessors.AIClassify do
     end
   end
 
-  defp classify_text(text, categories, instructions, credential_id, model, multi_label, max_tokens) do
+  defp classify_text(text, categories, instructions, credential_id, model, multi_label, max_tokens, adapter) do
     with {:ok, llm_config} <- build_llm_config(credential_id, model) do
       system_prompt = build_classify_prompt(categories, multi_label, instructions)
       messages = [
@@ -91,13 +92,16 @@ defmodule Agentic.Executions.NodeProcessors.AIClassify do
         %{role: "user", content: text}
       ]
 
+      opts =
+        [temperature: @default_temperature, max_tokens: max_tokens]
+        |> then(fn opts -> if adapter, do: [{:adapter, adapter} | opts], else: opts end)
+
       llm_call = fn ->
         LLM.chat_with_config(
           llm_config.provider,
           llm_config,
           messages,
-          temperature: @default_temperature,
-          max_tokens: max_tokens
+          opts
         )
       end
 

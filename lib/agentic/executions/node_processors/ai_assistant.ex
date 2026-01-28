@@ -19,15 +19,16 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistant do
     # Get assistant_id from config (node_types.ex uses assistant_id)
     assistant_id = config["assistant_id"] || config[:assistant_id]
     additional_context = config["context"] || config[:context] || ""
+    adapter = config["llm_adapter"] || config[:llm_adapter]
 
     unless assistant_id do
       {:error, "No assistant configured for this node"}
     else
-      execute_with_assistant(assistant_id, additional_context, context)
+      execute_with_assistant(assistant_id, additional_context, context, adapter)
     end
   end
 
-  defp execute_with_assistant(assistant_id, additional_context, context) do
+  defp execute_with_assistant(assistant_id, additional_context, context, adapter) do
     agent = Agents.get_agent_with_config!(assistant_id)
     message_content = get_message_content(context)
 
@@ -68,8 +69,11 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistant do
     # Single decision point: any tools -> AgentLoop, no tools -> simple LLM.chat
     all_tools = Enum.map(existing_tools, &tool_to_map/1) ++ dynamic_tools
 
+    # Build options with optional adapter for testing
+    llm_opts = if adapter, do: [adapter: adapter], else: []
+
     if Enum.empty?(all_tools) do
-      case LLM.chat(agent, messages) do
+      case LLM.chat(agent, messages, llm_opts) do
         {:ok, response} ->
           {:ok,
            %{
@@ -82,10 +86,11 @@ defmodule Agentic.Executions.NodeProcessors.AIAssistant do
           {:error, reason}
       end
     else
-      case Agentic.Executions.AgentLoop.run(agent, messages,
-             tools: all_tools,
-             max_iterations: 5
-           ) do
+      agent_loop_opts =
+        [tools: all_tools, max_iterations: 5]
+        |> then(fn opts -> if adapter, do: [{:adapter, adapter} | opts], else: opts end)
+
+      case Agentic.Executions.AgentLoop.run(agent, messages, agent_loop_opts) do
         {:ok, result} ->
           {:ok,
            %{

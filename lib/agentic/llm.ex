@@ -9,10 +9,14 @@ defmodule Agentic.LLM do
 
   @doc """
   Sends a chat request to the LLM configured for the given agent.
+
+  ## Options
+    - :adapter - Override the adapter module (useful for testing with Mox)
   """
   def chat(%Agent{} = agent, messages, options \\ []) do
     config = build_config(agent)
-    adapter = get_adapter(agent.model_provider)
+    {adapter, options} = Keyword.pop(options, :adapter)
+    adapter = adapter || get_adapter(agent.model_provider)
 
     options =
       options

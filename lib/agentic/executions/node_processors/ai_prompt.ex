@@ -19,6 +19,7 @@ defmodule Agentic.Executions.NodeProcessors.AIPrompt do
     model = config["model"] || config[:model] || "gpt-4o-mini"
     temperature = config["temperature"] || config[:temperature] || 0.7
     credential_id = config["credential_id"] || config[:credential_id]
+    adapter = config["llm_adapter"] || config[:llm_adapter]
 
     # Render the prompt with context variables
     prompt = render_template(prompt_template, context)
@@ -27,7 +28,9 @@ defmodule Agentic.Executions.NodeProcessors.AIPrompt do
     messages = [%{role: "user", content: prompt}]
 
     with {:ok, llm_config} <- build_llm_config(credential_id, model) do
-      case LLM.chat_with_config(llm_config.provider, llm_config, messages, temperature: temperature) do
+      opts = if adapter, do: [adapter: adapter, temperature: temperature], else: [temperature: temperature]
+
+      case LLM.chat_with_config(llm_config.provider, llm_config, messages, opts) do
         {:ok, response} ->
           {:ok, %{response: response.content}}
 
