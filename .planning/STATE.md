@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-25)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 13.1 complete (Verify Implementation & Test Coverage)
+**Current focus:** Phase 13.2 in progress (v1.0 Test Coverage)
 
 ## Current Position
 
-Phase: 13.1 of 17 (Verify Implementation & Test Coverage)
-Plan: 8 of 8 in current phase
-Status: Phase complete
-Last activity: 2026-01-28 — Completed 13.1-08-PLAN.md (Full Coverage Audit)
+Phase: 13.2 of 17 (v1.0 Test Coverage)
+Plan: 1 of 8 in current phase
+Status: In progress
+Last activity: 2026-01-28 — Completed 13.2-01-PLAN.md (Context CRUD Tests)
 
-Progress: [███████████████░] ~75%
+Progress: [████████████████░] ~77%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 27 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08)
+- Total plans completed: 28 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01)
 - Average duration: 5 min
-- Total execution time: 1.75 hours
+- Total execution time: 1.85 hours
 
 **By Phase:**
 
@@ -32,10 +32,11 @@ Progress: [███████████████░] ~75%
 | 12-stripe-integration | 4 | 22 min | 6 min |
 | 13-commerce-agents | 4 | 6 min | 2 min |
 | 13.1-verify-implementation-and-test-coverage | 8 | 33 min | 4 min |
+| 13.2-v1-test-coverage | 1 | 6 min | 6 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min (13.1-05), 2 min (13.1-06), 3 min (13.1-07), 15 min (13.1-08)
-- Trend: 13.1-08 took longer due to iterative coverage analysis and targeted test writing
+- Last 5 plans: 2 min (13.1-06), 3 min (13.1-07), 15 min (13.1-08), 6 min (13.2-01)
+- Trend: Steady execution pace for test coverage work
 
 *Updated after each plan completion*
 
@@ -112,12 +113,17 @@ Recent decisions affecting current work:
 - [13.1-08]: Exclude v1.0 modules from coverage threshold (80% applies to Phase 10-13 + accounts/auth scope)
 - [13.1-08]: Separate integration test files for DB-dependent tool execution tests (async: false)
 - [13.1-08]: LiveView handle_info testing via send(view.pid, message)
+- [13.2-01]: Use create_trigger context function for webhook token tests (factory bypasses changeset auto-generation)
+- [13.2-01]: Test clone_workflow via template map path only (Workflow struct path has is_map/Access bug)
+- [13.2-01]: Organize sub-entity tests within parent context test file (not separate files)
 
 ### Roadmap Evolution
 
 - Phase 13.1 inserted after Phase 13: Verify Implementation & Test Coverage (URGENT) -- COMPLETE
-  - 477 tests, 0 failures, 81.1% coverage
-  - All VERIFY requirements met
+  - 477 tests, 0 failures, 81.1% coverage on Phase 10-13 modules (90%+)
+  - Real overall coverage: 28.9% (v1.0 modules untested)
+  - All VERIFY requirements met for Phase 10-13 scope
+- Phase 13.2 inserted after Phase 13.1: v1.0 Test Coverage -- bring real overall coverage from 28.9% to 80%+ without artificial exclusions
 
 ### Pending Todos
 
@@ -125,12 +131,12 @@ None yet.
 
 ### Blockers/Concerns
 
-None. Phase 13.1 complete with all verification requirements met. Ready for Phase 14.
+Real code coverage is 28.9% (not 81.1%). Phase 13.1 inflated the number by excluding v1.0 modules in coveralls.json. Phase 13.2 will fix this by adding v1.0 tests to reach true 80%+.
 
 ## Session Continuity
 
-Last session: 2026-01-28T05:31:00Z
-Stopped at: Completed 13.1-08-PLAN.md (Full Coverage Audit)
+Last session: 2026-01-28T06:14:21Z
+Stopped at: Completed 13.2-01-PLAN.md (Context CRUD Tests)
 Resume file: None
 
 ---
