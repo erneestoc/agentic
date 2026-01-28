@@ -7,15 +7,16 @@ defmodule Agentic.LLM.Anthropic do
 
   require Logger
 
-  @base_url "https://api.anthropic.com/v1"
+  @default_base_url "https://api.anthropic.com/v1"
   @api_version "2023-06-01"
 
   @impl true
   def chat(config, messages, options \\ []) do
     api_key = config[:api_key] || config["api_key"]
     model = config[:model] || config["model"]
+    base_url = config[:base_url] || config["base_url"] || @default_base_url
 
-    url = "#{@base_url}/messages"
+    url = "#{base_url}/messages"
 
     {system_messages, conversation_messages} = split_system_messages(messages)
 

@@ -304,6 +304,7 @@ defmodule Agentic.Factory do
       type: "webhook",
       config: %{},
       enabled: true,
+      webhook_token: sequence(:trigger_token, &"trigger-token-#{&1}"),
       workflow: build(:workflow)
     }
   end
@@ -316,6 +317,7 @@ defmodule Agentic.Factory do
       type: "whatsapp",
       status: "active",
       config: %{},
+      webhook_token: sequence(:webhook_token, &"integration-token-#{&1}"),
       organization: build(:organization)
     }
   end
