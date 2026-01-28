@@ -1,5 +1,6 @@
 defmodule Agentic.Integrations.Slack.AdapterTest do
-  use ExUnit.Case, async: true
+  # async: false because Bypass tests modify global :agentic config
+  use ExUnit.Case, async: false
 
   alias Agentic.Integrations.Slack.Adapter
 
@@ -112,6 +113,102 @@ defmodule Agentic.Integrations.Slack.AdapterTest do
 
     test "rejects non-numeric timestamp" do
       assert :error = Adapter.verify_signature("not_a_number", "v0=abc", "body", "secret")
+    end
+  end
+
+  # Bypass tests for HTTP functions
+  describe "post_message/4 with Bypass" do
+    setup do
+      bypass = Bypass.open()
+      original_url = Application.get_env(:agentic, :slack_api_url)
+      Application.put_env(:agentic, :slack_api_url, "http://localhost:#{bypass.port}")
+
+      on_exit(fn ->
+        if original_url do
+          Application.put_env(:agentic, :slack_api_url, original_url)
+        else
+          Application.delete_env(:agentic, :slack_api_url)
+        end
+      end)
+
+      config = %{"bot_token" => "xoxb-test-token"}
+
+      {:ok, bypass: bypass, config: config}
+    end
+
+    test "posts message successfully", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "POST", "/chat.postMessage", fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        decoded = Jason.decode!(body)
+
+        assert decoded["channel"] == "#general"
+        assert decoded["text"] == "Hello, Slack!"
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(
+          200,
+          Jason.encode!(%{"ok" => true, "ts" => "1234567890.123456", "channel" => "C12345"})
+        )
+      end)
+
+      assert {:ok, %{"ok" => true, "ts" => _}} =
+               Adapter.post_message(config, "#general", "Hello, Slack!")
+    end
+
+    test "includes blocks when provided", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "POST", "/chat.postMessage", fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        decoded = Jason.decode!(body)
+
+        assert is_list(decoded["blocks"])
+        assert length(decoded["blocks"]) == 1
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{"ok" => true, "ts" => "123"}))
+      end)
+
+      blocks = [%{type: "section", text: %{type: "plain_text", text: "Hello"}}]
+      assert {:ok, _} = Adapter.post_message(config, "#general", "fallback", blocks: blocks)
+    end
+
+    test "includes thread_ts for threaded replies", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "POST", "/chat.postMessage", fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        decoded = Jason.decode!(body)
+
+        assert decoded["thread_ts"] == "1234567890.123456"
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{"ok" => true, "ts" => "123"}))
+      end)
+
+      assert {:ok, _} =
+               Adapter.post_message(config, "#general", "Reply", thread_ts: "1234567890.123456")
+    end
+
+    test "returns error on Slack API error", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "POST", "/chat.postMessage", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(200, Jason.encode!(%{"ok" => false, "error" => "channel_not_found"}))
+      end)
+
+      assert {:error, {:slack_error, "channel_not_found"}} =
+               Adapter.post_message(config, "#nonexistent", "Hello")
+    end
+
+    test "returns error on HTTP failure", %{bypass: bypass, config: config} do
+      Bypass.expect_once(bypass, "POST", "/chat.postMessage", fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.resp(500, Jason.encode!(%{"error" => "server_error"}))
+      end)
+
+      assert {:error, {:api_error, 500, _}} =
+               Adapter.post_message(config, "#general", "Hello")
     end
   end
 end

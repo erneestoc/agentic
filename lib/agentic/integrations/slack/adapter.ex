@@ -5,8 +5,6 @@ defmodule Agentic.Integrations.Slack.Adapter do
 
   require Logger
 
-  @api_url "https://slack.com/api"
-
   @doc """
   Sends a message to a Slack channel.
 
@@ -35,7 +33,7 @@ defmodule Agentic.Integrations.Slack.Adapter do
       |> maybe_add_blocks(opts[:blocks])
       |> maybe_add_thread_ts(opts[:thread_ts])
 
-    request("#{@api_url}/chat.postMessage", bot_token, body)
+    request("/chat.postMessage", bot_token, body)
   end
 
   @doc """
@@ -126,7 +124,12 @@ defmodule Agentic.Integrations.Slack.Adapter do
     Plug.Crypto.secure_compare(expected_signature, signature)
   end
 
-  defp request(url, bot_token, body) do
+  defp api_url do
+    Application.get_env(:agentic, :slack_api_url, "https://slack.com/api")
+  end
+
+  defp request(endpoint, bot_token, body) do
+    url = "#{api_url()}#{endpoint}"
     headers = [
       {"content-type", "application/json"},
       {"authorization", "Bearer #{bot_token}"}
