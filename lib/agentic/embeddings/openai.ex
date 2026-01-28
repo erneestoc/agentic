@@ -9,9 +9,14 @@ defmodule Agentic.Embeddings.OpenAI do
 
   require Logger
 
-  @base_url "https://api.openai.com/v1"
+  @default_base_url "https://api.openai.com/v1"
   @model "text-embedding-3-small"
   @dimension 1536
+
+  defp base_url do
+    Application.get_env(:agentic, __MODULE__, [])
+    |> Keyword.get(:base_url, @default_base_url)
+  end
 
   @impl true
   def embed(text, opts \\ []) do
@@ -43,7 +48,7 @@ defmodule Agentic.Embeddings.OpenAI do
   end
 
   defp call_embeddings_api(api_key, texts) do
-    url = "#{@base_url}/embeddings"
+    url = "#{base_url()}/embeddings"
 
     body = %{
       input: texts,
