@@ -19,7 +19,7 @@ Progress: [██████████████████░░] ~92%
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 40 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01)
+- Total plans completed: 41 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01, 13.3-02)
 - Average duration: 4 min
 - Total execution time: 2.34 hours
 
@@ -33,10 +33,10 @@ Progress: [██████████████████░░] ~92%
 | 13-commerce-agents | 4 | 6 min | 2 min |
 | 13.1-verify-implementation-and-test-coverage | 8 | 33 min | 4 min |
 | 13.2-v1-test-coverage | 12 | 95 min | 8 min |
-| 13.3-testability-architecture | 1 | 3 min | 3 min |
+| 13.3-testability-architecture | 2 | 6 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 8 min (13.2-09), 7 min (13.2-10), 4 min (13.2-11), 3 min (13.2-12), 3 min (13.3-01)
+- Last 5 plans: 7 min (13.2-10), 4 min (13.2-11), 3 min (13.2-12), 3 min (13.3-01), 3 min (13.3-02)
 - Trend: DI refactoring plans efficient with established patterns
 
 *Updated after each plan completion*
@@ -143,6 +143,8 @@ Recent decisions affecting current work:
 - [13.2-09]: LLM.chat/3 now accepts :adapter option matching chat_with_config pattern
 - [13.2-12]: Accept 73.9% coverage as phase completion (6.1% gap is external-dependency modules)
 - [13.3-01]: Follow Knowledge.Search @default_embeddings_module pattern for MemorySearch DI
+- [13.3-02]: Application.get_env with production defaults for configurable API base URLs (WhatsApp, Slack)
+- [13.3-02]: Test SMS send_message via error paths only (ExTwilio requires global Application.put_env)
 
 ### Roadmap Evolution
 
