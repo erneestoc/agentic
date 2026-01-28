@@ -283,6 +283,17 @@ defmodule Agentic.Factory do
     }
   end
 
+  # Knowledge Chunks
+
+  def knowledge_chunk_factory do
+    %Agentic.Knowledge.KnowledgeChunk{
+      content: sequence(:content, &"Chunk content #{&1}"),
+      chunk_index: sequence(:chunk_index, & &1),
+      metadata: %{},
+      knowledge_source: build(:knowledge_source)
+    }
+  end
+
   # Helper to encrypt credential config using the same method as Agentic.Credentials
   defp encrypt_config(config) do
     key = get_encryption_key()
