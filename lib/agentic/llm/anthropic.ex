@@ -200,4 +200,44 @@ defmodule Agentic.LLM.Anthropic do
 
     {text_content, tool_calls}
   end
+
+  @doc """
+  Sends a streaming chat request to the Anthropic API.
+
+  The callback receives:
+    - {:token, text} - Content tokens as they arrive
+    - {:tool_call, call} - Tool call when detected
+    - {:done, response} - Final response
+    - {:error, reason} - Error occurred
+
+  ## Example
+
+      Anthropic.stream_chat(config, messages, [], fn
+        {:token, text} -> IO.write(text)
+        {:done, _response} -> IO.puts("")
+        _ -> :ok
+      end)
+  """
+  def stream_chat(config, messages, options \\ [], callback) do
+    alias Agentic.LLM.Streaming
+
+    api_key = config[:api_key] || config["api_key"]
+    model = config[:model] || config["model"]
+    base_url = config[:base_url] || config["base_url"] || @default_base_url
+
+    url = "#{base_url}/messages"
+
+    {system_messages, conversation_messages} = split_system_messages(messages)
+
+    body =
+      build_request_body(model, system_messages, conversation_messages, options)
+      |> Map.put(:stream, true)
+
+    headers = build_headers(api_key)
+
+    Streaming.stream_request(url, body, headers,
+      on_event: callback,
+      format: :anthropic
+    )
+  end
 end
