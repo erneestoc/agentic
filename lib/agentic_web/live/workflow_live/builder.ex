@@ -42,6 +42,7 @@ defmodule AgenticWeb.WorkflowLive.Builder do
      |> assign(:show_agent_modal, false)
      |> assign(:show_version_history, false)
      |> assign(:show_test_panel, false)
+     |> assign(:show_chat_panel, false)
      |> assign(:show_keyboard_help, false)
      |> assign(:agent_changeset, Agents.change_agent(%Agent{}))
      |> assign(:node_search, "")}
@@ -233,6 +234,11 @@ defmodule AgenticWeb.WorkflowLive.Builder do
   @impl true
   def handle_event("toggle_test_panel", _, socket) do
     {:noreply, assign(socket, :show_test_panel, !socket.assigns.show_test_panel)}
+  end
+
+  @impl true
+  def handle_event("toggle_chat_panel", _, socket) do
+    {:noreply, assign(socket, :show_chat_panel, !socket.assigns.show_chat_panel)}
   end
 
   @impl true
@@ -446,6 +452,11 @@ defmodule AgenticWeb.WorkflowLive.Builder do
   end
 
   @impl true
+  def handle_info(:close_chat_panel, socket) do
+    {:noreply, assign(socket, :show_chat_panel, false)}
+  end
+
+  @impl true
   def handle_info({:run_workflow_test, input_json, dry_run}, socket) do
     socket = push_event(socket, "execution_start", %{})
 
@@ -621,6 +632,12 @@ defmodule AgenticWeb.WorkflowLive.Builder do
           <span class="badge badge-ghost ml-2">v{@workflow.version}</span>
         </div>
         <div class="flex-none gap-2">
+          <button
+            phx-click="toggle_chat_panel"
+            class={"btn btn-sm #{if @show_chat_panel, do: "btn-secondary", else: "btn-ghost"}"}
+          >
+            <.icon name="hero-chat-bubble-left-right" class="w-4 h-4" /> AI Chat
+          </button>
           <button
             phx-click="toggle_test_panel"
             class={"btn btn-sm #{if @show_test_panel, do: "btn-secondary", else: "btn-ghost"}"}
@@ -879,6 +896,16 @@ defmodule AgenticWeb.WorkflowLive.Builder do
           </div>
           <div class="modal-backdrop" phx-click="toggle_keyboard_help"></div>
         </div>
+      <% end %>
+
+      <%= if @show_chat_panel do %>
+        <.live_component
+          module={AgenticWeb.WorkflowLive.ChatPanelComponent}
+          id="chat-panel"
+          workflow={@workflow}
+          organization={@organization}
+          user={@current_user}
+        />
       <% end %>
     </div>
     """
