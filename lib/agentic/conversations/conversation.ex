@@ -3,7 +3,7 @@ defmodule Agentic.Conversations.Conversation do
   import Ecto.Changeset
 
   @statuses ~w(active waiting_input paused completed abandoned)
-  @channels ~w(whatsapp web api email)
+  @channels ~w(whatsapp web api email nl_builder)
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
