@@ -26,10 +26,29 @@ import {hooks as colocatedHooks} from "phoenix-colocated/agentic"
 import topbar from "../vendor/topbar"
 import {FlowCanvas, DraggableNode} from "./hooks/flow_canvas"
 
+// ScrollToBottom hook for chat interfaces - auto-scrolls to bottom on new messages
+const ScrollToBottom = {
+  mounted() {
+    this.scrollToBottom()
+    this.observer = new MutationObserver(() => this.scrollToBottom())
+    this.observer.observe(this.el, { childList: true, subtree: true })
+  },
+  updated() {
+    this.scrollToBottom()
+  },
+  destroyed() {
+    if (this.observer) this.observer.disconnect()
+  },
+  scrollToBottom() {
+    this.el.scrollTop = this.el.scrollHeight
+  }
+}
+
 const Hooks = {
   ...colocatedHooks,
   FlowCanvas,
-  DraggableNode
+  DraggableNode,
+  ScrollToBottom
 }
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")

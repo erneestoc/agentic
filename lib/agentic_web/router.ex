@@ -94,6 +94,9 @@ defmodule AgenticWeb.Router do
         {AgenticWeb.Live.Hooks, :assign_current_path}
       ],
       layout: {AgenticWeb.Layouts, :app} do
+      # NL Builder - Create with AI
+      live "/create", CreateLive, :index
+
       # Automations
       live "/workflows", WorkflowLive.Index, :index
       live "/workflows/new", WorkflowLive.Index, :new
