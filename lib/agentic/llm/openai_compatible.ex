@@ -108,4 +108,42 @@ defmodule Agentic.LLM.OpenAICompatible do
   defp parse_response(response) do
     {:error, {:invalid_response, response}}
   end
+
+  @doc """
+  Sends a streaming chat request to an OpenAI-compatible API.
+
+  The callback receives:
+    - {:token, text} - Content tokens as they arrive
+    - {:tool_call, call} - Tool call when detected
+    - {:done, response} - Final response
+    - {:error, reason} - Error occurred
+
+  ## Example
+
+      OpenAICompatible.stream_chat(config, messages, [], fn
+        {:token, text} -> IO.write(text)
+        {:done, _response} -> IO.puts("")
+        _ -> :ok
+      end)
+  """
+  def stream_chat(config, messages, options \\ [], callback) do
+    alias Agentic.LLM.Streaming
+
+    base_url = config[:base_url] || config["base_url"] || @default_base_url
+    api_key = config[:api_key] || config["api_key"]
+    model = config[:model] || config["model"]
+
+    url = "#{base_url}/chat/completions"
+
+    body =
+      build_request_body(model, messages, options)
+      |> Map.put(:stream, true)
+
+    headers = build_headers(api_key)
+
+    Streaming.stream_request(url, body, headers,
+      on_event: callback,
+      format: :openai
+    )
+  end
 end
