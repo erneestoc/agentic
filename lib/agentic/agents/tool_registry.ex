@@ -11,7 +11,7 @@ defmodule Agentic.Agents.ToolRegistry do
 
   require Logger
 
-  @tool_types ~w(http mcp function workflow knowledge stripe)
+  @tool_types ~w(http mcp function workflow knowledge stripe nl_builder)
 
   @doc """
   Validates a list of tool configurations.
@@ -245,6 +245,7 @@ defmodule Agentic.Agents.ToolRegistry do
         "workflow" -> execute_workflow_tool(tool_config, arguments, context)
         "knowledge" -> execute_knowledge_tool(tool_config, arguments, context)
         "stripe" -> execute_stripe_tool(tool_config, arguments, context)
+        "nl_builder" -> execute_nl_builder_tool(tool_config, arguments)
         _ -> {:error, "Unknown tool type: #{tool_type}"}
       end
 
@@ -450,6 +451,14 @@ defmodule Agentic.Agents.ToolRegistry do
           {:error, "Stripe credential not found: #{credential_id}"}
       end
     end
+  end
+
+  # NL Builder Tool Execution
+  defp execute_nl_builder_tool(config, arguments) do
+    tool_config = config[:config] || config["config"] || config
+    tool_name = config[:name] || config["name"]
+
+    Agentic.NLBuilder.Agent.execute_tool(tool_name, arguments, tool_config)
   end
 
   defp format_knowledge_results(results) do
