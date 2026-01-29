@@ -10,16 +10,16 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 14 of 17 (NL Builder Core)
-Plan: 2 of ? in current phase
+Plan: 3 of ? in current phase
 Status: In progress
-Last activity: 2026-01-29 — Completed 14-02-PLAN.md (LLM Streaming Infrastructure)
+Last activity: 2026-01-29 — Completed 14-03-PLAN.md (Workflow Manipulation Tools)
 
 Progress: [██████████████████░░] ~95%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 46 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01, 13.3-02, 13.3-03, 13.3-04, 13.3-05, 14-01, 14-02)
+- Total plans completed: 47 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01, 13.3-02, 13.3-03, 13.3-04, 13.3-05, 14-01, 14-02, 14-03)
 - Average duration: 4 min
 - Total execution time: 2.39 hours
 
@@ -36,8 +36,8 @@ Progress: [██████████████████░░] ~95%
 | 13.3-testability-architecture | 5 | 15 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 2 min (13.3-03), 4 min (13.3-04), 3 min (13.3-05), ? min (14-01), 2 min (14-02)
-- Trend: Phase 14 started with NL Builder infrastructure
+- Last 5 plans: 4 min (13.3-04), 3 min (13.3-05), ? min (14-01), 2 min (14-02), 3 min (14-03)
+- Trend: Phase 14 manipulation tools complete, ready for chat integration
 
 *Updated after each plan completion*
 
@@ -158,6 +158,8 @@ Recent decisions affecting current work:
 - [14-02]: Process dictionary for stream state (isolated per request, cleaned up after completion)
 - [14-02]: Public parse_sse_chunk/4 for direct unit testing without HTTP mocking
 - [14-02]: Reuse existing build_request_body helpers for streaming (only add stream: true)
+- [14-03]: Auto-layout by category (trigger=100, ai/logic/transform=400, action=700)
+- [14-03]: Config merge strategy for incremental updates (not replace)
 
 ### Roadmap Evolution
 
@@ -180,12 +182,12 @@ None yet.
 
 ### Blockers/Concerns
 
-None. Phase 14 streaming infrastructure complete. Ready for NL Builder tools and chat interface.
+None. Phase 14 manipulation tools complete. Ready for chat interface integration (14-04).
 
 ## Session Continuity
 
-Last session: 2026-01-29T01:28:00Z
-Stopped at: Completed 14-01-PLAN.md (NL Builder Foundation)
+Last session: 2026-01-29T01:33:00Z
+Stopped at: Completed 14-03-PLAN.md (Workflow Manipulation Tools)
 Resume file: None
 
 ---
