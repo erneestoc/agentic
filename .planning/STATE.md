@@ -5,21 +5,21 @@
 See: .planning/PROJECT.md (updated 2026-01-25)
 
 **Core value:** Non-developers can build flexible, intelligent automation workflows through a visual interface that "just works"
-**Current focus:** Phase 13.3 complete (Testability Architecture)
+**Current focus:** Phase 14 in progress (NL Builder Core)
 
 ## Current Position
 
-Phase: 13.3 of 17 (Testability Architecture)
-Plan: 5 of 5 in current phase
-Status: Phase complete
-Last activity: 2026-01-28 — Completed 13.3-05-PLAN.md (Coverage Verification)
+Phase: 14 of 17 (NL Builder Core)
+Plan: 2 of ? in current phase
+Status: In progress
+Last activity: 2026-01-29 — Completed 14-02-PLAN.md (LLM Streaming Infrastructure)
 
-Progress: [██████████████████░░] ~94%
+Progress: [██████████████████░░] ~95%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 44 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01, 13.3-02, 13.3-03, 13.3-04, 13.3-05)
+- Total plans completed: 46 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01, 13.3-02, 13.3-03, 13.3-04, 13.3-05, 14-01, 14-02)
 - Average duration: 4 min
 - Total execution time: 2.39 hours
 
@@ -36,8 +36,8 @@ Progress: [██████████████████░░] ~94%
 | 13.3-testability-architecture | 5 | 15 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 3 min (13.3-01), 3 min (13.3-02), 2 min (13.3-03), 4 min (13.3-04), 3 min (13.3-05)
-- Trend: Phase 13.3 complete with coverage verification
+- Last 5 plans: 2 min (13.3-03), 4 min (13.3-04), 3 min (13.3-05), ? min (14-01), 2 min (14-02)
+- Trend: Phase 14 started with NL Builder infrastructure
 
 *Updated after each plan completion*
 
@@ -151,6 +151,9 @@ Recent decisions affecting current work:
 - [13.3-04]: Focus SMS tests on E.164 validation and error paths (ExTwilio uses global Application.put_env)
 - [13.3-04]: Fixed SMS adapter to handle ExTwilio 3-tuple error format {:error, %{...}, status}
 - [13.3-05]: Accept 75.6% coverage as phase completion (4.4% gap is external-dependency modules)
+- [14-02]: Process dictionary for stream state (isolated per request, cleaned up after completion)
+- [14-02]: Public parse_sse_chunk/4 for direct unit testing without HTTP mocking
+- [14-02]: Reuse existing build_request_body helpers for streaming (only add stream: true)
 
 ### Roadmap Evolution
 
@@ -173,12 +176,12 @@ None yet.
 
 ### Blockers/Concerns
 
-None. Phase 13.3 complete with test infrastructure improvements. Ready for Phase 14.
+None. Phase 14 streaming infrastructure complete. Ready for NL Builder tools and chat interface.
 
 ## Session Continuity
 
-Last session: 2026-01-28T22:45:00Z
-Stopped at: Completed 13.3-05-PLAN.md (Coverage Verification)
+Last session: 2026-01-29T01:25:33Z
+Stopped at: Completed 14-02-PLAN.md (LLM Streaming Infrastructure)
 Resume file: None
 
 ---
