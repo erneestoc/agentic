@@ -243,7 +243,16 @@ Plans:
 
 **Dependencies:** None (needs stable workflow schema, which exists from v1.0)
 
-**Plans:** TBD
+**Plans:** 7 plans
+
+Plans:
+- [ ] 14-01-PLAN.md — NL Builder session schema + discovery tools
+- [ ] 14-02-PLAN.md — LLM streaming infrastructure
+- [ ] 14-03-PLAN.md — Workflow manipulation tools
+- [ ] 14-04-PLAN.md — Create page LiveView with chat interface
+- [ ] 14-05-PLAN.md — NL Builder agent wiring
+- [ ] 14-06-PLAN.md — Chat panel for workflow editor
+- [ ] 14-07-PLAN.md — End-to-end verification
 
 ---
 
@@ -322,7 +331,7 @@ Plans:
 | 13.1. Verify Implementation & Test Coverage | 8/8 | Complete | 2026-01-28 |
 | 13.2. v1.0 Test Coverage | 12/12 | Complete | 2026-01-28 |
 | 13.3. Testability Architecture | 5/5 | Complete | 2026-01-28 |
-| 14. NL Builder Core | 0/TBD | Not started | - |
+| 14. NL Builder Core | 0/7 | Planning | - |
 | 15. NL Builder Intelligence | 0/TBD | Not started | - |
 | 16. NL Builder Polish | 0/TBD | Not started | - |
 | 17. Advanced Knowledge Sources | 0/TBD | Not started | - |
