@@ -151,6 +151,10 @@ Recent decisions affecting current work:
 - [13.3-04]: Focus SMS tests on E.164 validation and error paths (ExTwilio uses global Application.put_env)
 - [13.3-04]: Fixed SMS adapter to handle ExTwilio 3-tuple error format {:error, %{...}, status}
 - [13.3-05]: Accept 75.6% coverage as phase completion (4.4% gap is external-dependency modules)
+- [14-01]: Session schema links organization, conversation, workflow, and user
+- [14-01]: Context field stores arbitrary JSON for plan, clarifications, preferences
+- [14-01]: Discovery tools expose provider field as 'type' for LLM consistency
+- [14-01]: NLBuilder session creation auto-creates conversation with nl_builder channel
 - [14-02]: Process dictionary for stream state (isolated per request, cleaned up after completion)
 - [14-02]: Public parse_sse_chunk/4 for direct unit testing without HTTP mocking
 - [14-02]: Reuse existing build_request_body helpers for streaming (only add stream: true)
@@ -180,8 +184,8 @@ None. Phase 14 streaming infrastructure complete. Ready for NL Builder tools and
 
 ## Session Continuity
 
-Last session: 2026-01-29T01:25:33Z
-Stopped at: Completed 14-02-PLAN.md (LLM Streaming Infrastructure)
+Last session: 2026-01-29T01:28:00Z
+Stopped at: Completed 14-01-PLAN.md (NL Builder Foundation)
 Resume file: None
 
 ---
