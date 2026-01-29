@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-25)
 ## Current Position
 
 Phase: 14 of 17 (NL Builder Core)
-Plan: 5 of ? in current phase
+Plan: 6 of ? in current phase
 Status: In progress
-Last activity: 2026-01-29 — Completed 14-05-PLAN.md (Agent Wiring)
+Last activity: 2026-01-29 — Completed 14-06-PLAN.md (Workflow Editor Chat Panel)
 
-Progress: [██████████████████░░] ~95%
+Progress: [██████████████████░░] ~96%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 49 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01, 13.3-02, 13.3-03, 13.3-04, 13.3-05, 14-01, 14-02, 14-03, 14-04, 14-05)
+- Total plans completed: 50 (v2.0) (10-01, 10-02, 10-03, 10-04, 10-05, 10-06, 11-01, 11-02, 11-03, 11-04, 11-05, 12-01, 12-02, 12-03, 12-04, 13-01, 13-02, 13-03, 13-04, 13.1-01, 13.1-02, 13.1-03, 13.1-04, 13.1-05, 13.1-06, 13.1-07, 13.1-08, 13.2-01, 13.2-02, 13.2-03, 13.2-04, 13.2-05, 13.2-06, 13.2-07, 13.2-08, 13.2-09, 13.2-10, 13.2-11, 13.2-12, 13.3-01, 13.3-02, 13.3-03, 13.3-04, 13.3-05, 14-01, 14-02, 14-03, 14-04, 14-05, 14-06)
 - Average duration: 4 min
-- Total execution time: 2.39 hours
+- Total execution time: 2.46 hours
 
 **By Phase:**
 
@@ -36,8 +36,8 @@ Progress: [██████████████████░░] ~95%
 | 13.3-testability-architecture | 5 | 15 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 4 min (14-01), 2 min (14-02), 3 min (14-03), 3 min (14-04), 2 min (14-05)
-- Trend: Phase 14 NL Builder core complete, AI-powered workflow generation ready
+- Last 5 plans: 2 min (14-02), 3 min (14-03), 3 min (14-04), 2 min (14-05), 4 min (14-06)
+- Trend: Phase 14 NL Builder core complete, chat panel added to workflow editor
 
 *Updated after each plan completion*
 
@@ -166,6 +166,10 @@ Recent decisions affecting current work:
 - [14-05]: Process dictionary for workflow_id tracking (isolated per request, auto-cleaned)
 - [14-05]: Use credential.provider field (not type) for LLM provider detection
 - [14-05]: AgentLoop with max_iterations=15 for complex workflow construction
+- [14-06]: Chat panel uses fixed position overlay (z-50) for slide-out behavior
+- [14-06]: Session lookup by workflow_id for existing conversations
+- [14-06]: Chat message triggers start_async to avoid blocking UI
+- [14-06]: Graph reload after AI response to reflect workflow changes
 
 ### Roadmap Evolution
 
@@ -188,12 +192,12 @@ None yet.
 
 ### Blockers/Concerns
 
-None. Phase 14 NL Builder core complete. AI-powered workflow generation is now functional.
+None. Phase 14 NL Builder core complete. AI-powered workflow generation and modification is now functional from both /create page and workflow editor chat panel.
 
 ## Session Continuity
 
-Last session: 2026-01-29T01:37:10Z
-Stopped at: Completed 14-05-PLAN.md (Agent Wiring)
+Last session: 2026-01-29T01:40:00Z
+Stopped at: Completed 14-06-PLAN.md (Workflow Editor Chat Panel)
 Resume file: None
 
 ---
