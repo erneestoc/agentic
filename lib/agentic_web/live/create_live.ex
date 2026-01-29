@@ -8,6 +8,7 @@ defmodule AgenticWeb.CreateLive do
   use AgenticWeb, :live_view
 
   alias Agentic.NLBuilder
+  alias Agentic.NLBuilder.Agent, as: NLBuilderAgent
   alias Agentic.Conversations
   alias AgenticWeb.Live.Helpers
 
@@ -156,15 +157,20 @@ defmodule AgenticWeb.CreateLive do
     {:noreply, assign(socket, :streaming_content, socket.assigns.streaming_content <> token)}
   end
 
-  # Placeholder for AI generation - will be wired in Plan 05
-  defp generate_ai_response(_assigns, user_message) do
-    # This is a placeholder that will be replaced in Plan 05
-    # For now, return a simple acknowledgment
-    Process.sleep(500)
+  # Generate AI response using the NL Builder Agent
+  defp generate_ai_response(assigns, user_message) do
+    # Build messages from conversation history for context
+    conversation_messages =
+      assigns.messages
+      # Skip the initial welcome message (has no database-persisted id pattern)
+      |> Enum.reject(fn m -> m.id == nil end)
+      |> Enum.map(fn m -> %{role: m.role, content: m.content} end)
 
-    {:ok,
-     "I understand you want to: #{user_message}\n\nI'm being set up to help you build this workflow. The full AI integration is coming soon!",
-     nil}
+    # Add the new user message
+    messages = conversation_messages ++ [%{role: "user", content: user_message}]
+
+    # Run the agent
+    NLBuilderAgent.run(assigns.organization, messages)
   end
 
   @impl true
