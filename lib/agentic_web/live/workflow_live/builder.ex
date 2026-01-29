@@ -7,6 +7,8 @@ defmodule AgenticWeb.WorkflowLive.Builder do
   alias Agentic.Agents
   alias Agentic.Agents.Agent
   alias Agentic.Accounts
+  alias Agentic.Conversations
+  alias Agentic.NLBuilder.Agent, as: NLBuilderAgent
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -457,6 +459,20 @@ defmodule AgenticWeb.WorkflowLive.Builder do
   end
 
   @impl true
+  def handle_info({:chat_message, component_id, message, session}, socket) do
+    # Extract assigns before start_async to avoid copying entire socket
+    org = socket.assigns.organization
+    workflow_id = socket.assigns.workflow.id
+
+    socket =
+      start_async(socket, {:chat_response, component_id}, fn ->
+        generate_chat_response(org, session, message, workflow_id)
+      end)
+
+    {:noreply, socket}
+  end
+
+  @impl true
   def handle_info({:run_workflow_test, input_json, dry_run}, socket) do
     socket = push_event(socket, "execution_start", %{})
 
@@ -497,6 +513,45 @@ defmodule AgenticWeb.WorkflowLive.Builder do
     end
   end
 
+  # Async handlers for chat panel AI responses
+
+  @impl true
+  def handle_async({:chat_response, component_id}, {:ok, {:ok, response}}, socket) do
+    # Update the chat panel component with the response
+    send_update(AgenticWeb.WorkflowLive.ChatPanelComponent,
+      id: component_id,
+      response: response
+    )
+
+    # Reload workflow to show any changes made by the agent
+    workflow = Workflows.get_workflow_with_graph!(socket.assigns.workflow.id)
+
+    {:noreply,
+     socket
+     |> assign(:workflow, workflow)
+     |> assign(:nodes, workflow.nodes)
+     |> assign(:edges, workflow.edges)
+     |> push_event("graph_updated", %{
+       nodes: Enum.map(workflow.nodes, &serialize_node/1),
+       edges: Enum.map(workflow.edges, &serialize_edge/1)
+     })}
+  end
+
+  @impl true
+  def handle_async({:chat_response, component_id}, {:ok, {:error, reason}}, socket) do
+    send_update(AgenticWeb.WorkflowLive.ChatPanelComponent,
+      id: component_id,
+      response: "I encountered an error: #{inspect(reason)}"
+    )
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_async({:chat_response, _component_id}, {:exit, _reason}, socket) do
+    {:noreply, put_flash(socket, :error, "AI response failed")}
+  end
+
   defp build_node_states_from_trace(trace) do
     Enum.map(trace, fn {node_id, _node_name, status, _output} ->
       state =
@@ -508,6 +563,25 @@ defmodule AgenticWeb.WorkflowLive.Builder do
 
       %{id: node_id, state: state}
     end)
+  end
+
+  # Generate AI response for workflow modification requests
+  defp generate_chat_response(org, session, _message, workflow_id) do
+    # Build messages from conversation history for context
+    conversation = Conversations.get_conversation_with_messages!(session.conversation_id)
+
+    messages =
+      conversation.messages
+      |> Enum.map(fn m -> %{role: m.role, content: m.content} end)
+
+    # Run the NL Builder agent with workflow context
+    case NLBuilderAgent.run(org, messages, workflow_id: workflow_id) do
+      {:ok, response, _workflow_id} ->
+        {:ok, response}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   defp find_node(nodes, id) do
