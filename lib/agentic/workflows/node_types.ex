@@ -15,7 +15,7 @@ defmodule Agentic.Workflows.NodeTypes do
       label: "Triggers",
       description: "Start your automation when something happens",
       icon: "hero-bolt",
-      color: "emerald"
+      color: "orange"
     },
     ai: %{
       label: "AI",
@@ -27,19 +27,19 @@ defmodule Agentic.Workflows.NodeTypes do
       label: "Logic",
       description: "Control how your automation flows",
       icon: "hero-arrows-right-left",
-      color: "amber"
+      color: "slate"
     },
     transform: %{
       label: "Transform",
       description: "Process and reshape your data",
       icon: "hero-adjustments-horizontal",
-      color: "blue"
+      color: "cyan"
     },
     action: %{
       label: "Actions",
       description: "Send messages, make requests, store data",
       icon: "hero-paper-airplane",
-      color: "rose"
+      color: "blue"
     }
   }
 

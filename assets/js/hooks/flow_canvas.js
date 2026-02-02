@@ -549,14 +549,31 @@ const FlowCanvas = {
 
   getCategoryStyles(color) {
     const styles = {
-      emerald: { border: '#10b981', bg: '#ecfdf5', text: '#047857' },
+      orange: { border: '#f97316', bg: '#fff7ed', text: '#c2410c' },
       purple: { border: '#a855f7', bg: '#faf5ff', text: '#7e22ce' },
-      amber: { border: '#f59e0b', bg: '#fffbeb', text: '#b45309' },
+      slate: { border: '#64748b', bg: '#f8fafc', text: '#475569' },
+      cyan: { border: '#06b6d4', bg: '#ecfeff', text: '#0e7490' },
       blue: { border: '#3b82f6', bg: '#eff6ff', text: '#1d4ed8' },
-      rose: { border: '#f43f5e', bg: '#fff1f2', text: '#be123c' },
       gray: { border: '#6b7280', bg: '#f9fafb', text: '#374151' }
     }
     return styles[color] || styles.gray
+  },
+
+  getValidationState(node) {
+    const isTrigger = node.type?.startsWith('trigger_')
+    const hasInputs = node.data?.inputs?.length > 0
+    const hasOutputs = node.data?.outputs?.length > 0
+    
+    const hasIncomingEdge = this.edges.some(e => e.target === node.id)
+    const hasOutgoingEdge = this.edges.some(e => e.source === node.id)
+    
+    if (!isTrigger && hasInputs && !hasIncomingEdge) {
+      return 'disconnected'
+    }
+    if (hasOutputs && !hasOutgoingEdge && !isTrigger) {
+      return 'warning'
+    }
+    return 'valid'
   },
 
   getExecutionStateStyles(nodeId) {
@@ -604,14 +621,19 @@ const FlowCanvas = {
     const nodesHtml = this.nodes.map(node => {
       const styles = this.getCategoryStyles(node.data?.category_color)
       const execStyles = this.getExecutionStateStyles(node.id)
+      const validationState = this.getValidationState(node)
       const isSelected = this.selectedNodes.has(node.id)
       const isPrimary = this.selectedNode === node.id
+      const isTrigger = node.type?.startsWith('trigger_')
       const { x, y } = node.position
       
       const borderColor = execStyles.border || styles.border
       const boxShadow = execStyles.glow || '0 4px 12px rgba(0,0,0,0.1)'
       const defaultShadow = execStyles.glow || '0 4px 12px rgba(0,0,0,0.1)'
       const hoverShadow = execStyles.glow || '0 8px 20px rgba(0,0,0,0.15)'
+      
+      const borderStyle = validationState === 'disconnected' ? 'dashed' : 'solid'
+      const validationBorderColor = validationState === 'disconnected' ? '#ef4444' : borderColor
 
       return `
         <div
@@ -619,25 +641,39 @@ const FlowCanvas = {
           style="
             left: ${x}px; top: ${y}px;
             width: ${this.nodeWidth}px;
-            border: 2px solid ${borderColor};
+            border: 2px ${borderStyle} ${validationBorderColor};
             background: ${styles.bg};
             box-shadow: ${boxShadow};
             transition: transform 0.15s ease, box-shadow 0.15s ease;
             ${execStyles.animation}
+            overflow: hidden;
           "
           onmouseenter="this.style.transform='scale(1.02)';this.style.boxShadow='${hoverShadow}'"
           onmouseleave="this.style.transform='scale(1)';this.style.boxShadow='${defaultShadow}'"
           data-id="${node.id}"
         >
-          ${isSelected ? `
+          ${isTrigger ? `
+            <div class="absolute left-0 top-0 bottom-0 w-1.5" style="background: ${styles.border}"></div>
+          ` : ''}
+          ${validationState === 'disconnected' ? `
+            <div class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow z-10" title="Node is not connected">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+          ` : ''}
+          ${validationState === 'warning' ? `
+            <div class="absolute -top-2 -right-2 w-5 h-5 bg-amber-500 text-white rounded-full flex items-center justify-center shadow z-10" title="Node has no outgoing connections">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01"/></svg>
+            </div>
+          ` : ''}
+          ${isSelected && validationState === 'valid' ? `
             <button class="flow-node-delete absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 shadow z-10" data-delete-node="${node.id}">
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           ` : ''}
-          <div class="px-3 py-2 border-b" style="border-color: ${styles.border}30">
+          <div class="px-3 py-2 border-b ${isTrigger ? 'pl-4' : ''}" style="border-color: ${styles.border}30">
             <div class="font-semibold text-sm truncate" style="color: ${styles.text}">${node.data?.label || node.type}</div>
           </div>
-          ${node.data?.description ? `<div class="px-3 py-2 text-xs text-gray-500 line-clamp-2">${node.data.description}</div>` : ''}
+          ${node.data?.description ? `<div class="px-3 py-2 text-xs text-gray-500 line-clamp-2 ${isTrigger ? 'pl-4' : ''}">${node.data.description}</div>` : ''}
           ${(node.data?.inputs?.length > 0) ? `
             <div class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col gap-2">
               ${node.data.inputs.map(inp => `
